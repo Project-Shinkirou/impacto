@@ -750,9 +750,12 @@ VmInstruction(InstSystemMes) {
       uint32_t message;
 
       if (useMsb) {
-        PopUint8(unk02);
-        if (unk02 == 1) {
-          PopExpression(unk03);
+        // The PC release of MO6TW has no unk02 byte before the buffer id
+        if (Profile::Vm::GameInstructionSet != InstructionSet::MO6TWPC) {
+          PopUint8(unk02);
+          if (unk02 == 1) {
+            PopExpression(unk03);
+          }
         }
         [[maybe_unused]]
         int bufId;
@@ -829,6 +832,20 @@ VmInstruction(InstSystemMes) {
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SystemMes(mode: {:d})\n", mode);
       break;
+    // PC MO6TW modes 0x0C-0x0E: meaning unverified (possibly box layout
+    // parameters). Only the operand shape, one expression, is established: it
+    // is the one that keeps the PC scripts decoding.
+    case 12:
+    case 13:
+    case 14:
+      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC) {
+        PopExpression(arg1);
+        ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
+                   "STUB instruction SystemMes(mode: {:d}, arg1: {:d})\n",
+                   mode, arg1);
+        break;
+      }
+      [[fallthrough]];
     default:
       ImpLog(LogLevel::Warning, LogChannel::VMStub,
              "Unknown mode for instruction SystemMes(mode: {:d})\n", mode);
