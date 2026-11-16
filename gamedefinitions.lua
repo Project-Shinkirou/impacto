@@ -40,6 +40,24 @@ root.GameDefinitions = {
     LauncherOrderId = 6,
     GameProfile = root.BasePaths.RootProfilesDir .. "/mo6tw/game.lua",
   },
+  ["mo6tw-pc"] = {
+    Hidden = true,
+    Name = "Memories Off 6 ~T-Wave~ (PC)",
+    LauncherOrderId = 6,
+    GameProfile = root.BasePaths.RootProfilesDir .. "/mo6tw-pc/game.lua",
+  },
+  ["mo6tw-pc-zhs"] = {
+    Hidden = true,
+    Name = "Memories Off 6 ~T-Wave~ (PC, Simplified Chinese)",
+    LauncherOrderId = 6,
+    GameProfile = root.BasePaths.RootProfilesDir .. "/mo6tw-pc-zhs/game.lua",
+  },
+  ["mo6tw-pc-zht"] = {
+    Hidden = true,
+    Name = "Memories Off 6 ~T-Wave~ (PC, Traditional Chinese)",
+    LauncherOrderId = 6,
+    GameProfile = root.BasePaths.RootProfilesDir .. "/mo6tw-pc-zht/game.lua",
+  },
   darling = {
     Hidden = true,
     Name = "STEINS;GATE: My Darling's Embrace",
