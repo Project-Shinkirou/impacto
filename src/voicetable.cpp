@@ -3,6 +3,7 @@
 #include "io/io.h"
 #include "io/vfs.h"
 #include "log.h"
+#include "profile/game.h"
 
 namespace Impacto {
 bool VoiceTable::LoadSync(uint32_t id) {
@@ -10,8 +11,12 @@ bool VoiceTable::LoadSync(uint32_t id) {
   int64_t err = Io::VfsOpen("system", id, &stream);
   if (err != IoError_OK) return false;
 
-  VoiceFileCount = Io::ReadBE<uint16_t>(stream);
-  Io::ReadBE<uint16_t>(stream);
+  const bool littleEndian = Profile::Game::VoiceTableLittleEndian;
+  VoiceFileCount = littleEndian ? Io::ReadLE<uint16_t>(stream)
+                                : Io::ReadBE<uint16_t>(stream);
+  // Padding word, read with the table's own endianness
+  (void)(littleEndian ? Io::ReadLE<uint16_t>(stream)
+                      : Io::ReadBE<uint16_t>(stream));
 
   const int64_t tocEnd = 4 + 4 * static_cast<int64_t>(VoiceFileCount);
   if (tocEnd > stream->Meta.Size) {
@@ -25,7 +30,8 @@ bool VoiceTable::LoadSync(uint32_t id) {
   }
 
   for (size_t i = 0; i < VoiceFileCount; ++i) {
-    uint16_t dataIndex = Io::ReadBE<uint16_t>(stream);
+    uint16_t dataIndex = littleEndian ? Io::ReadLE<uint16_t>(stream)
+                                      : Io::ReadBE<uint16_t>(stream);
     uint16_t voiceLengthSecTimes6 = Io::ReadLE<uint16_t>(stream);
     VoiceMeta voiceMeta{dataIndex, voiceLengthSecTimes6};
     TableOfContents[i] = voiceMeta;
