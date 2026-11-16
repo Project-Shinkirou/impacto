@@ -71,10 +71,15 @@ void Sc3VmThread::SetStringIp(uint8_t* ptr) {
 }
 
 void Sc3VmThread::SetStringIp(BufferOffsetContext ctx) {
-  UseMSBBuffers =
-      ctx.Buffers[ctx.BufferId].data() == MsbBuffers[ctx.BufferId].data();
-  assert(ctx.IpOffset < (UseMSBBuffers ? MsbBuffers[ScriptBufferId]
-                                       : ScriptBuffers[ScriptBufferId])
+  // The string belongs to the MSB buffer when the context points into
+  // MsbBuffers. Missing or empty spans (nothing loaded, or a context that does
+  // not carry its buffers) compare equal by data() and must not count as MSB.
+  UseMSBBuffers = ctx.BufferId < ctx.Buffers.size() &&
+                  !ctx.Buffers[ctx.BufferId].empty() &&
+                  ctx.Buffers[ctx.BufferId].data() ==
+                      MsbBuffers[ctx.BufferId].data();
+  assert(ctx.IpOffset < (UseMSBBuffers ? MsbBuffers[ctx.BufferId]
+                                       : ScriptBuffers[ctx.BufferId])
                             .size());
   IpOffset = ctx.IpOffset;
   ScriptBufferId = ctx.BufferId;
