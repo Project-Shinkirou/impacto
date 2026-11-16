@@ -773,11 +773,11 @@ VmInstruction(InstSystemMes) {
       UI::SysMesBox* box = activeBox();
       if (!box) break;
       if (type == 3) {
-        box->AddMessage({.Buffers = {},
+        box->AddMessage({.Buffers = useMsb ? MsbBuffers : ScriptBuffers,
                          .BufferId = thread->ScriptBufferId,
                          .IpOffset = message});
       } else {
-        box->AddChoice({.Buffers = {},
+        box->AddChoice({.Buffers = useMsb ? MsbBuffers : ScriptBuffers,
                         .BufferId = thread->ScriptBufferId,
                         .IpOffset = message});
       }

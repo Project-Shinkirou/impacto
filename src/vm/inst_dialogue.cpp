@@ -972,21 +972,21 @@ VmInstruction(InstSel) {
     case 1: {
       PopUint16(selStrNum);
       auto offset = ScriptGetStrAddress(thread->ScriptBufferId, selStrNum);
-      UI::SelectionMenuPtr->AddChoice({.Buffers = {},
+      UI::SelectionMenuPtr->AddChoice({.Buffers = ScriptBuffers,
                                        .BufferId = thread->ScriptBufferId,
                                        .IpOffset = offset});
       break;
     }
     case 0x81: {
       PopMsbString(line);
-      UI::SelectionMenuPtr->AddChoice({.Buffers = {},
+      UI::SelectionMenuPtr->AddChoice({.Buffers = MsbBuffers,
                                        .BufferId = thread->ScriptBufferId,
                                        .IpOffset = line});
     } break;
     case 2: {
       PopUint16(selStrNum);
       auto offset = ScriptGetStrAddress(thread->ScriptBufferId, selStrNum);
-      UI::SelectionMenuPtr->AddChoice({.Buffers = {},
+      UI::SelectionMenuPtr->AddChoice({.Buffers = ScriptBuffers,
                                        .BufferId = thread->ScriptBufferId,
                                        .IpOffset = offset});
       PopExpression(arg2);
@@ -995,7 +995,7 @@ VmInstruction(InstSel) {
     case 0x82: {
       PopMsbString(line);
       PopExpression(arg2);
-      UI::SelectionMenuPtr->AddChoice({.Buffers = {},
+      UI::SelectionMenuPtr->AddChoice({.Buffers = MsbBuffers,
                                        .BufferId = thread->ScriptBufferId,
                                        .IpOffset = line});
     } break;

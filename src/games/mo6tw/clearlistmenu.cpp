@@ -198,8 +198,7 @@ void ClearListMenu::InitMainPage() {
 
   auto separator =
       Vm::ScriptGetTextTableStrAddress(SeparatorTable, SeparatorEntry);
-  dummy.IpOffset = separator.IpOffset;
-  dummy.ScriptBufferId = separator.BufferId;
+  dummy.SetStringIp(separator);
   SeparatorWidth =
       TextGetPlainLineWidth(&dummy, *Profile::Dialogue::DialogueFont, FontSize);
 
@@ -277,7 +276,7 @@ void ClearListMenu::InitMainPage() {
   // Play time
   auto secondsText = Vm::ScriptGetTextTableStrAddress(PlayTimeTextTable,
                                                       PlayTimeSecondsTextEntry);
-  dummy.SetIp(secondsText);
+  dummy.SetStringIp(secondsText);
   SecondsTextWidth =
       TextGetPlainLineWidth(&dummy, *Profile::Dialogue::DialogueFont, FontSize);
   MainPage->Add(new Label(secondsText,
@@ -289,7 +288,7 @@ void ClearListMenu::InitMainPage() {
 
   auto minutesText = Vm::ScriptGetTextTableStrAddress(PlayTimeTextTable,
                                                       PlayTimeMinutesTextEntry);
-  dummy.SetIp(minutesText);
+  dummy.SetStringIp(minutesText);
   MinutesTextWidth =
       TextGetPlainLineWidth(&dummy, *Profile::Dialogue::DialogueFont, FontSize);
   MainPage->Add(
@@ -301,7 +300,7 @@ void ClearListMenu::InitMainPage() {
 
   auto hoursText = Vm::ScriptGetTextTableStrAddress(PlayTimeTextTable,
                                                     PlayTimeHoursTextEntry);
-  dummy.SetIp(hoursText);
+  dummy.SetStringIp(hoursText);
   HoursTextWidth =
       TextGetPlainLineWidth(&dummy, *Profile::Dialogue::DialogueFont, FontSize);
   HoursText = new Label(
