@@ -107,6 +107,9 @@ inline int PageCount;
 inline bool ColorTagIsUint8;
 
 inline bool OldNametagPositioning = false;
+// FixedPos names with ModeInfo.UseNameLengthL are drawn inside the three piece
+// nametag (right after the left cap) instead of at NamePos + MaxNameWidth.
+inline bool NameInsideNametag = false;
 inline NametagType NametagCurrentType = NametagType::None;
 
 inline glm::vec2 NametagPosition{};
