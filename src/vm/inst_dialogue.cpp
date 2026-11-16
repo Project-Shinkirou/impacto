@@ -951,7 +951,8 @@ VmInstruction(InstSel) {
       if (Profile::Vm::GameInstructionSet == InstructionSet::Dash ||
           Profile::Vm::GameInstructionSet == InstructionSet::CC ||
           Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch ||
-          Profile::Vm::GameInstructionSet == InstructionSet::MO8) {
+          Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC) {
         PopUint16(savepointid);
         // SF_MESSAVEPOINT_SSP + dialog page's field 5 in decompile?
         // if (GetFlag(SF_MESSAVEPOINT_SSP + thread->DialoguePageId) == 0) {
@@ -1135,6 +1136,7 @@ VmInstruction(InstNameID) {
       if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
           Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch ||
           Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
           Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
         PopLocalLabel(namePlateDataBlock);
         Sc3Stream namePlateData(
@@ -1169,6 +1171,7 @@ VmInstruction(InstTips) {
       uint32_t tipsDataAdr =
           ScriptGetLabelAddress(thread->ScriptBufferId, tipsLabelNum);
       if (Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
           Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
         PopLocalLabel(tipsDataAdr1);
         (void)tipsDataAdr1;

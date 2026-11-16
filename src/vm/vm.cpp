@@ -14,6 +14,7 @@
 #include "opcodetables_mo6tw.h"
 #include "opcodetables_mo7.h"
 #include "opcodetables_mo8.h"
+#include "opcodetables_mo6twpc.h"
 #include "opcodetables_dash.h"
 #include "opcodetables_cc.h"
 #include "opcodetables_sgps3.h"
@@ -127,6 +128,12 @@ void Init() {
       OpcodeTableSystem = OpcodeTableSystem_MO8;
       OpcodeTableGraph = OpcodeTableGraph_MO8;
       OpcodeTableUser1 = OpcodeTableUser1_MO8;
+      break;
+    }
+    case InstructionSet::MO6TWPC: {
+      OpcodeTableSystem = OpcodeTableSystem_MO6TWPC;
+      OpcodeTableGraph = OpcodeTableGraph_MO6TWPC;
+      OpcodeTableUser1 = OpcodeTableUser1_MO6TWPC;
       break;
     }
     case InstructionSet::CHN: {

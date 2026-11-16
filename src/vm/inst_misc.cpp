@@ -379,6 +379,13 @@ VmInstruction(InstClistInit) {
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction ClistInit(type: ProfSetXboxEvent)\n");
       break;
+    case 0x14:  // PC release: takes one expression operand
+      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC) {
+        PopExpression(arg1);
+        ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
+                   "STUB instruction ClistInit(type: 20, arg1: {:d})\n", arg1);
+      }
+      break;
   }
 }
 VmInstruction(InstSaveMenu) {
@@ -593,7 +600,10 @@ VmInstruction(InstTitleMenuNew) {
             }
           }
         } break;
-        case InstructionSet::MO8: {
+        case InstructionSet::MO8:
+        case InstructionSet::MO6TWPC: {
+          // Modes 0-2 are numbered identically in MO8 and PC, so the raw
+          // read is fine (see GetTitleMode in games/mo8/titlemenu.cpp).
           if (ScrWork[SW_TITLEMODE] == 1) {
             ScrWork[SW_TITLEMOVIECT] += 1;
             // Check "PRESS TO START" here
@@ -653,6 +663,7 @@ VmInstruction(InstSetPlayMode) {
 VmInstruction(InstSetEVflag) {
   StartInstruction;
   if (Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
+      Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
       Profile::Vm::GameInstructionSet == InstructionSet::CHN ||
       Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
     PopUint8(unk01);

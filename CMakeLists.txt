@@ -757,6 +757,7 @@ set(Impacto_Header
     src/vm/opcodetables_mo6tw.h
     src/vm/opcodetables_mo7.h
     src/vm/opcodetables_mo8.h
+    src/vm/opcodetables_mo6twpc.h
     src/vm/opcodetables_rne.h
     src/vm/opcodetables_sgps3.h
 

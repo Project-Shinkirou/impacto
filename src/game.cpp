@@ -641,7 +641,8 @@ static void RenderMain() {
   // actually have 4000 layers
   if ((+Profile::Game::GameFeatures & +GameFeature::Video) &&
       (!Profile::Game::UseMoviePriority ||
-       (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8 &&
+       ((Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8 ||
+         Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO6TWPC) &&
         (ScrWork[SW_MOVIEPRI] == 3000 || ScrWork[SW_MOVIEPRI] == 4000)))) {
     Video::VideoRender(ScrWork[SW_MOVIEALPHA] / 256.0f);
   }
