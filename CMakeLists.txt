@@ -166,6 +166,7 @@ set(Impacto_Src
     src/profile/games/mo6tw/systemmenu.cpp
     src/profile/games/mo6tw/titlemenu.cpp
     src/profile/games/mo6tw/savemenu.cpp
+    src/profile/games/mo6twpc/savemenu.cpp
     src/profile/games/mo6tw/optionsmenu.cpp
     src/profile/games/mo6tw/tipsmenu.cpp
     src/profile/games/mo6tw/clearlistmenu.cpp
@@ -240,9 +241,11 @@ set(Impacto_Src
     src/games/mo6tw/systemmenu.cpp
     src/games/mo6tw/titlemenu.cpp
     src/games/mo6tw/savemenu.cpp
+    src/games/mo6twpc/savemenu.cpp
     src/games/mo6tw/optionsmenu.cpp
     src/games/mo6tw/tipsmenu.cpp
     src/games/mo6tw/savesystem.cpp
+    src/games/mo6twpc/savesystem.cpp
     src/games/mo6tw/tipssystem.cpp
     src/games/mo6tw/clearlistmenu.cpp
     src/games/mo6tw/moviemenu.cpp
@@ -542,6 +545,7 @@ set(Impacto_Header
     src/profile/games/mo6tw/systemmenu.h
     src/profile/games/mo6tw/titlemenu.h
     src/profile/games/mo6tw/savemenu.h
+    src/profile/games/mo6twpc/savemenu.h
     src/profile/games/mo6tw/optionsmenu.h
     src/profile/games/mo6tw/tipsmenu.h
     src/profile/games/mo6tw/clearlistmenu.h
@@ -608,6 +612,8 @@ set(Impacto_Header
     src/games/mo6tw/systemmenu.h
     src/games/mo6tw/titlemenu.h
     src/games/mo6tw/savemenu.h
+    src/games/mo6twpc/savemenu.h
+    src/games/mo6twpc/savesystem.h
     src/games/mo6tw/optionsmenu.h
     src/games/mo6tw/tipsmenu.h
     src/games/mo6tw/savesystem.h

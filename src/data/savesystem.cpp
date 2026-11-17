@@ -20,6 +20,20 @@ using namespace Impacto::Profile::ScriptVars;
 
 void Init() { Impacto::Profile::SaveSystem::Configure(); }
 
+// Let's not report errors until we finalize the implementation. The PC release
+// of MO6TW has a complete implementation and its scripts rely on the error
+// codes (not found -> create the save file).
+static bool ReportsSaveErrors() {
+  switch (Profile::Vm::GameInstructionSet) {
+    case Vm::InstructionSet::CC:
+    case Vm::InstructionSet::CHLCC:
+    case Vm::InstructionSet::MO6TWPC:
+      return true;
+    default:
+      return false;
+  }
+}
+
 class SaveFileLoader : public Loadable<SaveFileLoader, SaveError> {
   friend Loadable<SaveFileLoader, SaveError>;
 
@@ -38,9 +52,7 @@ class SaveFileLoader : public Loadable<SaveFileLoader, SaveError> {
 
     QueuedTextures.clear();
 
-    // Let's not report errors until we finalize the implementation
-    if (Profile::Vm::GameInstructionSet != Vm::InstructionSet::CC &&
-        Profile::Vm::GameInstructionSet != Vm::InstructionSet::CHLCC) {
+    if (!ReportsSaveErrors()) {
       result = SaveError::OK;
     }
 
@@ -61,9 +73,7 @@ class SaveFileChecker : public Loadable<SaveFileChecker, SaveError> {
   }
 
   void MainThreadOnLoad(SaveError result) {
-    // Let's not report errors until we finalize the implementation
-    if (Profile::Vm::GameInstructionSet != Vm::InstructionSet::CC &&
-        Profile::Vm::GameInstructionSet != Vm::InstructionSet::CHLCC) {
+    if (!ReportsSaveErrors()) {
       result = SaveError::OK;
     }
 
@@ -81,9 +91,7 @@ class SaveFileWriter : public Loadable<SaveFileWriter, SaveError> {
   }
 
   void MainThreadOnLoad(SaveError result) {
-    // Let's not report errors until we finalize the implementation
-    if (Profile::Vm::GameInstructionSet != Vm::InstructionSet::CC &&
-        Profile::Vm::GameInstructionSet != Vm::InstructionSet::CHLCC) {
+    if (!ReportsSaveErrors()) {
       result = SaveError::OK;
     }
 
@@ -102,9 +110,7 @@ class QuickSaveFileWriter : public Loadable<QuickSaveFileWriter, SaveError> {
   }
 
   void MainThreadOnLoad(SaveError result) {
-    // Let's not report errors until we finalize the implementation
-    if (Profile::Vm::GameInstructionSet != Vm::InstructionSet::CC &&
-        Profile::Vm::GameInstructionSet != Vm::InstructionSet::CHLCC) {
+    if (!ReportsSaveErrors()) {
       result = SaveError::OK;
     }
 

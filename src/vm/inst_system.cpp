@@ -1279,6 +1279,15 @@ VmInstruction(InstAutoSave) {
       }
       SaveSystem::SetQSavedOnCurrentLine(true);
       SetFlag(SF_AUTOSAVEENABLE, 0);
+      // The PC scripts never write the save file after a quick save (observed
+      // on device: SYSTEM.DAT is unchanged), so a quick save would be lost if
+      // the process is killed. Persist it right away. If another save file
+      // task is still running the request is queued behind it, not dropped.
+      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC &&
+          quicksaveEntries.has_value()) {
+        SaveSystem::SaveSystemData();
+        SaveSystem::WriteQuickSaveFile();
+      }
     } break;
 
     case 4: {

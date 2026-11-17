@@ -33,6 +33,7 @@ enum class SaveMenuType : int {
   MO8,
   CHLCC,
   CCLCC,
+  MO6TWPC,
 };
 enum class SysMesBoxType : int {
   None,

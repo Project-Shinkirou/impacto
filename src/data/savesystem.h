@@ -20,6 +20,7 @@ enum class SaveDataType : int {
   CCLCC_PS4,
   CCLCC_SWITCH,
   MO6TW,
+  MO6TWPC,
 };
 enum SaveFlagsMode { WriteProtect = 1 };
 
