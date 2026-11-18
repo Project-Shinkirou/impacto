@@ -3,7 +3,9 @@
 -- The PC sheets for these menus were repacked, so sprite bounds are not exact.
 root.BacklogMenu = {
     Type = BacklogMenuType.MO6TW,
-    DrawType = DrawComponentType.ExtrasScenes,
+    -- The PC scripts open the backlog through the CC style submenu variables (SW_SYSSUBMENUNO 1) inside the system menu
+    -- layer, not on the PS3 ExtrasScenes layer, which is never drawn while the backlog is open.
+    DrawType = DrawComponentType.SystemMenu,
 
     BacklogBackgroundSprite = "BacklogBackground",
 
