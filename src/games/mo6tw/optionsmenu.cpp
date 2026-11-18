@@ -6,6 +6,8 @@
 #include "../../mem.h"
 #include "../../profile/scriptvars.h"
 #include "../../vm/interface/input.h"
+#include "../../vm/vm.h"
+#include "../../profile/vm.h"
 #include "../../audio/audiosystem.h"
 
 namespace Impacto {
@@ -342,6 +344,15 @@ void OptionsMenu::UpdateVisibility() {
 
 void OptionsMenu::Update(float dt) {
   UI::OptionsMenu::Update(dt);
+
+  // The PC scripts open the options screen through the CC style submenu variables (SW_SYSSUBMENUNO 5,
+  // SW_SYSSUBMENUALPHA 0 -> 256) and never touch SW_OPTIONALPHA, so this PS3 layout is not shown (and its sprites do
+  // not match the repacked PC sheets anyway). Without an exit the script waits for SF_SUBMENUEXIT forever behind an
+  // invisible screen; end the submenu as soon as it has faded in so the game returns to the system menu flow.
+  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO6TWPC &&
+      ScrWork[SW_SYSSUBMENUNO] == 5 && ScrWork[SW_SYSSUBMENUALPHA] == 256) {
+    SetFlag(SF_SUBMENUEXIT, true);
+  }
 
   if (State == Shown) {
     if (PADinputButtonWentDown & PAD1X)
