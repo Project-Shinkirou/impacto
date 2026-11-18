@@ -8,7 +8,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <ctime>
+#include <deque>
 #include <ranges>
+#include <type_traits>
 
 namespace Impacto {
 namespace SaveSystem {
@@ -114,8 +116,33 @@ static std::variant<SaveFileLoader, SaveFileChecker, SaveFileWriter,
                     QuickSaveFileWriter>
     Loader;
 
+// A save file task runs on a worker thread through Loadable, which can neither
+// cancel a task nor survive being destroyed while the task runs. Replacing the
+// loader while one is still running would hand the worker a dangling object,
+// so a request that arrives in that state waits in this queue and is started
+// by Update() once the running task has finished. GetLoadStatus() reports
+// Loading for as long as a request is queued, so a script that waits for its
+// task keeps waiting for it.
+using StartTask = void (*)();
+static std::deque<StartTask> QueuedTasks;
+
+static LoadStatus RunningLoadStatus() {
+  return std::visit([](auto& loader) -> LoadStatus { return loader.Status; },
+                    Loader);
+}
+
 template <typename TLoader>
-void ExecuteLoader() {
+static constexpr bool WritesSaveFile =
+    std::is_same_v<TLoader, SaveFileWriter> ||
+    std::is_same_v<TLoader, QuickSaveFileWriter>;
+
+template <typename TLoader>
+void StartLoader() {
+  // The worker thread writes from a copy taken here, not from live state
+  if constexpr (WritesSaveFile<TLoader>) {
+    if (Implementation) Implementation->PrepareSaveFileWrite();
+  }
+
   SaveError result = Loader.emplace<TLoader>().LoadAsync()
                          ? SaveError::InProgress
                          : SaveError::Failed;
@@ -123,9 +150,30 @@ void ExecuteLoader() {
   ScrWork[SW_SAVEERRORCODE] = (int)result;
 }
 
+template <typename TLoader>
+void ExecuteLoader() {
+  if (RunningLoadStatus() == LoadStatus::Loading || !QueuedTasks.empty()) {
+    // A write persists everything as it is when it starts, so a write of the
+    // same kind that is already waiting covers this request too
+    const bool covered = WritesSaveFile<TLoader> && !QueuedTasks.empty() &&
+                         QueuedTasks.back() == &StartLoader<TLoader>;
+    if (!covered) QueuedTasks.push_back(&StartLoader<TLoader>);
+    ScrWork[SW_SAVEERRORCODE] = (int)SaveError::InProgress;
+    return;
+  }
+  StartLoader<TLoader>();
+}
+
+void Update() {
+  if (QueuedTasks.empty() || RunningLoadStatus() == LoadStatus::Loading) return;
+  const StartTask start = QueuedTasks.front();
+  QueuedTasks.pop_front();
+  start();
+}
+
 LoadStatus GetLoadStatus() {
-  return std::visit([](auto& loader) -> LoadStatus { return loader.Status; },
-                    Loader);
+  if (!QueuedTasks.empty()) return LoadStatus::Loading;
+  return RunningLoadStatus();
 }
 
 void MountSaveFile() { ExecuteLoader<SaveFileLoader>(); }

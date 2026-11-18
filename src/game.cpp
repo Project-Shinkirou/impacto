@@ -385,6 +385,7 @@ void UpdateSystem(float dt) {
     }
 
     UI::GameSpecific::NonGameplayUpdate(updateInterval);
+    SaveSystem::Update();
     SaveIconDisplay::Update(updateInterval);
     LoadingDisplay::Update(updateInterval);
     DateDisplay::Update(updateInterval);

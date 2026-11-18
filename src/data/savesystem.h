@@ -116,6 +116,11 @@ class SaveSystemBase {
   virtual void InitializeSystemData() = 0;
 
   virtual void SaveThumbnailData() = 0;
+  // Called on the main thread right before WriteSaveFile/WriteQuickSaveFile are
+  // started on a worker thread, and never while another save file task is
+  // running. An implementation that must not read live game state from the
+  // worker thread copies what it is going to write here.
+  virtual void PrepareSaveFileWrite() {}
   virtual SaveError WriteSaveFile() = 0;
   virtual SaveError WriteQuickSaveFile() { return SaveError::OK; };
   virtual uint32_t GetSavePlayTime(SaveType type, int id) const = 0;
@@ -184,6 +189,9 @@ inline SaveSystemBase* Implementation = nullptr;
 void Init();
 
 LoadStatus GetLoadStatus();
+// Starts the next queued save file task once the running one has finished.
+// Call it once per frame from the main thread.
+void Update();
 void CheckSaveFile();
 void MountSaveFile();
 void SaveMemory();
