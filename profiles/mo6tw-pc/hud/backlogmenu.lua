@@ -1,4 +1,6 @@
--- TODO(tyn): PC layout differs, coordinates approximate
+-- PC layout differs from the x1.5 scaled PS3 one: the voice icon, scrollbar thumb and track below are measured on the
+-- PC backlog sheet (alpha components); the entry layout and the highlight bar are still approximate.
+-- TODO(tyn): remaining coordinates approximate
 -- Generated from profiles/mo6tw/hud/backlogmenu.lua by tools/impacto/mo6tw-pc/gen_hud.py in yuukana1/Tyranor-Next-Impacto: coordinates x1.5.
 -- The PC sheets for these menus were repacked, so sprite bounds are not exact.
 root.BacklogMenu = {
@@ -20,7 +22,7 @@ root.BacklogMenu = {
     ScrollbarTrackSprite = "ScrollbarTrack",
     ScrollbarThumbSprite = "ScrollbarThumb",
     ScrollbarPosition = { X = 1748, Y = 147 },
-    ScrollbarThumbLength = 45,
+    ScrollbarThumbLength = 36,
 
     EntriesStart = { X = 0, Y = 135 },
     RenderingBounds = { X = 125, Y = 125, Width = 1676, Height = 885 },
@@ -42,7 +44,7 @@ root.Sprites["BacklogBackground"] = {
 
 root.Sprites["VoiceIcon"] = {
     Sheet = "Backlog",
-    Bounds = { X = 1922, Y = 2, Width = 45, Height = 45 },
+    Bounds = { X = 1969, Y = 7, Width = 49, Height = 44 },
 };
 
 root.Sprites["EntryHighlight"] = {
@@ -52,10 +54,10 @@ root.Sprites["EntryHighlight"] = {
 
 root.Sprites["ScrollbarThumb"] = {
     Sheet = "Backlog",
-    Bounds = { X = 1922, Y = 48, Width = 45, Height = 45 },
+    Bounds = { X = 1965, Y = 63, Width = 36, Height = 36 },
 };
 
 root.Sprites["ScrollbarTrack"] = {
     Sheet = "Backlog",
-    Bounds = { X = 2250, Y = 0, Width = 12, Height = 851 },
+    Bounds = { X = 1927, Y = 149, Width = 10, Height = 902 },
 };
