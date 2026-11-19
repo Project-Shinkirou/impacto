@@ -320,15 +320,23 @@ void SaveMenu::Update(float dt) {
 void SaveMenu::Render() {
   if (State == Hidden || !ActiveMenuType || !MainItems) return;
   glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-  Renderer->DrawSprite(SaveMenuBackgroundSprite, glm::vec2(0.0f), col);
   switch (*ActiveMenuType) {
     case SaveMenuPageType::QuickLoad:
+      Renderer->DrawSprite(
+          QuickLoadBackgroundSprite.value_or(SaveMenuBackgroundSprite),
+          glm::vec2(0.0f), col);
       Renderer->DrawSprite(QuickLoadTextSprite, MenuTitleTextPos, col);
       break;
     case SaveMenuPageType::Save:
+      Renderer->DrawSprite(
+          SaveBackgroundSprite.value_or(SaveMenuBackgroundSprite),
+          glm::vec2(0.0f), col);
       Renderer->DrawSprite(SaveTextSprite, MenuTitleTextPos, col);
       break;
     case SaveMenuPageType::Load:
+      Renderer->DrawSprite(
+          LoadBackgroundSprite.value_or(SaveMenuBackgroundSprite),
+          glm::vec2(0.0f), col);
       Renderer->DrawSprite(LoadTextSprite, MenuTitleTextPos, col);
       break;
   }

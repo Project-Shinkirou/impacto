@@ -1,109 +1,59 @@
+-- STEINS;GATE (Steam) system menu: twelve entries in the order of the script's JumpTable on SW_SYSMENUCNO (3338):
+-- BACK LOG, QUICK SAVE, QUICK LOAD, SAVE, LOAD, TIPS LIST, CONFIG, FULL SCREEN, HELP, RETURN TITLE, CLOSE MENU,
+-- EXIT GAME. Uses the generic SystemMenuType.MO6TW class (it follows SW_SYSMENUALPHA and writes SW_SYSMENUCNO),
+-- with one focused sprite per entry (MenuEntriesHighlightedSprites).
+-- Sprites measured on DATA01.DDS (3072x1788): per row a dark icon (x 767), a grey icon (x 845, the normal state),
+-- a white icon (x 924) and the italic label (x 1003..1230); rows are 65.6px apart starting at y = 32 (icon centre);
+-- the tall rounded bar (1272,43, 61x708) is the panel behind the icon column.
+-- NOT measurable from the sheet: where the game places the panel on screen. The panel sits at the left edge with
+-- twelve rows of 59px (708 / 12); only the focused row shows its label, to the right of the panel.
+local panelX = 66;
+local panelY = 176;
+local rowPitch = 59;
+local cellHeight = 66;
+
 root.SystemMenu = {
-    Type = SystemMenuType.RNE,
+    Type = SystemMenuType.MO6TW,
     DrawType = DrawComponentType.SystemMenu,
-    Background = {
-        DurationIn = 0.75,
-        DurationOut = 1.0,
-        Sprite = "SystemMenuBackground",
-        Seed = 0,
-        Rows = 7,
-        Columns = 12,
-        CenterY = 0.7,
-        VanishingPointX = 0.66,
-        Depth = 2,
-        MaxAngle = 3.141592653 / 2  -- pi / 2
-    },
-    ButtonBackgroundSprite = "SystemMenuButtonBackground",
-    SkyBackgroundSprite = "SystemMenuSkyBackground",
-    SkyArrowSprite = "SystemMenuSkyArrow",
-    SkyTextSprite = "SystemMenuSkyText",
-    ButtonPromptsSprite = "SystemMenuButtonPrompts",
-    SkyBackgroundBeginX = -80,
-    SkyBackgroundY = 0,
-    SkyTextBeginX = 287,
-    SkyTextY = 69,
-    ButtonBackgroundStartX = 1257,
-    ButtonBackgroundX = 0,
-    ButtonBackgroundY = 681,
-    ButtonBackgroundTargetWidth = 943,
-    ButtonBackgroundSprStartX = 1499,
+    SystemMenuBackgroundSprite = "SystemMenuBackground",
+    SystemMenuX = panelX,
+    SystemMenuY = panelY,
     MenuEntriesSprites = {},
     MenuEntriesHighlightedSprites = {},
-    MenuEntriesX = 0,
-    MenuEntriesXSkew = 20,
-    MenuEntriesXOffset = 100,
-    MenuEntriesFirstY = 220,
-    MenuEntriesYPadding = 50,
-    MenuEntriesTargetWidth = 417,
-    SkyInStartProgress = 0.285,
-    SkyOutStartProgress = 0.715,
-    SkyMoveDurationIn = 0.415,
-    SkyMoveDurationOut = 0.415,
-    EntriesMoveDurationIn = 0.4,
-    EntriesMoveDurationOut = 0.4,
-    HighlightDurationIn = 0.15,
-    HighlightDurationOut = 0.15
+    MenuEntriesHighlightedSprite = "MenuEntriesHSprite",
+    MenuEntriesNum = 12,
+    MenuEntriesHNum = 12,
+    MenuEntriesX = panelX + 3,
+    MenuEntriesXOffset = 0,
+    MenuEntriesFirstY = panelY - 3,
+    MenuEntriesYPadding = rowPitch,
+    MenuEntriesTargetWidth = 62,
+    FadeInDuration = 0.2,
+    FadeOutDuration = 0.2
 };
 
-for i = 0, 7 do
+for i = 0, 11 do
+    local cellY = math.max(0, math.floor(32 + 65.6 * i - cellHeight / 2 + 0.5));
     root.Sprites["SystemMenuEntry" .. i] = {
         Sheet = "Data",
-        Bounds = {
-            X = 964,
-            Y = 296 + i * 38,
-            Width = root.SystemMenu.MenuEntriesTargetWidth,
-            Height = 26
-        },
-        BaseScale = { X = 1280 / 960, Y = 720 / 544 }
+        Bounds = { X = 841, Y = cellY, Width = 62, Height = cellHeight }
     };
     root.SystemMenu.MenuEntriesSprites[#root.SystemMenu.MenuEntriesSprites + 1] = "SystemMenuEntry" .. i;
+
+    root.Sprites["SystemMenuEntryFocused" .. i] = {
+        Sheet = "Data",
+        Bounds = { X = 920, Y = cellY, Width = 316, Height = cellHeight }
+    };
+    root.SystemMenu.MenuEntriesHighlightedSprites[#root.SystemMenu.MenuEntriesHighlightedSprites + 1] = "SystemMenuEntryFocused" .. i;
 end
 
-for i = 0, 7 do
-    root.Sprites["SystemMenuEntryHighlighted" .. i] = {
-        Sheet = "Data",
-        Bounds = {
-            X = 964,
-            Y = 2 + i * 38,
-            Width = root.SystemMenu.MenuEntriesTargetWidth,
-            Height = 26
-        },
-        BaseScale = { X = 1280 / 960, Y = 720 / 544 }
-    };
-    root.SystemMenu.MenuEntriesHighlightedSprites[#root.SystemMenu.MenuEntriesHighlightedSprites + 1] = "SystemMenuEntryHighlighted" .. i;
-end
+-- No highlight bar in the sheet: a transparent patch.
+root.Sprites["MenuEntriesHSprite"] = {
+    Sheet = "Data",
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
+};
 
 root.Sprites["SystemMenuBackground"] = {
-    Sheet = "Menu",
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
-};
-
-root.Sprites["SystemMenuButtonBackground"] = {
-    Sheet = "Menu",
-    Bounds = { X = root.SystemMenu.ButtonBackgroundSprStartX, Y = 975, Width = 0, Height = 30 },
-    BaseScale = { X = 1280 / 960, Y = 720 / 544 }
-};
-
-root.Sprites["SystemMenuSkyBackground"] = {
     Sheet = "Data",
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
-    BaseScale = { X = 1280 / 960, Y = 720 / 544 }
-};
-
-root.Sprites["SystemMenuSkyArrow"] = {
-    Sheet = "Data",
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
-    BaseScale = { X = 1280 / 960, Y = 720 / 544 }
-};
-
-root.Sprites["SystemMenuSkyText"] = {
-    Sheet = "Data",
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
-    BaseScale = { X = 1280 / 960, Y = 720 / 544 }
-};
-
-root.Sprites["SystemMenuButtonPrompts"] = {
-    Sheet = "Menu",
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
-    BaseScale = { X = 1280 / 960, Y = 720 / 544 }
+    Bounds = { X = 1272, Y = 43, Width = 61, Height = 708 }
 };

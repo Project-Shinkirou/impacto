@@ -1,5 +1,7 @@
 #include "systemmenu.h"
 
+#include <algorithm>
+
 #include "../../profile/ui/systemmenu.h"
 #include "../../profile/games/mo6tw/systemmenu.h"
 #include "../../renderer/renderer.h"
@@ -30,11 +32,25 @@ SystemMenu::SystemMenu() {
   auto onClick = [this](auto* btn) { return MenuButtonOnClick(btn); };
 
   for (int i = 0; i < MenuEntriesNum; i++) {
+    // A profile may give every entry its own focused sprite (an icon that
+    // lights up and a label that appears, e.g. STEINS;GATE): then the hover
+    // area has to cover both sprites, not just the normal one.
+    const bool hasFocusedSprites = MenuEntriesHNum >= MenuEntriesNum;
+    const Sprite& focusedSprite =
+        hasFocusedSprites ? MenuEntriesHSprites[i] : MenuEntriesSprites[i];
+    const glm::vec2 pos(*MenuEntriesX,
+                        *MenuEntriesFirstY + (*MenuEntriesYPadding * i));
+    RectF hoverBounds{};
+    if (hasFocusedSprites) {
+      hoverBounds = RectF(pos.x, pos.y,
+                          std::max(MenuEntriesSprites[i].ScaledWidth(),
+                                   focusedSprite.ScaledWidth()),
+                          std::max(MenuEntriesSprites[i].ScaledHeight(),
+                                   focusedSprite.ScaledHeight()));
+    }
     Button* menuButton =
-        new Button(i, MenuEntriesSprites[i], MenuEntriesSprites[i],
-                   MenuEntriesHighlightedSprite,
-                   glm::vec2(*MenuEntriesX,
-                             *MenuEntriesFirstY + (*MenuEntriesYPadding * i)));
+        new Button(i, MenuEntriesSprites[i], focusedSprite,
+                   MenuEntriesHighlightedSprite, pos, hoverBounds);
 
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);

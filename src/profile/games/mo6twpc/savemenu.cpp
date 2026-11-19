@@ -16,6 +16,11 @@ void Configure() {
   SaveMenuBackgroundSprite =
       EnsureGetMember<Sprite>("SaveMenuBackgroundSprite");
 
+  QuickLoadBackgroundSprite =
+      TryGetMember<Sprite>("QuickLoadBackgroundSprite");
+  LoadBackgroundSprite = TryGetMember<Sprite>("LoadBackgroundSprite");
+  SaveBackgroundSprite = TryGetMember<Sprite>("SaveBackgroundSprite");
+
   QuickLoadTextSprite = EnsureGetMember<Sprite>("QuickLoadTextSprite");
   LoadTextSprite = EnsureGetMember<Sprite>("LoadTextSprite");
   SaveTextSprite = EnsureGetMember<Sprite>("SaveTextSprite");

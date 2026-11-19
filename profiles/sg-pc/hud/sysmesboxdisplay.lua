@@ -1,101 +1,63 @@
-local sheet = "SysMesBox";
+-- STEINS;GATE (Steam) system message box (confirmations such as "Load this data?" with Yes / No), drawn by the generic
+-- SysMesBoxType.MO6TW class: a box of three sprite pieces whose width follows the longest message line, the message
+-- lines and the choices as text. SYSMESSWINDOW.DDS / GSYSMES.DDS in system.mpk are 128x128 and fully transparent, so
+-- the game draws its box procedurally; the pieces here are cut from a flat dark part of the Data sheet (the blurred
+-- dark panel at x 10..780, y 1274..1526) instead. Sizes and positions are estimates, there is no reference screen.
+local sheet = "Data";
 local name = "SysMesBox";
 
 root.SysMesBoxDisplay = {
-    Type = SysMesBoxType.CC,
+    Type = SysMesBoxType.MO6TW,
     DrawType = DrawComponentType.SystemMessage,
-    SumoSealSprites = {},
-    SumoSealCenterPosX = {
-        1175, 1269, 542, 1386, 970, 813, 725, 997
-    },
-    SumoSealCenterPosY = {
-        612, 454, 520, 606, 625, 425, 584, 461
-    },
-    ButtonYesCenterPosX = 1098,
-    ButtonYesCenterPosY = 846,
-    ButtonNoCenterPosX = 1211,
-    ButtonNoCenterPosY = 736,
-    ButtonOKCenterPosX = 1170,
-    ButtonOKCenterPosY = 824,
-    TextFontSize = 32,
-    TextMiddleY = 1096,
-    TextX = 1920,
-    TextLineHeight = 32,
-    TextMarginY = 48,
-    SpriteMargin = 3,
-    AnimationSpeed = 25,
-    AnimationProgressWidgetsStartOffset = 9,
-    WidgetsAlphaMultiplier = 0.0625,
-    ButtonYesAnimationProgressEnd = 12,
-    ButtonNoDisplayStart = 4,
-    ButtonNoAnimationProgressOffset = 13,
-    ButtonYesNoScaleMultiplier = 0.0416,
-    ButtonYesNoAlphaDivider = 12,
-    ButtonOKScaleMultiplier = 0.03125,
-    ButtonScaleMax = 1.5,
-    FadeInDuration = 0.4,
-    FadeOutDuration = 0.4,
-
-    ButtonYesHoverBounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
-    ButtonNoHoverBounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
-    ButtonOkHoverBounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
+    BoxX = 960,
+    BoxY = 370,
+    BoxMiddleBaseX = 1060,
+    BoxMinimumWidth = 900,
+    BoxMiddleBaseWidth = 210,
+    BoxMiddleRemainBase = 100,
+    BoxRightBaseX = 700,
+    BoxRightRemainPad = 1,
+    TextFontSize = 40,
+    TextMiddleY = 410,
+    TextX = 960,
+    TextLineHeight = 54,
+    TextMarginY = 21,
+    ChoicePadding = 80,
+    ChoiceY = 530,
+    ChoiceXBase = 660,
+    MinMaxMesWidth = 900,
+    AnimationSpeed = 83,
+    FadeInDuration = 0.256,
+    FadeOutDuration = 0.256
 };
 
-root.Sprites[name .. "ButtonYes"] = {
+-- No highlight bar in the sheet: a transparent patch.
+root.Sprites["SelectionHighlight"] = {
     Sheet = sheet,
     Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
-root.SysMesBoxDisplay.ButtonYes = name .. "ButtonYes";
+root.SysMesBoxDisplay.SelectionHighlight = "SelectionHighlight";
 
-root.Sprites[name .. "ButtonNo"] = {
+root.Sprites[name .. "BoxPartLeft"] = {
+    Sheet = sheet,
+    Bounds = { X = 40, Y = 1290, Width = 100, Height = 220 }
+};
+root.SysMesBoxDisplay.BoxPartLeft = name .. "BoxPartLeft";
+
+root.Sprites[name .. "BoxPartRight"] = {
+    Sheet = sheet,
+    Bounds = { X = 600, Y = 1290, Width = 100, Height = 220 }
+};
+root.SysMesBoxDisplay.BoxPartRight = name .. "BoxPartRight";
+
+root.Sprites[name .. "BoxPartMiddle"] = {
+    Sheet = sheet,
+    Bounds = { X = 140, Y = 1290, Width = 210, Height = 220 }
+};
+root.SysMesBoxDisplay.BoxPartMiddle = name .. "BoxPartMiddle";
+
+root.Sprites[name .. "BoxDecoration"] = {
     Sheet = sheet,
     Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
-root.SysMesBoxDisplay.ButtonNo = name .. "ButtonNo";
-
-root.Sprites[name .. "ButtonOK"] = {
-    Sheet = sheet,
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
-};
-root.SysMesBoxDisplay.ButtonOK = name .. "ButtonOK";
-
-root.Sprites[name .. "ButtonYesHighlighted"] = {
-    Sheet = sheet,
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
-};
-root.SysMesBoxDisplay.ButtonYesHighlighted = name .. "ButtonYesHighlighted";
-
-root.Sprites[name .. "ButtonNoHighlighted"] = {
-    Sheet = sheet,
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
-};
-root.SysMesBoxDisplay.ButtonNoHighlighted = name .. "ButtonNoHighlighted";
-
-root.Sprites[name .. "ButtonOKHighlighted"] = {
-    Sheet = sheet,
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
-};
-root.SysMesBoxDisplay.ButtonOKHighlighted = name .. "ButtonOKHighlighted";
-
-local sealX = 0;
-local sealY = 0;
-
-for i = 0, 7 do
-    root.Sprites[name .. "SumoSeal" .. i] = {
-        Sheet = sheet,
-        Bounds = {
-            X = sealX,
-            Y = sealY,
-            Width = 478,
-            Height = 538
-        }
-    };
-
-    sealX = sealX + 480;
-    if sealX == 1920 then
-        sealX = 0;
-        sealY = sealY + 540;
-    end
-
-    root.SysMesBoxDisplay.SumoSealSprites[#root.SysMesBoxDisplay.SumoSealSprites + 1] = name .. "SumoSeal" .. i;
-end
+root.SysMesBoxDisplay.BoxDecoration = name .. "BoxDecoration";

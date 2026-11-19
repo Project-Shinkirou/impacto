@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "../../../spritesheet.h"
 
 namespace Impacto {
@@ -12,6 +14,11 @@ int constexpr RowsPerPage = 3;
 int constexpr EntriesPerPage = EntriesPerRow * RowsPerPage;
 
 inline Sprite SaveMenuBackgroundSprite;
+// Games whose save, load and quick load screens are separate pictures (STEINS;GATE)
+// set these; the others use SaveMenuBackgroundSprite for all three.
+inline std::optional<Sprite> QuickLoadBackgroundSprite;
+inline std::optional<Sprite> LoadBackgroundSprite;
+inline std::optional<Sprite> SaveBackgroundSprite;
 
 inline Sprite QuickLoadTextSprite;
 inline Sprite LoadTextSprite;
