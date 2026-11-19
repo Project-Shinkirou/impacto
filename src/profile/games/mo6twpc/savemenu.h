@@ -9,9 +9,10 @@ namespace Profile {
 namespace MO6TWPC {
 namespace SaveMenu {
 
-int constexpr EntriesPerRow = 2;
-int constexpr RowsPerPage = 3;
-int constexpr EntriesPerPage = EntriesPerRow * RowsPerPage;
+// Slots per page: columns x rows. Optional profile fields; the defaults are the Memories Off 6 PC layout.
+inline int EntriesPerRow = 2;
+inline int RowsPerPage = 3;
+inline int EntriesPerPage = EntriesPerRow * RowsPerPage;
 
 inline Sprite SaveMenuBackgroundSprite;
 // Games whose save, load and quick load screens are separate pictures (STEINS;GATE)

@@ -44,6 +44,9 @@ void Configure() {
       EnsureGetMember<Sprite>("NextButtonHighlightedSprite");
   LockIconSprite = EnsureGetMember<Sprite>("LockIconSprite");
 
+  TryGetMember<int>("EntriesPerRow", EntriesPerRow);
+  TryGetMember<int>("RowsPerPage", RowsPerPage);
+  EntriesPerPage = EntriesPerRow * RowsPerPage;
   EntryStartX = EnsureGetMember<float>("EntryStartX");
   EntryXPadding = EnsureGetMember<float>("EntryXPadding");
   EntryStartY = EnsureGetMember<float>("EntryStartY");

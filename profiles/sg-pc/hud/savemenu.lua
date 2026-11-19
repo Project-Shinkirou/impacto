@@ -1,12 +1,15 @@
--- STEINS;GATE (Steam) save / load / quick load screens, drawn by the generic SaveMenuType.MO6TWPC class (six entries per
--- page, PREV/NEXT, thumbnail, number, play time and date text) over the three pictures SAVEMENU (system.mpk id 26),
--- LOADMENU (12) and QLOADMENU (25). Each is a 3072x1080 sheet: the screen at (0, 0, 1920x1080) with its title baked in
--- (a big dark panel at x 85..1840, y 108..978), and at x >= 1920 a banner (1920,0, 791x165), the "NO DATA" thumbnail
--- (2713,1, 241x136), the page digits (y 175..226, "/6" after them), three coloured bars and two lock icons (y 283).
--- The sheet has no card, highlight or button art, so those use a transparent patch (x >= 1950, y >= 500 is empty) and
--- the engine draws the numbers, times and dates as text; the thumbnails are 240x135 like the NO DATA one.
--- NOT measurable from the sheet: where the native game puts the entries. Two columns of three rows inside the panel,
--- PREV / NEXT as invisible 280x60 tap areas at the bottom of the panel with the page text between them, are estimates.
+-- STEINS;GATE (Steam) save / load / quick load screens, drawn by the generic SaveMenuType.MO6TWPC class over the three
+-- pictures SAVEMENU (system.mpk id 26), LOADMENU (12) and QLOADMENU (25), 3072x1080 each.
+-- Layout taken from the original Game.exe (save menu draw routine around 0x43b661, drawSprite 0x432230; the game
+-- works in 1280x720 units and draws at x1.5):
+--   * background: the sheet's (0, 0, 1920 x 1080) at (0, 0);
+--   * 8 slots per page, 2 columns x 4 rows; 1280-space loop x0 = 86 (+579 per column), y0 = 162 (+127 per row);
+--     the slot card is the sheet's (1921.5, 1.5, 789 x 166.5) drawn at ((x0 - 10) * 1.5, (y0 - 75) * 1.5),
+--     i.e. x 114 / 982.5, y 130.5 / 321 / 511.5 / 702;
+--   * thumbnail 240 x 135 at (x0 * 1.5, (y0 - 65) * 1.5) = card + (15, 15); "NO DATA" is the sheet's
+--     (2713.5, 1.5, 240 x 135).
+-- Not yet taken from the original (still estimates): slot number / play time / date text positions, the lock icon,
+-- the page tabs (the original has 85 x 36 tabs at y 934 instead of PREV / NEXT).
 root.SpriteSheets["SaveMenu"] = {
     Path = { Mount = "system", Id = 26 },
     DesignWidth = 3072,
@@ -35,25 +38,27 @@ root.SaveMenu = {
     LoadTextSprite = "SaveMenuTransparent",
     SaveTextSprite = "SaveMenuTransparent",
     MenuTitleTextPos = { X = 0, Y = 0 },
-    QuickLoadEntrySprite = "SaveMenuCard",
-    QuickLoadEntryHighlightedSprite = "SaveMenuCard",
+    QuickLoadEntrySprite = "QuickLoadMenuCard",
+    QuickLoadEntryHighlightedSprite = "QuickLoadMenuCard",
     SaveEntrySprite = "SaveMenuCard",
     SaveEntryHighlightedSprite = "SaveMenuCard",
-    LoadEntrySprite = "SaveMenuCard",
-    LoadEntryHighlightedSprite = "SaveMenuCard",
+    LoadEntrySprite = "LoadMenuCard",
+    LoadEntryHighlightedSprite = "LoadMenuCard",
     PrevButtonSprite = "SaveMenuButton",
     PrevButtonHighlightedSprite = "SaveMenuButton",
     NextButtonSprite = "SaveMenuButton",
     NextButtonHighlightedSprite = "SaveMenuButton",
     LockIconSprite = "SaveLock",
-    EntryStartX = 130,
-    EntryXPadding = 870,
-    EntryStartY = 185,
-    EntryYPadding = 215,
+    EntriesPerRow = 2,
+    RowsPerPage = 4,
+    EntryStartX = 114,
+    EntryXPadding = 868.5,
+    EntryStartY = 130.5,
+    EntryYPadding = 190.5,
     PrevButtonPosition = { X = 560, Y = 880 },
     NextButtonPosition = { X = 1080, Y = 880 },
     PageTextCentre = { X = 960, Y = 905 },
-    ThumbnailOffset = { X = 10, Y = 22 },
+    ThumbnailOffset = { X = 15, Y = 15 },
     ThumbnailSize = { X = 240, Y = 135 },
     LockIconOffset = { X = 12, Y = 24 },
     NumberTextOffset = { X = 270, Y = 20 },
@@ -78,7 +83,7 @@ root.Sprites["QuickLoadMenuBackground"] = {
 };
 root.Sprites["EmptyThumbnail"] = {
     Sheet = "SaveMenu",
-    Bounds = { X = 2713, Y = 1, Width = 241, Height = 136 }
+    Bounds = { X = 2713.5, Y = 1.5, Width = 240, Height = 135 }
 };
 root.Sprites["SaveLock"] = {
     Sheet = "SaveMenu",
@@ -90,7 +95,15 @@ root.Sprites["SaveMenuTransparent"] = {
 };
 root.Sprites["SaveMenuCard"] = {
     Sheet = "SaveMenu",
-    Bounds = { X = 1950, Y = 500, Width = 760, Height = 180 }
+    Bounds = { X = 1921.5, Y = 1.5, Width = 789, Height = 166.5 }
+};
+root.Sprites["LoadMenuCard"] = {
+    Sheet = "LoadMenu",
+    Bounds = { X = 1921.5, Y = 1.5, Width = 789, Height = 166.5 }
+};
+root.Sprites["QuickLoadMenuCard"] = {
+    Sheet = "QuickLoadMenu",
+    Bounds = { X = 1921.5, Y = 1.5, Width = 789, Height = 166.5 }
 };
 root.Sprites["SaveMenuButton"] = {
     Sheet = "SaveMenu",

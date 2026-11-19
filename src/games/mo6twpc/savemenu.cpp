@@ -24,7 +24,7 @@ using namespace Impacto::Profile::ScriptVars;
 
 namespace {
 
-int constexpr MaxPages = SaveSystem::MaxSaveEntries / EntriesPerPage;
+int MaxPages() { return SaveSystem::MaxSaveEntries / EntriesPerPage; }
 
 std::vector<ProcessedTextGlyph> LayoutText(const std::string& str,
                                            glm::vec2 pos, float size,
@@ -150,7 +150,7 @@ SaveMenu::SaveMenu() : UI::SaveMenu() {
 
 void SaveMenu::ChangePage(int delta) {
   const int page =
-      std::clamp(static_cast<int>(ActivePage) + delta, 0, MaxPages - 1);
+      std::clamp(static_cast<int>(ActivePage) + delta, 0, MaxPages() - 1);
   if (page == ActivePage) return;
   ActivePage = static_cast<uint8_t>(page);
   Rebuild();
@@ -181,7 +181,8 @@ void SaveMenu::Rebuild() {
   MainItems->WrapFocus = false;
   auto onClick = [this](auto* btn) { return MenuButtonOnClick(btn); };
 
-  SaveEntryButton* grid[RowsPerPage][EntriesPerRow];
+  std::vector<std::vector<SaveEntryButton*>> grid(
+      RowsPerPage, std::vector<SaveEntryButton*>(EntriesPerRow));
   for (int i = 0; i < RowsPerPage; i++) {
     for (int j = 0; j < EntriesPerRow; j++) {
       const int slot = ActivePage * EntriesPerPage + i * EntriesPerRow + j;
@@ -226,7 +227,7 @@ void SaveMenu::Rebuild() {
   MainItems->Add(next);
 
   // Centred by hand: TextAlignment::Center does not centre on the position
-  const std::string pageStr = fmt::format("{} / {}", ActivePage + 1, MaxPages);
+  const std::string pageStr = fmt::format("{} / {}", ActivePage + 1, MaxPages());
   PageText = LayoutText(pageStr, glm::vec2(0.0f), EntryFontSize + 4,
                         TextAlignment::Left);
   PageText = LayoutText(
