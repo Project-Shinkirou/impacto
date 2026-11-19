@@ -1,53 +1,66 @@
 -- STEINS;GATE (Steam) system menu: twelve entries in the order of the script's JumpTable on SW_SYSMENUCNO (3338):
 -- BACK LOG, QUICK SAVE, QUICK LOAD, SAVE, LOAD, TIPS LIST, CONFIG, FULL SCREEN, HELP, RETURN TITLE, CLOSE MENU,
--- EXIT GAME. Uses the generic SystemMenuType.MO6TW class (it follows SW_SYSMENUALPHA and writes SW_SYSMENUCNO),
--- with one focused sprite per entry (MenuEntriesHighlightedSprites).
--- Sprites measured on DATA01.DDS (3072x1788): per row a dark icon (x 767), a grey icon (x 845, the normal state),
--- a white icon (x 924) and the italic label (x 1003..1230); rows are 65.6px apart starting at y = 32 (icon centre);
--- the tall rounded bar (1272,43, 61x708) is the panel behind the icon column.
--- NOT measurable from the sheet: where the game places the panel on screen. The panel sits at the left edge with
--- twelve rows of 59px (708 / 12); only the focused row shows its label, to the right of the panel.
-local panelX = 66;
-local panelY = 176;
-local rowPitch = 59;
-local cellHeight = 66;
+-- EXIT GAME. Drawn by the generic SystemMenuType.MO6TW class.
+-- Layout taken from the original Game.exe (system menu draw routine around 0x43cd20, drawSprite 0x432230; 1280x720
+-- units drawn at x1.5), all from DATA01.DDS:
+--   * per row i a label (sheet x right-aligned at 1258.5, y 1.5 + 66 i, up to 264 x 61.5) drawn first at
+--     x 153, y 178.5 + 57 i; it is revealed from its right edge over 8 frames while the row has focus, so it slides
+--     out from behind the panel;
+--   * the panel (1261.5, 37.5, 82.5 x 750) at (93, 163.5);
+--   * the icon (78 x 61.5, y 1.5 + 66 i) at (96, 178.5 + 57 i): grey x 832.5 normally, white x 913.5 when focused
+--     (dark x 751.5 when the entry is unavailable; not reproduced yet);
+--   * the whole menu slides in from the left by (256 - SW_SYSMENUALPHA) / 2 * 1.5, i.e. 192 at alpha 0.
+-- Hit areas: the original's table (Game.exe .data 0x129adc) has rows of 321 x 57 at (96, 177 + 57 i).
+local rowPitch = 57;
+local firstY = 178.5;
 
 root.SystemMenu = {
     Type = SystemMenuType.MO6TW,
     DrawType = DrawComponentType.SystemMenu,
     SystemMenuBackgroundSprite = "SystemMenuBackground",
-    SystemMenuX = panelX,
-    SystemMenuY = panelY,
+    SystemMenuX = 93,
+    SystemMenuY = 163.5,
     MenuEntriesSprites = {},
     MenuEntriesHighlightedSprites = {},
+    MenuEntriesLabelSprites = {},
     MenuEntriesHighlightedSprite = "MenuEntriesHSprite",
     MenuEntriesNum = 12,
     MenuEntriesHNum = 12,
-    MenuEntriesX = panelX + 3,
+    MenuEntriesX = 96,
     MenuEntriesXOffset = 0,
-    MenuEntriesFirstY = panelY - 3,
+    MenuEntriesFirstY = firstY,
     MenuEntriesYPadding = rowPitch,
-    MenuEntriesTargetWidth = 62,
+    MenuEntriesTargetWidth = 78,
+    MenuEntriesLabelX = 153,
+    MenuEntriesLabelRevealDuration = 8 / 60,
+    SlideInDistance = 192,
+    MenuEntriesHoverBounds = { X = 0, Y = -1.5, Width = 321, Height = 57 },
     FadeInDuration = 0.2,
     FadeOutDuration = 0.2
 };
 
 for i = 0, 11 do
-    local cellY = math.max(0, math.floor(32 + 65.6 * i - cellHeight / 2 + 0.5));
+    local srcY = 1.5 + 66 * i;
     root.Sprites["SystemMenuEntry" .. i] = {
         Sheet = "Data",
-        Bounds = { X = 841, Y = cellY, Width = 62, Height = cellHeight }
+        Bounds = { X = 832.5, Y = srcY, Width = 78, Height = 61.5 }
     };
     root.SystemMenu.MenuEntriesSprites[#root.SystemMenu.MenuEntriesSprites + 1] = "SystemMenuEntry" .. i;
 
     root.Sprites["SystemMenuEntryFocused" .. i] = {
         Sheet = "Data",
-        Bounds = { X = 920, Y = cellY, Width = 316, Height = cellHeight }
+        Bounds = { X = 913.5, Y = srcY, Width = 78, Height = 61.5 }
     };
     root.SystemMenu.MenuEntriesHighlightedSprites[#root.SystemMenu.MenuEntriesHighlightedSprites + 1] = "SystemMenuEntryFocused" .. i;
+
+    root.Sprites["SystemMenuLabel" .. i] = {
+        Sheet = "Data",
+        Bounds = { X = 1258.5 - 264, Y = srcY, Width = 264, Height = 61.5 }
+    };
+    root.SystemMenu.MenuEntriesLabelSprites[#root.SystemMenu.MenuEntriesLabelSprites + 1] = "SystemMenuLabel" .. i;
 end
 
--- No highlight bar in the sheet: a transparent patch.
+-- The original draws no highlight bar: a transparent patch.
 root.Sprites["MenuEntriesHSprite"] = {
     Sheet = "Data",
     Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
@@ -55,5 +68,5 @@ root.Sprites["MenuEntriesHSprite"] = {
 
 root.Sprites["SystemMenuBackground"] = {
     Sheet = "Data",
-    Bounds = { X = 1272, Y = 43, Width = 61, Height = 708 }
+    Bounds = { X = 1261.5, Y = 37.5, Width = 82.5, Height = 750 }
 };

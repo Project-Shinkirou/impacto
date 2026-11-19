@@ -20,6 +20,15 @@ void Configure() {
   MenuEntriesTargetWidth = EnsureGetMember<float>("MenuEntriesTargetWidth");
   SystemMenuX = EnsureGetMember<float>("SystemMenuX");
   SystemMenuY = EnsureGetMember<float>("SystemMenuY");
+  if (TryPushMember("MenuEntriesLabelSprites")) {
+    Pop();
+    MenuEntriesLabelNum = Profile::SystemMenu::MenuEntriesNum;
+    GetMemberArray<Sprite>(std::span(MenuEntriesLabelSprites, MenuEntriesLabelNum), "MenuEntriesLabelSprites");
+  }
+  TryGetMember<float>("MenuEntriesLabelX", MenuEntriesLabelX);
+  TryGetMember<float>("MenuEntriesLabelRevealDuration", MenuEntriesLabelRevealDuration);
+  TryGetMember<float>("SlideInDistance", SlideInDistance);
+  TryGetMember<RectF>("MenuEntriesHoverBounds", MenuEntriesHoverBounds);
 
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 

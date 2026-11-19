@@ -41,7 +41,10 @@ SystemMenu::SystemMenu() {
     const glm::vec2 pos(*MenuEntriesX,
                         *MenuEntriesFirstY + (*MenuEntriesYPadding * i));
     RectF hoverBounds{};
-    if (hasFocusedSprites) {
+    if (MenuEntriesHoverBounds.Width > 0.0f) {
+      hoverBounds = MenuEntriesHoverBounds;
+      hoverBounds.Translate(pos);
+    } else if (hasFocusedSprites) {
       hoverBounds = RectF(pos.x, pos.y,
                           std::max(MenuEntriesSprites[i].ScaledWidth(),
                                    focusedSprite.ScaledWidth()),
@@ -55,6 +58,8 @@ SystemMenu::SystemMenu() {
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
   }
+
+  LabelProgress.assign(MenuEntriesLabelNum, 0.0f);
 
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
@@ -120,13 +125,46 @@ void SystemMenu::Update(float dt) {
     MainItems->Update(dt);
     MainItems->UpdateInput(dt);
   }
+
+  // Sliding labels: grow while the entry has focus, shrink otherwise.
+  for (int i = 0; i < MenuEntriesLabelNum; i++) {
+    const bool focused = State != Hidden && MainItems->Children[i]->HasFocus;
+    const float step = MenuEntriesLabelRevealDuration > 0.0f ? dt / MenuEntriesLabelRevealDuration : 1.0f;
+    LabelProgress[i] = std::clamp(LabelProgress[i] + (focused ? step : -step), 0.0f, 1.0f);
+  }
+
+  // Slide-in: move the entries with the menu.
+  const float slide = SlideOffset();
+  if (slide != AppliedSlide) {
+    MainItems->Move(glm::vec2(slide - AppliedSlide, 0.0f));
+    AppliedSlide = slide;
+  }
+}
+
+float SystemMenu::SlideOffset() const {
+  if (SlideInDistance == 0.0f) return 0.0f;
+  const int alpha = std::clamp(ScrWork[SW_SYSMENUALPHA], 0, 256);
+  return -SlideInDistance * (float)(256 - alpha) / 256.0f;
 }
 
 void SystemMenu::Render() {
   if (State != Hidden && ScrWork[SW_SYSMENUALPHA] > 0) {
     glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
+    const float slide = SlideOffset();
+    // Labels first: they come out from behind the background.
+    for (int i = 0; i < MenuEntriesLabelNum; i++) {
+      if (LabelProgress[i] <= 0.0f) continue;
+      Sprite label = MenuEntriesLabelSprites[i];
+      const float w = label.Bounds.Width * LabelProgress[i];
+      label.Bounds.X += label.Bounds.Width - w;
+      label.Bounds.Width = w;
+      Renderer->DrawSprite(label,
+                           glm::vec2(MenuEntriesLabelX + slide,
+                                     *MenuEntriesFirstY + *MenuEntriesYPadding * i),
+                           col);
+    }
     Renderer->DrawSprite(SystemMenuBackgroundSprite,
-                         glm::vec2(SystemMenuX, SystemMenuY), col);
+                         glm::vec2(SystemMenuX + slide, SystemMenuY), col);
     MainItems->Tint = col;
     MainItems->Render();
   }
