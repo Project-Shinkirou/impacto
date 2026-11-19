@@ -75,7 +75,7 @@ end
 
 root.Sprites["SystemMenuBackground"] = {
     Sheet = "Menu",
-    Bounds = { X = 0, Y = 1088, Width = 1920, Height = 1080 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
 };
 
 root.Sprites["SystemMenuButtonBackground"] = {
@@ -86,24 +86,24 @@ root.Sprites["SystemMenuButtonBackground"] = {
 
 root.Sprites["SystemMenuSkyBackground"] = {
     Sheet = "Data",
-    Bounds = { X = 1383, Y = 534, Width = 418, Height = 90 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
     BaseScale = { X = 1280 / 960, Y = 720 / 544 }
 };
 
 root.Sprites["SystemMenuSkyArrow"] = {
     Sheet = "Data",
-    Bounds = { X = 1802, Y = 534, Width = 70, Height = 90 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
     BaseScale = { X = 1280 / 960, Y = 720 / 544 }
 };
 
 root.Sprites["SystemMenuSkyText"] = {
     Sheet = "Data",
-    Bounds = { X = 1875, Y = 587, Width = 119, Height = 30 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
     BaseScale = { X = 1280 / 960, Y = 720 / 544 }
 };
 
 root.Sprites["SystemMenuButtonPrompts"] = {
     Sheet = "Menu",
-    Bounds = { X = 1231, Y = 528, Width = 400, Height = 21 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
     BaseScale = { X = 1280 / 960, Y = 720 / 544 }
 };

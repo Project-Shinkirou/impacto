@@ -1,44 +1,53 @@
+-- STEINS;GATE (Steam) title screen, drawn by the Chaos;Child PC title menu class (TitleMenuType.CC), which has the same
+-- structure: a main list (START / LOAD / EXTRA / CONFIG / HELP), a LOAD sub list (QUICK LOAD, LOAD) and an EXTRA sub
+-- list. All art is on TITLE_CHIP.DDS (system.mpk id 30, 3072x1536): the background with the logo and the copyright
+-- line is one 1920x1080 picture at (0,0); the main entries are pairs (normal | highlighted) at x=1922 / x=2123;
+-- the sub entries are 249x37 cells at x=1957 (light) / 2245 (dark) with an orange pointer at x=1930.
+-- Positions on screen are estimates (no reference screenshot of the Windows game): a left aligned list.
+-- The Chaos;Child specific layers (fence, smoke, overlay, menu backing) are neutralised with a fully transparent pixel.
+local clear = { X = 3040, Y = 1500, Width = 8, Height = 8 };
+
 root.TitleMenu = {
     Type = TitleMenuType.CC,
     DrawType = DrawComponentType.SystemMenu,
-    PressToStartPos = { X = 816, Y = 738 },
+    PressToStartPos = { X = 140, Y = 995 },
     PressToStartAnimDurationIn = 0.7,
     PressToStartAnimDurationOut = 0.7,
     PressToStartAnimFastDurationIn = 0.1,
     PressToStartAnimFastDurationOut = 0.1,
     BackgroundX = 0,
     BackgroundY = 0,
-    BackgroundBoundsX = 580,
-    BackgroundBoundsYNormal = 1,
-    BackgroundBoundsYTrue = 1535,
+    BackgroundBoundsX = 0,
+    BackgroundBoundsYNormal = 0,
+    BackgroundBoundsYTrue = 0,
     BackgroundBoundsWidth = 1920,
-    BackgroundBoundsHeight = 318,
+    BackgroundBoundsHeight = 1080,
     FenceX = 0,
-    FenceY = 288,
-    FenceBoundsX = 1536,
-    FenceBoundsYNormal = 1,
-    FenceBoundsYTrue = 865,
-    FenceBoundsWidth = 1920,
-    FenceBoundsHeight = 862,
-    CopyrightX = 640,
-    CopyrightY = 947,
-    CopyrightXMoveOffset = 1536,
+    FenceY = 0,
+    FenceBoundsX = 3040,
+    FenceBoundsYNormal = 1500,
+    FenceBoundsYTrue = 1500,
+    FenceBoundsWidth = 8,
+    FenceBoundsHeight = 8,
+    CopyrightX = 0,
+    CopyrightY = 0,
+    CopyrightXMoveOffset = 0,
     SmokeX = 0,
-    SmokeY = 580,
-    SmokeBoundsX = 20,
-    SmokeBoundsY = 1800,
-    SmokeBoundsWidth = 1920,
-    SmokeBoundsHeight = 500,
-    SmokeAnimationBoundsXOffset = 20,
-    SmokeAnimationBoundsXMax = 1919,
-    SmokeOpacityNormal = 0.25,
+    SmokeY = 0,
+    SmokeBoundsX = 3040,
+    SmokeBoundsY = 1500,
+    SmokeBoundsWidth = 8,
+    SmokeBoundsHeight = 8,
+    SmokeAnimationBoundsXOffset = 0,
+    SmokeAnimationBoundsXMax = 0,
+    SmokeOpacityNormal = 0.0,
     SmokeAnimationDurationIn = 32,
     SmokeAnimationDurationOut = 32,
     MoveLeftAnimationDurationIn = 0.7,
     MoveLeftAnimationDurationOut = 0.7,
     MenuSprite = "TitleMenuMenu",
-    MenuX = 27,
-    MenuY = 26,
+    MenuX = 0,
+    MenuY = 0,
     PressToStartSprite = "TitleMenuPressToStart",
     BackgroundSprite = "TitleMenuBackground",
     FenceSprite = "TitleMenuFence",
@@ -46,15 +55,17 @@ root.TitleMenu = {
     OverlaySprite = "TitleMenuOverlay",
     SmokeSprite = "TitleMenuSmoke",
     ItemHighlightSprite = "TitleMenuItemHighlight",
-    ItemHighlightOffsetX = 174,
-    ItemHighlightOffsetY = 7,
+    -- main entries are drawn at (2 * ItemHighlightOffsetX, ItemYBase + i * ItemPadding)
+    ItemHighlightOffsetX = 80,
+    ItemHighlightOffsetY = 0,
     ItemHighlightPointerSprite = "TitleMenuPointerItemHighlight",
-    ItemHighlightPointerY = 89,
-    ItemPadding = 56,
-    ItemYBase = 335,
-    SecondaryFirstItemHighlightOffsetX = 225,
-    SecondarySecondItemHighlightOffsetX = 370,
-    SecondaryThirdItemHighlightOffsetX = 590,
+    ItemHighlightPointerY = 40,
+    ItemPadding = 64,
+    ItemYBase = 420,
+    -- sub entries are drawn at (2 * Secondary*ItemHighlightOffsetX, ItemYBase + row * ItemPadding)
+    SecondaryFirstItemHighlightOffsetX = 220,
+    SecondarySecondItemHighlightOffsetX = 220,
+    SecondaryThirdItemHighlightOffsetX = 220,
     LoadSprite = "TitleMenuLoad",
     LoadHighlightSprite = "TitleMenuLoadHighlight",
     QuickLoadSprite = "TitleMenuQLoad",
@@ -70,123 +81,35 @@ root.TitleMenu = {
     MenuEntriesNum = 5
 };
 
+-- main entries: START, LOAD, EXTRA, CONFIG at x=1922 / 2123 (rows y=1, 50, 100, 149); HELP at x=2324 / 2525 (y=1)
+local mainRows = { 1, 50, 100, 149 };
 for i = 0, 4 do
-    root.Sprites["TitleMenuEntry" .. i] = {
-        Sheet = "TitleChip",
-        Bounds = {
-            X = 4,
-            Y = 324 + i * root.TitleMenu.ItemPadding,
-            Width = 220,
-            Height = 30
-        }
-    };
+    local nx, hx, y = 1922, 2123, mainRows[i + 1];
+    if i == 4 then nx, hx, y = 2324, 2525, 1; end
+    root.Sprites["TitleMenuEntry" .. i] = { Sheet = "TitleChip", Bounds = { X = nx, Y = y, Width = 197, Height = 48 } };
+    root.Sprites["TitleMenuEntryH" .. i] = { Sheet = "TitleChip", Bounds = { X = hx, Y = y, Width = 197, Height = 48 } };
     root.TitleMenu.MenuEntriesSprites[#root.TitleMenu.MenuEntriesSprites + 1] = "TitleMenuEntry" .. i;
+    root.TitleMenu.MenuEntriesHighlightedSprites[#root.TitleMenu.MenuEntriesHighlightedSprites + 1] = "TitleMenuEntryH" .. i;
 end
 
-for i = 0, 4 do
-    root.Sprites["TitleMenuEntry" .. i] = {
-        Sheet = "TitleChip",
-        Bounds = {
-            X = 4,
-            Y = 324 + i * root.TitleMenu.ItemPadding,
-            Width = 220,
-            Height = 30
-        }
-    };
-    root.TitleMenu.MenuEntriesHighlightedSprites[#root.TitleMenu.MenuEntriesHighlightedSprites + 1] = "TitleMenuEntry" .. i;
+-- sub entries (light 1957 | dark 2245), rows pitch 39 from y=199
+local function sub(name, row)
+    local y = 199 + row * 39;
+    root.Sprites["TitleMenu" .. name] = { Sheet = "TitleChip", Bounds = { X = 1957, Y = y, Width = 249, Height = 37 } };
+    root.Sprites["TitleMenu" .. name .. "Highlight"] = { Sheet = "TitleChip", Bounds = { X = 2245, Y = y, Width = 249, Height = 37 } };
 end
+sub("QLoad", 0);        -- QUICK LOAD
+sub("Load", 1);         -- LOAD
+sub("EndingList", 2);   -- CLEAR LIST
+sub("Library", 3);      -- CG LIBRARY
+sub("Tips", 6);         -- TIPS
 
-root.Sprites["TitleMenuItemHighlight"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 896, Y = 64, Width = 638, Height = 50 },
-};
-
-root.Sprites["TitleMenuLoad"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 417, Y = 288, Width = 114, Height = 39 },
-};
-
-root.Sprites["TitleMenuLoadHighlight"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 414, Y = 342, Width = 116, Height = 39 },
-};
-
-root.Sprites["TitleMenuQLoad"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 553, Y = 288, Width = 245, Height = 39 },
-};
-
-root.Sprites["TitleMenuQLoadHighlight"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 550, Y = 342, Width = 249, Height = 39 },
-};
-
-root.Sprites["TitleMenuTips"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 416, Y = 402, Width = 95, Height = 34 },
-};
-
-root.Sprites["TitleMenuTipsHighlight"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 417, Y = 457, Width = 96, Height = 36 },
-};
-
-root.Sprites["TitleMenuLibrary"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 535, Y = 402, Width = 178, Height = 34 },
-};
-
-root.Sprites["TitleMenuLibraryHighlight"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 535, Y = 457, Width = 180, Height = 36 },
-};
-
-root.Sprites["TitleMenuEndingList"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 736, Y = 401, Width = 258, Height = 35 },
-};
-
-root.Sprites["TitleMenuEndingListHighlight"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 736, Y = 457, Width = 260, Height = 36 },
-};
-
-root.Sprites["TitleMenuPointerItemHighlight"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 805, Y = 78, Width = 56, Height = 36 },
-};
-
-root.Sprites["TitleMenuPressToStart"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 1508, Y = 689, Width = 304, Height = 94 },
-};
-
-root.Sprites["TitleMenuFence"] = {
-    Sheet = "Title",
-    Bounds = { X = 1536, Y = 1, Width = 1920, Height = 862 },
-};
-
-root.Sprites["TitleMenuCopyright"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 1, Y = 667, Width = 860, Height = 20 },
-};
-
-root.Sprites["TitleMenuMenu"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 971, Y = 705, Width = 521, Height = 236 },
-};
-
-root.Sprites["TitleMenuBackground"] = {
-    Sheet = "TitleChip",
-    Bounds = { X = 580, Y = 1, Width = 1920, Height = 318 },
-};
-
-root.Sprites["TitleMenuOverlay"] = {
-    Sheet = "MenuChip",
-    Bounds = { X = 155, Y = 142, Width = 1898, Height = 1058 },
-};
-
-root.Sprites["TitleMenuSmoke"] = {
-    Sheet = "MenuChip",
-    Bounds = { X = 0, Y = 1900, Width = 2000, Height = 410 },
-};
+root.Sprites["TitleMenuItemHighlight"] = { Sheet = "TitleChip", Bounds = clear };
+root.Sprites["TitleMenuPointerItemHighlight"] = { Sheet = "TitleChip", Bounds = { X = 1930, Y = 206, Width = 25, Height = 25 } };
+root.Sprites["TitleMenuPressToStart"] = { Sheet = "TitleChip", Bounds = { X = 100, Y = 1076, Width = 460, Height = 49 } };
+root.Sprites["TitleMenuBackground"] = { Sheet = "TitleChip", Bounds = { X = 0, Y = 0, Width = 1920, Height = 1080 } };
+root.Sprites["TitleMenuFence"] = { Sheet = "TitleChip", Bounds = clear };
+root.Sprites["TitleMenuCopyright"] = { Sheet = "TitleChip", Bounds = clear };
+root.Sprites["TitleMenuMenu"] = { Sheet = "TitleChip", Bounds = clear };
+root.Sprites["TitleMenuOverlay"] = { Sheet = "TitleChip", Bounds = clear };
+root.Sprites["TitleMenuSmoke"] = { Sheet = "TitleChip", Bounds = clear };

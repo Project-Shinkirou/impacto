@@ -36,89 +36,44 @@ root.SysMesBoxDisplay = {
     FadeInDuration = 0.4,
     FadeOutDuration = 0.4,
 
-    ButtonYesHoverBounds = {
-        X = 1128,
-        Y = 847,
-        Width = 141,
-        Height = 103
-    },
-    ButtonNoHoverBounds = {
-        X = 1224,
-        Y = 744,
-        Width = 156,
-        Height = 121
-    },
-    ButtonOkHoverBounds = {
-        X = 0,
-        Y = 0,
-        Width = 0,
-        Height = 0
-    }
+    ButtonYesHoverBounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
+    ButtonNoHoverBounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
+    ButtonOkHoverBounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites[name .. "ButtonYes"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 640,
-        Y = 1229,
-        Width = 232,
-        Height = 298
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.SysMesBoxDisplay.ButtonYes = name .. "ButtonYes";
 
 root.Sprites[name .. "ButtonNo"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 1109,
-        Y = 1124,
-        Width = 244,
-        Height = 200
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.SysMesBoxDisplay.ButtonNo = name .. "ButtonNo";
 
 root.Sprites[name .. "ButtonOK"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 0,
-        Y = 1229,
-        Width = 318,
-        Height = 298
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.SysMesBoxDisplay.ButtonOK = name .. "ButtonOK";
 
 root.Sprites[name .. "ButtonYesHighlighted"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 874,
-        Y = 1229,
-        Width = 232,
-        Height = 298
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.SysMesBoxDisplay.ButtonYesHighlighted = name .. "ButtonYesHighlighted";
 
 root.Sprites[name .. "ButtonNoHighlighted"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 1109,
-        Y = 1326,
-        Width = 244,
-        Height = 200
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.SysMesBoxDisplay.ButtonNoHighlighted = name .. "ButtonNoHighlighted";
 
 root.Sprites[name .. "ButtonOKHighlighted"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 320,
-        Y = 1229,
-        Width = 318,
-        Height = 298
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.SysMesBoxDisplay.ButtonOKHighlighted = name .. "ButtonOKHighlighted";
 

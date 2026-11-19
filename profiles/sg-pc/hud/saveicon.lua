@@ -26,5 +26,5 @@ MakeAnimation({
 
 root.Sprites["SaveIconBg"] = {
     Sheet = "Data",
-    Bounds = { X = 630, Y = 479, Width = 179, Height = 62 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };

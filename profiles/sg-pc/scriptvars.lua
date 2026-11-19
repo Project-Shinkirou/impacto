@@ -21,3 +21,7 @@ sv.SW_MASK1SIZEY = 4406;
 sv.SW_MESMODE0 = 4363;
 
 sv.SF_SYSTEMMENUCAPTURE=1378;
+
+-- The common table puts SW_MESWIN0TYPE at 4422, which is the second mask priority in STEINS;GATE (the scripts write 34 / 100
+-- there). The scripts never set a window type, so read an unused block instead (draw window and text).
+sv.SW_MESWIN0TYPE = 7970;

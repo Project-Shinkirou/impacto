@@ -22,7 +22,7 @@ root.ScreenCaptureCount = 2;
 root.Vm = {
     StartScript = 2,
     StartScriptBuffer = 0,
-    GameInstructionSet = InstructionSet.CC,
+    GameInstructionSet = InstructionSet.SGHD,
     UseReturnIds = true,
 
     ScrWorkChaStructSize = 40,

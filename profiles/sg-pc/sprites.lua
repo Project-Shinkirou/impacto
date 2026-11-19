@@ -1,58 +1,62 @@
+-- STEINS;GATE (Steam) sprite sheets. Ids are the order of the system.mpk table of contents:
+--  2 BACKLOG, 3 BLOGMASK, 6 DATA01, 9 FONT, 27 SYSMESSWINDOW, 30 TITLE_CHIP (see docs/steins-gate-steam-sghd.md).
+-- The sheets below that are not measured yet ("MesBox", "NamePlate", "Menu", "MenuChip", "Title", "SysMesBox") alias
+-- the Data sheet so that the copied Chaos;Child HUD definitions still load; their sprites are placeholders.
 root.SpriteSheets = {
-    ["BacklogMask"] = {
-        Path = { Mount = "system", Id = 2 },
-        DesignWidth = 1920,
-        DesignHeight = 1080
-    },
     ["Data"] = {
-        Path = { Mount = "system", Id = 5 },
+        Path = { Mount = "system", Id = 6 },
         DesignWidth = 3072,
-        DesignHeight = 1536
-    },
-  	["MesBox"] = {
-        Path = { Mount = "system", Id = 20 },
-        DesignWidth = 1920,
-        DesignHeight = 600
+        DesignHeight = 1788
     },
     ["Font"] = {
-        Path = { Mount = "system", Id = 8 },
+        Path = { Mount = "system", Id = 9 },
         DesignWidth = 3072,
         DesignHeight = 6000
     },
-    ["Menu"] = {
-        Path = { Mount = "system", Id = 8 },
-        DesignWidth = 2048,
-        DesignHeight = 1024
-    },
-    ["Title"] = {
-        Path = { Mount = "system", Id = 29 },
-        DesignWidth = 3456,
-        DesignHeight = 1728
-    },
     ["TitleChip"] = {
         Path = { Mount = "system", Id = 30 },
-        DesignWidth = 2528,
-        DesignHeight = 2048
-    },
-    ["MenuChip"] = {
-        Path = { Mount = "system", Id = 19 },
-        DesignWidth = 4096,
-        DesignHeight = 3072
-    },
-    ["SysMesBox"] = {
-        Path = { Mount = "system", Id = 26 },
-        DesignWidth = 2048,
-        DesignHeight = 1528
+        DesignWidth = 3072,
+        DesignHeight = 1536
     },
     ["Backlog"] = {
-        Path = { Mount = "system", Id = 1 },
+        Path = { Mount = "system", Id = 2 },
         DesignWidth = 2048,
-        DesignHeight = 2048
+        DesignHeight = 1080
+    },
+    ["BacklogMask"] = {
+        Path = { Mount = "system", Id = 3 },
+        DesignWidth = 1920,
+        DesignHeight = 1080
+    },
+    ["MesBox"] = {
+        Path = { Mount = "system", Id = 6 },
+        DesignWidth = 3072,
+        DesignHeight = 1788
     },
     ["NamePlate"] = {
-        Path = { Mount = "system", Id = 23 },
-        DesignWidth = 4096,
-        DesignHeight = 2268
+        Path = { Mount = "system", Id = 6 },
+        DesignWidth = 3072,
+        DesignHeight = 1788
+    },
+    ["Menu"] = {
+        Path = { Mount = "system", Id = 6 },
+        DesignWidth = 3072,
+        DesignHeight = 1788
+    },
+    ["MenuChip"] = {
+        Path = { Mount = "system", Id = 6 },
+        DesignWidth = 3072,
+        DesignHeight = 1788
+    },
+    ["Title"] = {
+        Path = { Mount = "system", Id = 30 },
+        DesignWidth = 3072,
+        DesignHeight = 1536
+    },
+    ["SysMesBox"] = {
+        Path = { Mount = "system", Id = 6 },
+        DesignWidth = 3072,
+        DesignHeight = 1788
     }
 };
 

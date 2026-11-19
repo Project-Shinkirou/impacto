@@ -21,55 +21,55 @@ root.SelectionDisplay = {
 
 root.Sprites["SelectionBackground"] = {
     Sheet = "Data",
-    Bounds = { X = 1, Y = 535, Width = 829, Height = 69 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameTopLeft"] = {
     Sheet = "Data",
-    Bounds = { X = 0, Y = 0, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameTopSide"] = {
     Sheet = "Data",
-    Bounds = { X = 16, Y = 0, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameTopRight"] = {
     Sheet = "Data",
-    Bounds = { X = 32, Y = 0, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameLeftSide"] = {
     Sheet = "Data",
-    Bounds = { X = 0, Y = 16, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameBottomLeft"] = {
     Sheet = "Data",
-    Bounds = { X = 0, Y = 32, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameRightSide"] = {
     Sheet = "Data",
-    Bounds = { X = 32, Y = 16, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameBottomRight"] = {
     Sheet = "Data",
-    Bounds = { X = 32, Y = 32, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameBottomSide"] = {
     Sheet = "Data",
-    Bounds = { X = 16, Y = 32, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["PlainSelectionFrameMiddle"] = {
     Sheet = "Data",
-    Bounds = { X = 16, Y = 16, Width = 16, Height = 16 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["SelectionHighlight"] = {
     Sheet = "Data",
-    Bounds = { X = 65, Y = 33, Width = 94, Height = 30 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };

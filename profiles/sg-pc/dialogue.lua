@@ -1,16 +1,16 @@
 root.Sprites["ADVBox"] = {
-    Sheet = "MesBox",
-    Bounds = { X = 0, Y = 1, Width = 1920, Height = 298 }
+    Sheet = "Data",
+    Bounds = { X = 1150, Y = 1206, Width = 1920, Height = 330 }
 };
 
 root.Sprites["ADVBoxMask"] = {
-    Sheet = "MesBox",
-    Bounds = { X = 0, Y = 301, Width = 1920, Height = 298 }
+    Sheet = "Data",
+    Bounds = { X = 1150, Y = 1206, Width = 1920, Height = 330 }
 };
 
 root.Sprites["WaitIconSprite"] = {
     Sheet = "Data",
-    Bounds = { X = 1, Y = 456, Width = 112, Height = 64 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
 };
 
 root.Dialogue = {
@@ -25,7 +25,7 @@ root.Dialogue = {
     ADVBoxSprite = "ADVBox",
     ADVBoxMask = "ADVBoxMask",
     ADVBoxEffectDuration = 10,
-    ADVBoxPos = { X = 0, Y = 760 },
+    ADVBoxPos = { X = 0, Y = 750 },
     FadeOutDuration = 0.33,
     FadeInDuration = 0.33,
     TextFadeInDuration = 0.33,
@@ -139,13 +139,8 @@ local nametagLabelHeight = 40;
 
 for i = 1, 80 do
     root.Sprites["NametagMainSprite" .. i] = {
-        Sheet = "NamePlate",
-        Bounds = {
-            X = nametagMainX,
-            Y = nametagMainY,
-            Width = nametagMainWidth,
-            Height = nametagMainHeight
-        }
+        Sheet = "Data",
+        Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
     };
     root.Dialogue.NametagMainSprites[#root.Dialogue.NametagMainSprites + 1] = "NametagMainSprite" .. i;
 
@@ -157,13 +152,8 @@ for i = 1, 80 do
     end
 
     root.Sprites["NametagLabelSprite" .. i] = {
-        Sheet = "NamePlate",
-        Bounds = {
-            X = nametagLabelX,
-            Y = nametagLabelY,
-            Width = nametagLabelWidth,
-            Height = nametagLabelHeight
-        }
+        Sheet = "Data",
+        Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
     };
     root.Dialogue.NametagLabelSprites[#root.Dialogue.NametagLabelSprites + 1] = "NametagLabelSprite" .. i;
 

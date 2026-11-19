@@ -124,55 +124,30 @@ end
 
 root.Sprites[name .. "MonthDaySeparator"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 2845.5,
-        Y = 49.5,
-        Width = 15,
-        Height = 42
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.DateDisplay.MDSeparatorSprite = name .. "MonthDaySeparator";
 
 root.Sprites[name .. "DayYearSeparator"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 2637,
-        Y = 94.5,
-        Width = 12,
-        Height = 30
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.DateDisplay.DYSeparatorSprite = name .. "DayYearSeparator";
 
 root.Sprites[name .. "OpenBracket"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 2649,
-        Y = 94.5,
-        Width = 12,
-        Height = 30
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.DateDisplay.OpenBracketSprite = name .. "OpenBracket";
 
 root.Sprites[name .. "CloseBracket"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 2664,
-        Y = 94.5,
-        Width = 12,
-        Height = 30
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.DateDisplay.CloseBracketSprite = name .. "CloseBracket";
 
 root.Sprites[name .. "Background"] = {
     Sheet = sheet,
-    Bounds = {
-        X = 2287.5,
-        Y = 2,
-        Width = 675,
-        Height = 42
-    }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 root.DateDisplay.BackgroundSprite = name .. "Background";

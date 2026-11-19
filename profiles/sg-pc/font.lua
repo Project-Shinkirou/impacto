@@ -2,7 +2,7 @@ root.Fonts = {
     ["Default"] = {
         Type = FontType.SingleSheet,
         Sheet = "Font",
-        GridSize = { X = 64, Y = 117 },
+        GridSize = { X = 64, Y = 125 },
         AdvanceWidthsTable = {},
         AdvanceWidthsEmWidth = 32,
     },
@@ -68,7 +68,7 @@ local westernAdvanceWidths = {
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20
 };
 
-for i = 1, (64 * 117) do
+for i = 1, (64 * 125) do
     if i <= #westernAdvanceWidths then
         root.Fonts["Default"].AdvanceWidthsTable[i] = westernAdvanceWidths[i];
     else

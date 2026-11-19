@@ -24,7 +24,7 @@ root.BacklogMenu = {
     ScrollbarThumbLength = 87,
 
     EntriesStart = { X = 547, Y = 149 },
-    RenderingBounds = { X = 0, Y = 121, Width = 1920, Height = 868 },
+    RenderingBounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
     EntryYPadding = 26,
 
     FadeInDuration = 0.5,
@@ -36,41 +36,41 @@ root.BacklogMenu = {
     PageUpDownHeight = 765,
 
     BacklogMask = "BacklogMask",
-    HoverBounds = { X = 380, Y = 145, Width = 1230, Height = 820 }
+    HoverBounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["BacklogBackground"] = {
     Sheet = "Backlog",
-    Bounds = { X = 0, Y = 0, Width = 1920, Height = 1080 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
     -- Height does *not* include the repeat overlap
 };
 
 root.Sprites["BacklogHeader"] = {
     Sheet = "Backlog",
-    Bounds = { X = 962, Y = 1210, Width = 542, Height = 542 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
 };
 
 root.Sprites["BacklogControls"] = {
     Sheet = "Backlog",
-    Bounds = { X = 0, Y = 1153, Width = 1920, Height = 57 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
 };
 
 root.Sprites["VoiceIcon"] = {
     Sheet = "Backlog",
-    Bounds = { X = 1519, Y = 1216, Width = 43, Height = 43 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
 };
 
 root.Sprites["EntryHighlight"] = {
     Sheet = "Backlog",
-    Bounds = { X = 0, Y = 1101, Width = 1920, Height = 52 }
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
 };
 
 root.Sprites["ScrollbarThumb"] = {
     Sheet = "Backlog",
-    Bounds = { X = 2025, Y = 1113, Width = 23, Height = 87 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
 };
 
 root.Sprites["ScrollbarTrack"] = {
     Sheet = "Backlog",
-    Bounds = { X = 2030, Y = 41, Width = 11, Height = 915 },
+    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 },
 };
