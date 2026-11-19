@@ -9,6 +9,14 @@ for i = 0, #spaces do
     root.Charset.Flags[spaces[i]] = root.Charset.Flags[spaces[i]] | CharacterTypeFlags.Space;
 end
 
+-- Digits and Latin letters, in both copies of the Latin set in the font atlas (ids 1..62 in rows 0-1 and the same
+-- glyphs 127 ids later, 128..189, which the script text uses). Flagging them as Alphabet keeps the line breaker from
+-- splitting a word in the middle (it may only break at a non-Alphabet glyph, i.e. a space or punctuation).
+for i = 1, 62 do
+    root.Charset.Flags[i] = root.Charset.Flags[i] | CharacterTypeFlags.Alphabet;
+    root.Charset.Flags[i + 127] = root.Charset.Flags[i + 127] | CharacterTypeFlags.Alphabet;
+end
+
 -- 、 。 ． ， ？ ！ 〜 ” ー ） 〕 ］ ｝ 〉 》 」 』 】☆ ★ ♪ 々 ぁ ぃ ぅ ぇ
 -- ぉ っ ゃ ゅ ょ ァ ィ ゥ ェ ォ ッ ャ ュ ョ –
 local wordEndingPuncts = {

@@ -50,6 +50,7 @@ include(root.BasePaths.RootProfilesDir .. '/sg-pc/sprites.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/animation.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/overlay.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/charset.lua');
+include(root.BasePaths.RootProfilesDir .. '/sg-pc/font-widths.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/font.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/dialogue.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/waveeffects.lua');

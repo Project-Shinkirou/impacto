@@ -811,7 +811,8 @@ VmInstruction(InstMesRev) {
   switch (type) {
     case 0:  // DispInit
       if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW ||
-          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC)
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD)
         UI::BacklogMenuPtr->Show();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SetMesModeFormat(type: DispInit)\n");
@@ -822,7 +823,8 @@ VmInstruction(InstMesRev) {
       break;
     case 2:  // AllCls
       if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW ||
-          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC)
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD)
         UI::BacklogMenuPtr->Hide();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SetMesModeFormat(type: AllCls)\n");
