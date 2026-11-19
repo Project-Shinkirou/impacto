@@ -766,6 +766,7 @@ set(Impacto_Header
     src/vm/opcodetables_mo6twpc.h
     src/vm/opcodetables_rne.h
     src/vm/opcodetables_sgps3.h
+    src/vm/opcodetables_sghd.h
 
     src/vm/interface/scene3d.h
     src/vm/interface/input.h

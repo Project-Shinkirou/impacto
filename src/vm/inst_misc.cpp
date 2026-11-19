@@ -561,6 +561,7 @@ VmInstruction(InstTitleMenuNew) {
           break;
         case InstructionSet::LCCSwitch:
         case InstructionSet::CC:
+        case InstructionSet::SGHD:
         case InstructionSet::CHN: {
           int mainState;
           int startTransitionState;

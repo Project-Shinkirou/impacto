@@ -1028,7 +1028,8 @@ VmInstruction(InstMSinit) {
         Profile::Vm::GameInstructionSet == InstructionSet::CHLCC) {
       memset(&FlagWork, 0, 500);
       memset(&ScrWork, 0, 24000);
-    } else if (Profile::Vm::GameInstructionSet == InstructionSet::CC) {
+    } else if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
+               Profile::Vm::GameInstructionSet == InstructionSet::SGHD) {
       memset(&FlagWork, 0, 1000);
       memset(&ScrWork, 0, 32000);
     } else if (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
