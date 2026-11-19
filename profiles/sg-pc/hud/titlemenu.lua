@@ -64,8 +64,11 @@ root.TitleMenu = {
     ItemYBase = 420,
     -- sub entries are drawn at (2 * Secondary*ItemHighlightOffsetX, ItemYBase + row * ItemPadding)
     SecondaryFirstItemHighlightOffsetX = 220,
-    SecondarySecondItemHighlightOffsetX = 220,
-    SecondaryThirdItemHighlightOffsetX = 220,
+    SecondarySecondItemHighlightOffsetX = 355,
+    SecondaryThirdItemHighlightOffsetX = 490,
+    -- the sub lists open on the row of the entry that opened them (LOAD = row 1, EXTRA = row 2)
+    ContinueSubRow = 1,
+    ExtraSubRow = 2,
     LoadSprite = "TitleMenuLoad",
     LoadHighlightSprite = "TitleMenuLoadHighlight",
     QuickLoadSprite = "TitleMenuQLoad",
@@ -78,7 +81,16 @@ root.TitleMenu = {
     EndingListHighlightSprite = "TitleMenuEndingListHighlight",
     MenuEntriesSprites = {},
     MenuEntriesHighlightedSprites = {},
-    MenuEntriesNum = 5
+    MenuEntriesNum = 5,
+    -- SW_TITLECUR1 values of STEINS;GATE's title script (_STARTUP_WIN label 87): 0 START, 10 QUICK LOAD, 11 LOAD,
+    -- 20 CLEAR LIST, 21 CG LIBRARY, 22 SOUND, 23 MOVIE, 24 TIPS, 30 CONFIG, 40 HELP (Chaos;Child uses other numbers).
+    QuickLoadId = 10,
+    LoadId = 11,
+    EndingListId = 20,
+    LibraryId = 21,
+    TipsId = 24,
+    ConfigId = 30,
+    HelpId = 40
 };
 
 -- main entries: START, LOAD, EXTRA, CONFIG at x=1922 / 2123 (rows y=1, 50, 100, 149); HELP at x=2324 / 2525 (y=1)

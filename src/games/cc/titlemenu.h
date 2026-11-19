@@ -30,8 +30,15 @@ class TitleMenu : public Menu {
   void ContinueButtonOnClick(Widgets::Button* target);
   void ExtraButtonOnClick(Widgets::Button* target);
 
+  // Opens the LOAD / EXTRA sub list next to the main list; the main list
+  // keeps its entries but loses focus until Back (or a sub entry) closes the
+  // sub list again.
+  void OpenSubMenu(Widgets::Group* subMenu, Widgets::Button* opener);
+  void CloseSubMenu();
+
  private:
   Widgets::Group* CurrentSubMenu = 0;
+  Widgets::Button* SubMenuOpener = 0;
 
   Widgets::Group* MainItems;
   Widgets::CC::TitleButton* NewGame;

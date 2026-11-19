@@ -69,6 +69,19 @@ inline float SecondarySecondItemHighlightOffsetX;
 inline float SecondaryThirdItemHighlightOffsetX;
 inline float ItemHighlightPointerY;
 inline float MenuX;
+// Values the buttons write to SW_TITLECUR1 for the script. The defaults are
+// Chaos;Child's; other games of the same engine generation number the entries
+// differently (optional profile fields ConfigId, HelpId, ...).
+inline int ConfigId = 20;
+// Rows (in ItemPadding steps from ItemYBase) of the LOAD and EXTRA sub lists.
+inline int ContinueSubRow = 2;
+inline int ExtraSubRow = 3;
+inline int HelpId = 40;
+inline int LoadId = 10;
+inline int QuickLoadId = 11;
+inline int TipsId = 30;
+inline int LibraryId = 31;
+inline int EndingListId = 32;
 inline float MenuY;
 
 }  // namespace TitleMenu
