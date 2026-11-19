@@ -5,6 +5,10 @@
 #include "thread.h"
 #include "expression.h"
 #include "../log.h"
+#include "../mem.h"
+#include "inst_misc.h"
+#include "../ui/ui.h"
+#include "../profile/scriptvars.h"
 
 namespace Impacto {
 
@@ -68,12 +72,58 @@ inline void InstSghdGroup1037(Sc3VmThread* thread, float dt) {
   SghdDetail::RunGroup(thread, "Group1037", shapes);
 }
 
-// Instructions that take one byte and have no other effect that is understood yet (10:1B, 10:3F).
+// Instructions that take one byte and have no other effect that is understood yet (10:1B).
 inline void InstSghdSkipByte(Sc3VmThread* thread, float dt) {
   thread->IpOffset += 2;
   [[maybe_unused]] const int arg = *thread->GetIp();
   thread->IpOffset += 1;
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub, "STUB SGHD one-byte instruction (arg: {:#x})\n", arg);
+}
+
+// 10:3F: one byte that tells the native engine a menu opens or closes. The scripts pair the values around each screen:
+// 3/4 save, load and quick load, 5/6 TIPS, 17/18 system menu, 21/22 options, 19 backlog.
+// Only 4 matters here: when the save or load screen was opened from the system menu, the script sets
+// SW_SYSSUBMENUALPHA to 256 and on Back only counts SW_SYSSUBMENUCT down and returns, leaving the alpha at 256 (the
+// native engine closes the screen on this signal). The MO6TWPC save menu follows the alpha, so clear it here; the
+// paths that fade the alpha themselves have already done so, and the title screen path uses SW_FILEALPHA instead.
+inline void InstSghdMenuSignal(Sc3VmThread* thread, float dt) {
+  thread->IpOffset += 2;
+  const int type = *thread->GetIp();
+  thread->IpOffset += 1;
+  if (type == 4) {
+    using namespace Impacto::Profile::ScriptVars;
+    const int no = ScrWork[SW_SYSSUBMENUNO];
+    if (no == 0 || no == 3 || no == 4) ScrWork[SW_SYSSUBMENUALPHA] = 0;
+  }
+  ImpLogSlow(LogLevel::Debug, LogChannel::VM, "SGHD instruction 10:3F(type: {:d})\n", type);
+}
+
+// 10:13 (Option, operands as in CC). The scripts open CONFIG through SW_SYSSUBMENUALPHA (0 -> 256 in 16 frames, from
+// the system menu and from the title) and then call Option(Main) every frame until SF_SUBMENUEXIT, which only the
+// native options screen raises. There is no S;G options screen yet, so without an exit the game would wait forever
+// behind an invisible screen: raise the exit as soon as the submenu has faded in (same idea as the MO6TWPC fallback in
+// the MO6TW options menu). The script then fades out and returns to where CONFIG was chosen.
+inline void InstSghdOption(Sc3VmThread* thread, float dt) {
+  const int type = thread->GetIp()[2];
+  if (type == 1) {
+    using namespace Impacto::Profile::ScriptVars;
+    if (ScrWork[SW_SYSSUBMENUALPHA] >= 256) SetFlag(SF_SUBMENUEXIT, true);
+  } else if (type == 4 && !UI::OptionsMenuPtr) {
+    thread->IpOffset += 3;  // ResetToDefault (the CONFIG "DEFAULT" dialog) needs an options screen
+    return;
+  }
+  InstOption(thread, dt);
+}
+
+// 10:1A (Help, operands as in CC). HELP has the same protocol as CONFIG: Help(Init), then Help(Main) every frame until
+// SF_SUBMENUEXIT. There is no S;G help screen yet, so end it once the submenu is fully shown (see InstSghdOption).
+inline void InstSghdHelp(Sc3VmThread* thread, float dt) {
+  const int type = thread->GetIp()[2];
+  if (type == 1) {
+    using namespace Impacto::Profile::ScriptVars;
+    if (ScrWork[SW_SYSSUBMENUALPHA] >= 256) SetFlag(SF_SUBMENUEXIT, true);
+  }
+  InstHelp(thread, dt);
 }
 
 // 00:4C: type byte, one expression when the type is 0.
