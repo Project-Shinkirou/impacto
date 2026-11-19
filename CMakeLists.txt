@@ -167,6 +167,7 @@ set(Impacto_Src
     src/profile/games/mo6tw/titlemenu.cpp
     src/profile/games/mo6tw/savemenu.cpp
     src/profile/games/mo6twpc/savemenu.cpp
+    src/profile/games/sghd/optionsmenu.cpp
     src/profile/games/mo6tw/optionsmenu.cpp
     src/profile/games/mo6tw/tipsmenu.cpp
     src/profile/games/mo6tw/clearlistmenu.cpp
@@ -256,6 +257,7 @@ set(Impacto_Src
     src/games/mo8/titlemenu.cpp
     src/games/mo8/systemmenu.cpp
     src/games/mo8/optionsmenu.cpp
+    src/games/sghd/optionsmenu.cpp
     src/games/mo8/savemenu.cpp
 
     src/games/darling/sysmesbox.cpp
@@ -546,6 +548,7 @@ set(Impacto_Header
     src/profile/games/mo6tw/titlemenu.h
     src/profile/games/mo6tw/savemenu.h
     src/profile/games/mo6twpc/savemenu.h
+    src/profile/games/sghd/optionsmenu.h
     src/profile/games/mo6tw/optionsmenu.h
     src/profile/games/mo6tw/tipsmenu.h
     src/profile/games/mo6tw/clearlistmenu.h
@@ -627,6 +630,7 @@ set(Impacto_Header
     src/games/mo8/titlemenu.h
     src/games/mo8/systemmenu.h
     src/games/mo8/optionsmenu.h
+    src/games/sghd/optionsmenu.h
     src/games/mo8/savemenu.h
 
     src/games/darling/sysmesbox.h

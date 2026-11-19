@@ -105,7 +105,7 @@ inline void InstSghdMenuSignal(Sc3VmThread* thread, float dt) {
 // the MO6TW options menu). The script then fades out and returns to where CONFIG was chosen.
 inline void InstSghdOption(Sc3VmThread* thread, float dt) {
   const int type = thread->GetIp()[2];
-  if (type == 1) {
+  if (type == 1 && !UI::OptionsMenuPtr) {
     using namespace Impacto::Profile::ScriptVars;
     if (ScrWork[SW_SYSSUBMENUALPHA] >= 256) SetFlag(SF_SUBMENUEXIT, true);
   } else if (type == 4 && !UI::OptionsMenuPtr) {

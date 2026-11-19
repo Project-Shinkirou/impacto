@@ -221,6 +221,8 @@ void TitleMenu::Hide() {
 }
 
 void TitleMenu::UpdateInput(float dt) {
+  // A screen opened from the title (options, save, ...) owns the input while it has the menu focus.
+  if (UI::FocusedMenu != nullptr && UI::FocusedMenu != this) return;
   Menu::UpdateInput(dt);
   MainItems->UpdateInput(dt);
   if (CurrentSubMenu) {

@@ -60,6 +60,7 @@ enum class OptionsMenuType : int {
   MO8,
   CHLCC,
   CCLCC,
+  SGHD,
 };
 enum class TipsMenuType : int {
   None,
