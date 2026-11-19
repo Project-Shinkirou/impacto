@@ -103,15 +103,18 @@ typedef struct {
   dds_caps caps;      ///< DirectDraw Surface caps
 } dds_header;
 
-std::vector<uint8_t> m_buf;  ///< Buffer the image pixels
-int m_nchans;                ///< Number of colour channels in image
-int m_nfaces;                ///< Number of cube map sides in image
-int m_Bpp;                   ///< Number of bytes per pixel
-int m_redL, m_redR;          ///< Bit shifts to extract red channel
-int m_greenL, m_greenR;      ///< Bit shifts to extract green channel
-int m_blueL, m_blueR;        ///< Bit shifts to extract blue channel
-int m_alphaL, m_alphaR;      ///< Bit shifts to extract alpha channel
-dds_header m_dds;
+// Textures are decoded from several loader threads at once, so this state must not be shared between them: with
+// plain globals two threads overwrote each other's header and one decoded past the end of its buffer (SIGSEGV in
+// squish::DecompressImage while a profile loaded its sprite sheets).
+thread_local std::vector<uint8_t> m_buf;  ///< Buffer the image pixels
+thread_local int m_nchans;                ///< Number of colour channels in image
+thread_local int m_nfaces;                ///< Number of cube map sides in image
+thread_local int m_Bpp;                   ///< Number of bytes per pixel
+thread_local int m_redL, m_redR;          ///< Bit shifts to extract red channel
+thread_local int m_greenL, m_greenR;      ///< Bit shifts to extract green channel
+thread_local int m_blueL, m_blueR;        ///< Bit shifts to extract blue channel
+thread_local int m_alphaL, m_alphaR;      ///< Bit shifts to extract alpha channel
+thread_local dds_header m_dds;
 
 inline void calc_shifts(int mask, int& left, int& right) {
   if (mask == 0) {
