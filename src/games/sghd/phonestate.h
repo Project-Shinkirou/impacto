@@ -67,6 +67,7 @@ struct State {
   };
   std::vector<LinkArea> LinkAreas;  // hit areas of the underlined words (DAT_0052f064), from the last drawn mail
   bool ParticlesInit = false;  // 0x45b6f0
+  uint32_t TextPageBuffer = 0, TextPageTable = 0;  // DAT_018eb088 / 08c: attachment text pages (10:38:00)
 };
 
 extern State S;

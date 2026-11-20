@@ -74,6 +74,12 @@ void NonGameplayUpdate(float dt) {
   return;
 }
 
+void UpdateInput(float dt) {
+  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SGHD &&
+      (ScrWork[SW_GAMESTATE] & 5) && !GetFlag(SF_GAMEPAUSE))
+    SGHD::Phone::UpdateSceneMouse();
+}
+
 void Update(float dt) {
   switch (Profile::GameSpecific::GameSpecificType) {
     case GameSpecificType::CHLCC: {
@@ -122,6 +128,9 @@ void RenderEarlyMain() {
 
 void RenderMain() {
   switch (Profile::GameSpecific::GameSpecificType) {
+    case GameSpecificType::SGHD:
+      SGHD::Phone::RenderMain();
+      break;
     case GameSpecificType::CHLCC: {
       CHLCC::DelusionTrigger::GetInstance().Render();
     } break;
@@ -148,7 +157,6 @@ void RenderMain() {
       break;
     case GameSpecificType::CCLCC:
       break;
-    case GameSpecificType::SGHD:
     case GameSpecificType::None:
       break;
   }

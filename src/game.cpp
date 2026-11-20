@@ -372,6 +372,7 @@ void UpdateSystem(float dt) {
     Vm::Interface::UpdatePADInput();
     Vm::Interface::UpdatePADHoldInput(updateInterval);
     Vm::Interface::UpdateKBHoldInput(updateInterval);
+    UI::GameSpecific::UpdateInput(updateInterval);
     UpdateGameState(updateInterval);
 
     for (DrawComponentType value :

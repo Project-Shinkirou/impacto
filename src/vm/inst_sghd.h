@@ -84,6 +84,7 @@ inline void InstSghdMenuSignal(Sc3VmThread* thread, float dt) {
   thread->IpOffset += 2;
   const int type = *thread->GetIp();
   thread->IpOffset += 1;
+  if (type == 13 || type == 14) SGHD::Phone::SetSceneMouse(type == 13);
   if (type == 4) {
     using namespace Impacto::Profile::ScriptVars;
     const int no = ScrWork[SW_SYSSUBMENUNO];
@@ -129,14 +130,8 @@ inline void InstSghdUnk004C(Sc3VmThread* thread, float dt) {
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub, "STUB SGHD instruction 00:4C(type: {:#x})\n", type);
 }
 
-// 10:38: type byte, a label when the type is 0.
-inline void InstSghdGroup1038(Sc3VmThread* thread, float dt) {
-  thread->IpOffset += 2;
-  const int type = *thread->GetIp();
-  thread->IpOffset += 1;
-  if (type == 0) thread->IpOffset += 2;
-  ImpLogSlow(LogLevel::Warning, LogChannel::VMStub, "STUB SGHD instruction Group1038(type: {:#x})\n", type);
-}
+// 10:38: text pages of the phone's attachments (type byte, a label when the type is 0).
+inline void InstSghdGroup1038(Sc3VmThread* thread, float dt) { SGHD::Phone::Instruction1038(thread); }
 
 }  // namespace Vm
 

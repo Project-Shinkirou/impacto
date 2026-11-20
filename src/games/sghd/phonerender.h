@@ -41,6 +41,12 @@ void DrawRemainingScreens(int mode, int x, int y, int alpha);  // phonescreens2.
 void DrawLastScreens(int mode, int x, int y, int alpha);       // phonescreens3.cpp
 
 void RenderPhone();
+void RenderIndicator();  // phoneindicator.cpp (0x45a9a0)
+void SetIndicatorHover(bool on);
+void ResetIndicator();
+void RenderPicture();      // 0x44f840
+void RenderPictureStory(); // 0x44f980
+void RenderTextPage();     // 0x44d120
 
 }  // namespace Phone
 }  // namespace SGHD

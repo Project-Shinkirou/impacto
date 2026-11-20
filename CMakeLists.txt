@@ -269,6 +269,7 @@ set(Impacto_Src
     src/games/sghd/tipssystem.cpp
     src/games/sghd/phone.cpp
     src/games/sghd/phonerender.cpp
+    src/games/sghd/phoneindicator.cpp
     src/games/sghd/phonescreens.cpp
     src/games/sghd/phonescreens2.cpp
     src/games/sghd/phonescreens3.cpp

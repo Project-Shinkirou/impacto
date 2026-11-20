@@ -4,7 +4,7 @@
 -- the Data sheet so that the copied Chaos;Child HUD definitions still load; their sprites are placeholders.
 root.SpriteSheets = {
     -- The phone textures are loaded by the scripts (LoadTexture into surfaces 170..179), so these sheets are script
-    -- handled: 15 MUSIC, 16..20 PHONE / _B.._E (one per phone design), 21 PHONE2, 22 PHONE3, 23 PWCG, 24 PWCGTHUM.
+    -- handled: 15 PACG, 16..20 PHONE / _B.._E (one per phone design), 21 PHONE2, 22 PHONE3, 23 PWCG, 24 PWCGTHUM.
     ["Phone"] = {
         Path = { Mount = "system", Id = 16 },
         DesignWidth = 3072,
@@ -59,10 +59,10 @@ root.SpriteSheets = {
         DesignHeight = 768,
         ScriptHandled = true
     },
-    ["PhoneMusic"] = {
+    ["PhonePictures"] = {
         Path = { Mount = "system", Id = 15 },
-        DesignWidth = 3072,
-        DesignHeight = 1536,
+        DesignWidth = 4096,
+        DesignHeight = 4096,
         ScriptHandled = true
     },
     ["Data"] = {
