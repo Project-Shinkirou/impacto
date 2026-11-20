@@ -80,6 +80,11 @@ void UpdateInput(float dt) {
     SGHD::Phone::UpdateSceneMouse();
 }
 
+bool SceneInputTaken() {
+  // STEINS;GATE: flag 2610 is up while the player drives the phone
+  return Profile::GameSpecific::GameSpecificType == GameSpecificType::SGHD && GetFlag(2610);
+}
+
 void Update(float dt) {
   switch (Profile::GameSpecific::GameSpecificType) {
     case GameSpecificType::CHLCC: {
