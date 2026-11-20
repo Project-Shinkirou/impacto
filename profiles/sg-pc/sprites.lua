@@ -3,6 +3,68 @@
 -- The sheets below that are not measured yet ("MesBox", "NamePlate", "Menu", "MenuChip", "Title", "SysMesBox") alias
 -- the Data sheet so that the copied Chaos;Child HUD definitions still load; their sprites are placeholders.
 root.SpriteSheets = {
+    -- The phone textures are loaded by the scripts (LoadTexture into surfaces 170..179), so these sheets are script
+    -- handled: 15 MUSIC, 16..20 PHONE / _B.._E (one per phone design), 21 PHONE2, 22 PHONE3, 23 PWCG, 24 PWCGTHUM.
+    ["Phone"] = {
+        Path = { Mount = "system", Id = 16 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["PhoneB"] = {
+        Path = { Mount = "system", Id = 17 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["PhoneC"] = {
+        Path = { Mount = "system", Id = 18 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["PhoneD"] = {
+        Path = { Mount = "system", Id = 19 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["PhoneE"] = {
+        Path = { Mount = "system", Id = 20 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["Phone2"] = {
+        Path = { Mount = "system", Id = 21 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["Phone3"] = {
+        Path = { Mount = "system", Id = 22 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["PhoneWallpapers"] = {
+        Path = { Mount = "system", Id = 23 },
+        DesignWidth = 4096,
+        DesignHeight = 2048,
+        ScriptHandled = true
+    },
+    ["PhoneWallpaperThumbs"] = {
+        Path = { Mount = "system", Id = 24 },
+        DesignWidth = 768,
+        DesignHeight = 768,
+        ScriptHandled = true
+    },
+    ["PhoneMusic"] = {
+        Path = { Mount = "system", Id = 15 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
     ["Data"] = {
         Path = { Mount = "system", Id = 6 },
         DesignWidth = 3072,

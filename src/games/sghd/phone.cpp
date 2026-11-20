@@ -6,6 +6,7 @@
 #include <ctime>
 
 #include "phonestate.h"
+#include "phonerender.h"
 #include "../../audio/audiosystem.h"
 #include "../../audio/audiochannel.h"
 #include "../../inputsystem.h"
@@ -82,30 +83,8 @@ const uint8_t* ScriptString(uint32_t strNo) {
   return &ScriptBuffers[S.ScriptBuffer][ScriptGetStrAddress(S.ScriptBuffer, strNo)];
 }
 
-// Number of lines of a script string wrapped to width (0x442790). Approximation until the phone text layout is in:
-// one em per character, explicit line breaks counted.
-int LineCount(uint32_t strNo, int width, int size) {
-  const uint8_t* p = ScriptString(strNo);
-  int lines = 1, x = 0;
-  while (*p != 0xff) {
-    const uint8_t b = *p;
-    if (b == 0x00) {  // line break
-      lines++;
-      x = 0;
-      p++;
-    } else if (b < 0x80) {  // other tags: skip the tag byte (their operands are rare in mails)
-      p++;
-    } else {
-      x += size;
-      if (x > width) {
-        lines++;
-        x = size;
-      }
-      p += 2;
-    }
-  }
-  return x == 0 && lines > 1 ? lines - 1 : lines;
-}
+// Number of lines of a script string wrapped to width (0x442790), with the phone text layout.
+int LineCount(uint32_t strNo, int width, int size) { return LineCountOf(ScriptString(strNo), width, size); }
 
 // Mail state bit (mail * 5 + bit) in the saved bit field and in the byte mirror.
 void SetMailBit(int mail, int bit, bool value) {
@@ -1686,7 +1665,8 @@ void Instruction(Sc3VmThread* thread) {
       auto at = [&](uint16_t label) {
         return (const uint16_t*)&ScriptBuffers[buf][ScriptGetLabelAddress(buf, label)];
       };
-      MailInit(buf, at(labels[0]), labels[1], labels[2], at(labels[3]), at(labels[4]), at(labels[5]));
+      // labels 1 and 2 hold the first string numbers of the phone texts and of the contacts (names, numbers)
+      MailInit(buf, at(labels[0]), *at(labels[1]), *at(labels[2]), at(labels[3]), at(labels[4]), at(labels[5]));
       break;
     }
     case 0x05:
@@ -1793,7 +1773,11 @@ void Instruction(Sc3VmThread* thread) {
   }
 }
 
-void RenderLayer(int /*layer*/) {}
+// 0x428790: the phone and the attachment screens are drawn on the layer GlobalVars[6842]
+void RenderLayer(int layer) {
+  if (layer != SW(0x6ae8)) return;
+  if ((uint32_t)SW(0x6b0c) < 0xff && (uint32_t)SW(0x6b10) < 0xff) RenderPhone();
+}
 
 }  // namespace Phone
 }  // namespace SGHD
