@@ -43,6 +43,7 @@ enum class SysMesBoxType : int {
   MO6TW,
   Darling,
   CC,
+  SGHD,
 };
 enum class TitleMenuType : int {
   None,

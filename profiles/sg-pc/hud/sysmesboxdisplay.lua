@@ -1,63 +1,48 @@
--- STEINS;GATE (Steam) system message box (confirmations such as "Load this data?" with Yes / No), drawn by the generic
--- SysMesBoxType.MO6TW class: a box of three sprite pieces whose width follows the longest message line, the message
--- lines and the choices as text. SYSMESSWINDOW.DDS / GSYSMES.DDS in system.mpk are 128x128 and fully transparent, so
--- the game draws its box procedurally; the pieces here are cut from a flat dark part of the Data sheet (the blurred
--- dark panel at x 10..780, y 1274..1526) instead. Sizes and positions are estimates, there is no reference screen.
-local sheet = "Data";
-local name = "SysMesBox";
+-- STEINS;GATE (Steam) system message box (confirmations such as "Load this data?" with Yes / No), SysMesBoxType.SGHD.
+-- Everything below is taken from the original Game.exe: the box draw routine 0x43d470, the layout 0x43da50 (width
+-- and choice hit areas), the input routine 0x43dc00 and the fades of SystemMes (16 per frame). The game computes in
+-- 1280x720 units and draws at x1.5; values below are already in 1920x1080 units.
+--   * content width W = the widest message, the choices with 60 px each, at least 441;
+--   * DATA01 pieces 273 px high at y 336: left (1.5, 1263, 72) at 906 - W / 2, right (724.5, 1263, 72) at
+--     942 + W / 2, the middle (73.5, 1263, 651) stretched between them;
+--   * messages: font size 48, left aligned at 960 - W / 2, first line y 354, 51 px apart, white with black copies
+--     1.5 px up-left and down-right;
+--   * choices on one row at y 546, 60 px apart, ending at 1020 + W / 2; the chosen one gets DATA01 (65, 1, 94, 30)
+--     stretched over its width from y 550.5 to 595.5; hit areas 48 px high from y 547;
+--   * the second, global box (modes 10..17, drawn by 0x46e66e) first covers the screen with black at 3 / 4 of its
+--     opacity and reports its choice in SW_SYSSEL + 1.
+local function data(name, x, y, w, h)
+    root.Sprites[name] = { Sheet = "Data", Bounds = { X = x, Y = y, Width = w, Height = h } };
+    return name;
+end
 
 root.SysMesBoxDisplay = {
-    Type = SysMesBoxType.MO6TW,
+    Type = SysMesBoxType.SGHD,
     DrawType = DrawComponentType.SystemMessage,
-    BoxX = 960,
-    BoxY = 370,
-    BoxMiddleBaseX = 1060,
-    BoxMinimumWidth = 900,
-    BoxMiddleBaseWidth = 210,
-    BoxMiddleRemainBase = 100,
-    BoxRightBaseX = 700,
-    BoxRightRemainPad = 1,
-    TextFontSize = 40,
-    TextMiddleY = 410,
+    BoxLeftSprite = data("SysMesBoxLeft", 1.5, 1263, 72, 273),
+    BoxMiddleSprite = data("SysMesBoxMiddle", 73.5, 1263, 651, 273),
+    BoxRightSprite = data("SysMesBoxRight", 724.5, 1263, 72, 273),
+    BoxY = 336,
+    BoxLeftX = 906,
+    BoxRightX = 942,
+    MinWidth = 441,
+    TextFontSize = 48,
     TextX = 960,
-    TextLineHeight = 54,
-    TextMarginY = 21,
-    ChoicePadding = 80,
-    ChoiceY = 530,
-    ChoiceXBase = 660,
-    MinMaxMesWidth = 900,
-    AnimationSpeed = 83,
-    FadeInDuration = 0.256,
-    FadeOutDuration = 0.256
+    TextMiddleY = 354,
+    TextLineHeight = 51,
+    TextMarginY = 0,
+    ShadowOffset = 1.5,
+    -- the global box (SystemMes modes 10..17, e.g. EXIT GAME) dims the screen with black at 3 / 4 of its opacity
+    GlobalDim = 0.75,
+    ChoiceRightX = 1020,
+    ChoiceY = 546,
+    ChoiceSpacing = 60,
+    ChoiceHitY = 547,
+    ChoiceHitHeight = 48,
+    HighlightSprite = data("SysMesBoxHighlight", 65, 1, 94, 30),
+    HighlightY = 550.5,
+    HighlightHeight = 45,
+    AnimationSpeed = 0,
+    FadeInDuration = 16 / 60,
+    FadeOutDuration = 16 / 60
 };
-
--- No highlight bar in the sheet: a transparent patch.
-root.Sprites["SelectionHighlight"] = {
-    Sheet = sheet,
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
-};
-root.SysMesBoxDisplay.SelectionHighlight = "SelectionHighlight";
-
-root.Sprites[name .. "BoxPartLeft"] = {
-    Sheet = sheet,
-    Bounds = { X = 40, Y = 1290, Width = 100, Height = 220 }
-};
-root.SysMesBoxDisplay.BoxPartLeft = name .. "BoxPartLeft";
-
-root.Sprites[name .. "BoxPartRight"] = {
-    Sheet = sheet,
-    Bounds = { X = 600, Y = 1290, Width = 100, Height = 220 }
-};
-root.SysMesBoxDisplay.BoxPartRight = name .. "BoxPartRight";
-
-root.Sprites[name .. "BoxPartMiddle"] = {
-    Sheet = sheet,
-    Bounds = { X = 140, Y = 1290, Width = 210, Height = 220 }
-};
-root.SysMesBoxDisplay.BoxPartMiddle = name .. "BoxPartMiddle";
-
-root.Sprites[name .. "BoxDecoration"] = {
-    Sheet = sheet,
-    Bounds = { X = 3040, Y = 1700, Width = 8, Height = 8 }
-};
-root.SysMesBoxDisplay.BoxDecoration = name .. "BoxDecoration";

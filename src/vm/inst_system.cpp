@@ -722,6 +722,14 @@ VmInstruction(InstSystemMes) {
   };
 
   uint32_t type = mode;
+  // STEINS;GATE (Steam): modes 10..17 are modes 0..7 of a second, global box (the native engine keeps two boxes;
+  // the second one dims the screen and reports its choice in SW_SYSSEL + 1).
+  bool globalBox = false;
+  if (Profile::Vm::GameInstructionSet == InstructionSet::SGHD && type >= 10 && type <= 17) {
+    type -= 10;
+    globalBox = true;
+    sysMesId |= 0x10000;
+  }
   if (useMsb) {
     type -= 0x80;
   }
@@ -736,7 +744,7 @@ VmInstruction(InstSystemMes) {
   switch (type) {
     case 0:  // SystemMesInit0
     case 1:  // SystemMesInit1
-      UI::SysMesBox::Push(sysMesId);
+      UI::SysMesBox::Push(sysMesId)->Global = globalBox;
       break;
     case 2: {  // SystemMesInit2
       PopExpression(sysMesInit2Arg);

@@ -25,8 +25,11 @@ class SysMesBox : public Menu {
   virtual void UpdateInput(float dt) override;
   virtual void Render() override;
 
-  void AddMessage(Vm::BufferOffsetContext str);
+  void Init() override;
+  virtual void AddMessage(Vm::BufferOffsetContext str);
   virtual void AddChoice(Vm::BufferOffsetContext str);
+
+  bool Global = false;  // STEINS;GATE (Steam): the second, global box
 
   using SysMesBoxCreator = auto (*)() -> SysMesBox*;
   static inline SysMesBoxCreator Factory = nullptr;

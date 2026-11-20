@@ -19,6 +19,12 @@ SysMesBox::SysMesBox() {
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
 }
 
+void SysMesBox::Init() {
+  ChoiceMade = false;
+  Messages.clear();
+  Choices.clear();
+}
+
 void SysMesBox::Show() {
   MessageItems = std::make_unique<Widgets::Group>(this);
   ChoiceItems = std::make_unique<Widgets::Group>(this);
@@ -71,18 +77,14 @@ void SysMesBox::Render() {}
 
 void SysMesBox::AddMessage(Vm::BufferOffsetContext ctx) {
   Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.SetStringIp(ctx);
 
   SystemMessageTextParserInst.ParseString(Messages.emplace_back(), &dummy);
 }
 
 void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
   Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.SetStringIp(ctx);
 
   SystemMessageTextParserInst.ParseString(Choices.emplace_back(), &dummy);
   if (Choices.back().Glyphs.empty()) {
@@ -103,6 +105,7 @@ SysMesBox* SysMesBox::Push(uint32_t id) {
   }
 
   std::unique_ptr<SysMesBox> box(Factory());
+  box->Init();
   SysMesBox* boxPtr = box.get();
   MsgBoxes[id] = std::move(box);
   return boxPtr;
