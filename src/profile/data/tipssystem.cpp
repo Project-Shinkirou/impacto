@@ -4,6 +4,7 @@
 #include "../../games/mo6tw/tipssystem.h"
 #include "../../games/chlcc/tipssystem.h"
 #include "../../games/cclcc/tipssystem.h"
+#include "../../games/sghd/tipssystem.h"
 
 namespace Impacto {
 namespace Profile {
@@ -33,6 +34,10 @@ void Configure() {
       case TipsSystemType::CCLCC:
         Implementation =
             std::make_unique<Impacto::CCLCC::TipsSystem>(MaxTipsCount);
+        break;
+      case TipsSystemType::SGHD:
+        Implementation =
+            std::make_unique<Impacto::SGHD::TipsSystem>(MaxTipsCount);
         break;
       case TipsSystemType::None:
         ImpLog(LogLevel::Warning, LogChannel::Profile,

@@ -1181,7 +1181,7 @@ VmInstruction(InstTips) {
           Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
           Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
         PopLocalLabel(tipsDataAdr1);
-        (void)tipsDataAdr1;
+        TipsSystem::AuxDataAdr = tipsDataAdr1;
       }
       uint32_t tipsDataSize =
           ScriptGetLabelSize(thread->ScriptBufferId, tipsLabelNum);

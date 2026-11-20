@@ -15,6 +15,7 @@ enum class TipsSystemType : int {
   MO6TW,
   CHLCC,
   CCLCC,
+  SGHD,
 };
 int constexpr MaxTipStrings = 10;
 
@@ -61,6 +62,9 @@ struct TipsComparator {
 };
 
 inline std::unique_ptr<TipsSystemBase> Implementation;
+// Second data label of TipsDataInit where the instruction has one (MO8, MO6TWPC, SGHD, CHN); STEINS;GATE (Steam)
+// keeps its letter and category tables there.
+inline uint32_t AuxDataAdr = 0;
 
 void Init();
 void DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,

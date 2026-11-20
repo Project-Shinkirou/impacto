@@ -69,6 +69,7 @@ enum class TipsMenuType : int {
   MO6TW,
   CHLCC,
   CCLCC,
+  SGHD,
 };
 enum class ClearListMenuType : int {
   None,
