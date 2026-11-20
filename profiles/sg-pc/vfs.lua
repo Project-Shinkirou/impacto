@@ -11,6 +11,7 @@ root.Vfs = {
         ["voice"] = {dataDir .. "/voice.mpk"},
         ["bg"] = {dataDir .. "/bg.mpk"},
         ["chara"] = {dataDir .. "/chara.mpk"},
-        ["mask"] = {dataDir .. "/mask.mpk"}
+        ["mask"] = {dataDir .. "/mask.mpk"},
+        ["manual"] = {dataDir .. "/manual.mpk"}
     }
 };

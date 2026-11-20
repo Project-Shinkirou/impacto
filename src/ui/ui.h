@@ -104,6 +104,7 @@ enum class TrophyMenuType : int {
 enum class HelpMenuType : int {
   None,
   CCLCC,
+  SGHD,
 };
 enum class GameSpecificType : int {
   None,

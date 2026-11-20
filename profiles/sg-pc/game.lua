@@ -61,6 +61,7 @@ include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/titlemenu.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/systemmenu.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/savemenu.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/optionsmenu.lua');
+include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/helpmenu.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/backlogmenu.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/sysmesboxdisplay.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/selectiondisplay.lua');

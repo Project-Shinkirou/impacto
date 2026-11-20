@@ -9,6 +9,7 @@
 #include "inst_misc.h"
 #include "../ui/ui.h"
 #include "../profile/scriptvars.h"
+#include "../profile/ui/helpmenu.h"
 
 namespace Impacto {
 
@@ -116,10 +117,10 @@ inline void InstSghdOption(Sc3VmThread* thread, float dt) {
 }
 
 // 10:1A (Help, operands as in CC). HELP has the same protocol as CONFIG: Help(Init), then Help(Main) every frame until
-// SF_SUBMENUEXIT. There is no S;G help screen yet, so end it once the submenu is fully shown (see InstSghdOption).
+// SF_SUBMENUEXIT. Without a help screen in the profile, end it once the submenu is fully shown (see InstSghdOption).
 inline void InstSghdHelp(Sc3VmThread* thread, float dt) {
   const int type = thread->GetIp()[2];
-  if (type == 1) {
+  if (type == 1 && Profile::HelpMenu::Type == UI::HelpMenuType::None) {
     using namespace Impacto::Profile::ScriptVars;
     if (ScrWork[SW_SYSSUBMENUALPHA] >= 256) SetFlag(SF_SUBMENUEXIT, true);
   }
