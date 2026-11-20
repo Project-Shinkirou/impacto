@@ -14,6 +14,7 @@
 #include "util.h"
 
 #include "profile/profile.h"
+#include "profile/game.h"
 #include "userconfig.h"
 #include "io/physicalfilestream.h"
 #include "io/filemeta.h"
@@ -287,8 +288,12 @@ int main(int argc, char* argv[]) {
       Game::InitGameProfile();
 
 #ifndef IMPACTO_DISABLE_IMGUI
-      ShowOverlayHint();
-      CheckForUpdates();
+      // The toast notifications need the overlay profile (font, background),
+      // which is only configured for games with the Overlay feature
+      if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+        ShowOverlayHint();
+        CheckForUpdates();
+      }
 #endif
     }
     t = SDL_GetPerformanceCounter();
