@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <vector>
 
 #include "../../mem.h"
 
@@ -60,7 +61,11 @@ struct State {
   uint32_t NoticeTimer = 0;    // DAT_018f685c
   uint32_t Hover = 0;          // DAT_018eab50
   uint32_t Unk_eb994 = 0;
-  uint32_t LinkAreaCount = 0;  // hit areas of the underlined words (DAT_0052f064)
+  struct LinkArea {
+    int Word;
+    float X, Y, W, H;  // screen pixels
+  };
+  std::vector<LinkArea> LinkAreas;  // hit areas of the underlined words (DAT_0052f064), from the last drawn mail
   bool ParticlesInit = false;  // 0x45b6f0
 };
 

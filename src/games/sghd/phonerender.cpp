@@ -167,11 +167,13 @@ void TextLinks(int x, int y, int maxWidth, const uint8_t* str, int skip, int lin
   if (alpha <= 0) return;
   const Font& font = *Profile::Dialogue::DialogueFont;
   std::vector<ProcessedTextGlyph> glyphs;
+  S.LinkAreas.clear();  // like 0x45b9f0, the hit areas follow the text as it is shown
   Layout(str, maxWidth, size, 0, [&](int glyph, float gx, int line, uint32_t, int link, float w) {
     if (line < skip || line >= skip + lines) return;
     const float px = (x + gx) * Scale, py = (y + (line - skip) * size) * Scale;
     uint32_t c = 0;
     if (link >= 0) {
+      S.LinkAreas.push_back({link, px, py, w * Scale, size * Scale});
       c = link == sel ? 0xffffff : 0x0000ff;
       if (link == sel) Rect(px, py, w * Scale, size * Scale, 0x0000ff, alpha);
       Rect(px, py + size * Scale - 3, w * Scale, 1.5f, c, alpha);  // underline
