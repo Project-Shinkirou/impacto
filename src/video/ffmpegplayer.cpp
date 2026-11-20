@@ -187,6 +187,11 @@ std::optional<av::Codec> findDecoderCodec(av::Stream const& avStream) {
 
   if constexpr (MediaType == AVMEDIA_TYPE_VIDEO) {
     const AVCodecDescriptor* desc = avcodec_descriptor_get(codecId);
+    if (!desc) {
+      ImpLog(LogLevel::Error, LogChannel::Video, "No codec descriptor for codec id {}\n",
+             static_cast<int>(codecId));
+      return std::nullopt;
+    }
 #ifdef __ANDROID__
     const std::string decoderName = fmt::format("{}_mediacodec", desc->name);
 #else
@@ -213,6 +218,7 @@ void FFmpegPlayer::OpenCodec(std::optional<FFmpegStream<MediaType>>& streamOpt,
   std::optional<av::Codec> codec = findDecoderCodec<MediaType>(avStream);
   if (!codec) {
     avStream.reset();
+    return;  // no decoder: the stream is left out instead of dereferencing nothing
   }
 
   DecodingContext_t<MediaType> decoderContext{avStream, *codec};
@@ -335,8 +341,13 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
   av::Stream audioStream;
   int audioStreamId = AVERROR_STREAM_NOT_FOUND;
   std::vector<std::pair<av::Stream, int>> embeddedSubStreams;
+  ImpLog(LogLevel::Info, LogChannel::Video, "Container {:s}, {:d} streams\n",
+         FormatContext.raw()->iformat ? FormatContext.raw()->iformat->name : "?", FormatContext.streamsCount());
   for (size_t i = 0; i < FormatContext.streamsCount(); ++i) {
     auto st = FormatContext.stream(i);
+    ImpLog(LogLevel::Info, LogChannel::Video, "  stream {:d}: type {:d} codec {:d} tag {:08x} {:d}x{:d}\n", i,
+           static_cast<int>(st.raw()->codecpar->codec_type), static_cast<int>(st.raw()->codecpar->codec_id),
+           st.raw()->codecpar->codec_tag, st.raw()->codecpar->width, st.raw()->codecpar->height);
     if (st.isVideo()) {
       videoStreamId = (int)i;
       videoStream = st;
@@ -354,12 +365,19 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
     OpenCodec<AVMEDIA_TYPE_VIDEO>(VideoStream, std::move(videoStream),
                                   videoStreamId);
     ScrWork[SW_MOVIEFRAME] = 0;
-    ScrWork[SW_MOVIETOTALFRAME] = VideoStream->Duration;
+    if (VideoStream) ScrWork[SW_MOVIETOTALFRAME] = VideoStream->Duration;
+  }
+  if (!VideoStream) {
+    // e.g. Bink 2, which FFmpeg cannot decode: behave as if the movie were missing, the scripts go on
+    ImpLog(LogLevel::Error, LogChannel::Video, "No decodable video stream, movie skipped\n");
+    FormatContext.close();
+    StreamPtr.reset();
+    return;
   }
   if (audioStream.isAudio() && audioStream.isValid()) {
     OpenCodec<AVMEDIA_TYPE_AUDIO>(AudioStream, std::move(audioStream),
                                   audioStreamId);
-    AudioPlayer->InitConvertContext(AudioStream->CodecContext.raw());
+    if (AudioStream) AudioPlayer->InitConvertContext(AudioStream->CodecContext.raw());
   }
   VideoClock = Clock();
   MasterClock = &VideoClock;

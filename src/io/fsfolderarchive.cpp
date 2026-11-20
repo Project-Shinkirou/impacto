@@ -8,6 +8,7 @@
 #include <sstream>
 #include <filesystem>
 #include <regex>
+#include <unordered_map>
 #ifndef IMPACTO_DISABLE_MMAP
 #include "memorymappedfilestream.h"
 #else
@@ -162,6 +163,35 @@ IoError FSFolderArchive::Create(Stream* stream, VfsArchive** outArchive,
   if (auto code = iterateDirectory(iterateDirectory, stream->Meta.FileName);
       code != IoError_OK) {
     return code;
+  }
+
+  if (params && params->Names) {
+    // ids from the given names, as the game's own table numbers the files
+    std::unordered_map<std::string, uint32_t> idOfName;
+    for (uint32_t i = 0; i < params->Names->size(); i++) {
+      std::string name = (*params->Names)[i];
+      MakeLowerCase(name);
+      idOfName.emplace(std::move(name), i);
+    }
+    std::vector<TextMetaEntry> named;
+    for (auto& entry : result->TOC) {
+      std::string name = entry.FileName;
+      MakeLowerCase(name);
+      auto it = idOfName.find(name);
+      if (it == idOfName.end()) continue;
+      entry.Id = it->second;
+      named.push_back(entry);
+    }
+    result->TOC = std::move(named);
+    std::sort(result->TOC.begin(), result->TOC.end(),
+              [](TextMetaEntry const& a, TextMetaEntry const& b) { return a.Id < b.Id; });
+    for (auto&& entry : result->TOC) {
+      result->IdsToFiles[entry.Id] = &entry;
+      result->NamesToIds[entry.FileName] = entry.Id;
+    }
+    result->IsInit = true;
+    *outArchive = result;
+    return IoError_OK;
   }
 
   if (params && params->OrderFilePath) {
