@@ -55,6 +55,8 @@ void Configure() {
       break;
     case GameSpecificType::Dash:
       break;
+    case GameSpecificType::SGHD:
+      break;
     case GameSpecificType::None:
       break;
   }

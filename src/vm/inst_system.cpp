@@ -25,6 +25,7 @@
 #include "../data/achievementsystem.h"
 #include "../ui/ui.h"
 #include "../ui/gamespecific.h"
+#include "../games/sghd/phone.h"
 #include "../voicetable.h"
 #include "../text/dialoguepage.h"
 
@@ -1131,6 +1132,7 @@ VmInstruction(InstMSinit) {
       std::fill(ScrWork.begin() + 2100, ScrWork.begin() + 3300, 0);
       std::fill(ScrWork.begin() + 4347, ScrWork.begin() + 7300, 0);
     }
+    if (Profile::Vm::GameInstructionSet == InstructionSet::SGHD) SGHD::Phone::Reset();
   }
 
   for (int i = 0; i < std::ssize(Backgrounds); i++) {

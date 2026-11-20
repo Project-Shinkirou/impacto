@@ -10,6 +10,7 @@
 #include "../ui/ui.h"
 #include "../profile/scriptvars.h"
 #include "../profile/ui/helpmenu.h"
+#include "../games/sghd/phone.h"
 
 namespace Impacto {
 
@@ -63,15 +64,7 @@ inline void RunGroup(Sc3VmThread* thread, const char* name, const SubShape (&sha
 }  // namespace SghdDetail
 
 // 10:37: phone / mail / @channel group.
-inline void InstSghdGroup1037(Sc3VmThread* thread, float dt) {
-  static constexpr SghdDetail::SubShape shapes[] = {
-      {0x00, "bE"},  {0x01, "bE"},  {0x02, "bEh"}, {0x03, "bEh"}, {0x04, "hhhhhh"}, {0x05, ""},    {0x06, ""},
-      {0x07, ""},    {0x08, ""},    {0x09, ""},    {0x0A, ""},    {0x0F, "E"},      {0x10, "E"},  {0x11, ""},
-      {0x12, "EE"},  {0x13, ""},    {0x14, "EEEE"}, {0x15, "EEEE"}, {0x16, ""},      {0x17, ""},   {0x18, ""},
-      {0x19, ""},    {0x1A, "E"},   {0x1E, ""},
-  };
-  SghdDetail::RunGroup(thread, "Group1037", shapes);
-}
+inline void InstSghdGroup1037(Sc3VmThread* thread, float dt) { SGHD::Phone::Instruction(thread); }
 
 // Instructions that take one byte and have no other effect that is understood yet (10:1B).
 inline void InstSghdSkipByte(Sc3VmThread* thread, float dt) {

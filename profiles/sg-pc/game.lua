@@ -41,6 +41,9 @@ root.Vm = {
 root.PlatformId = 131072;
 
 include(root.BasePaths.RootProfilesDir .. '/common/scriptinput.lua');
+-- The phone opens with PADcustom[22], which the original sets to L2 | R2 (Z / C on the keyboard, 0x44ce30).
+root.Input.PADcustomA[23] = root.PADinput.PAD1L2 | root.PADinput.PAD1R2;
+root.Input.PADcustomB[23] = root.PADinput.PAD1L2 | root.PADinput.PAD1R2;
 include(root.BasePaths.RootProfilesDir .. '/common/scriptvars.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/scriptvars.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/savedata.lua');
@@ -67,3 +70,4 @@ include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/sysmesboxdisplay.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/selectiondisplay.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/tipsmenu.lua');
 include(root.BasePaths.RootProfilesDir .. '/sg-pc/hud/tipsnotification.lua');
+include(root.BasePaths.RootProfilesDir .. '/sg-pc/gamespecific.lua');

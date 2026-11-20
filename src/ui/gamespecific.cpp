@@ -15,6 +15,7 @@
 #include "../games/cclcc/delusiontrigger.h"
 #include "../games/cclcc/yesnotrigger.h"
 #include "../games/cclcc/mapsystem.h"
+#include "../games/sghd/phone.h"
 
 #include "../background2d.h"
 #include "../inputsystem.h"
@@ -49,6 +50,7 @@ void Init() {
       break;
     case GameSpecificType::Dash:
       break;
+    case GameSpecificType::SGHD:
     case GameSpecificType::None:
       break;
   }
@@ -65,6 +67,7 @@ void NonGameplayUpdate(float dt) {
     case GameSpecificType::RNE:
     case GameSpecificType::CC:
     case GameSpecificType::CCLCC:
+    case GameSpecificType::SGHD:
     case GameSpecificType::None:
       break;
   }
@@ -94,6 +97,9 @@ void Update(float dt) {
       break;
     case GameSpecificType::Dash:
       break;
+    case GameSpecificType::SGHD:
+      SGHD::Phone::Update(dt);
+      break;
     case GameSpecificType::None:
       break;
   }
@@ -108,6 +114,7 @@ void RenderEarlyMain() {
     case GameSpecificType::RNE:
     case GameSpecificType::CC:
     case GameSpecificType::CCLCC:
+    case GameSpecificType::SGHD:
     case GameSpecificType::None:
       break;
   }
@@ -141,6 +148,7 @@ void RenderMain() {
       break;
     case GameSpecificType::CCLCC:
       break;
+    case GameSpecificType::SGHD:
     case GameSpecificType::None:
       break;
   }
@@ -190,6 +198,9 @@ void RenderLayer(uint32_t layer) {
     case GameSpecificType::RNE:
       break;
     case GameSpecificType::Dash:
+      break;
+    case GameSpecificType::SGHD:
+      SGHD::Phone::RenderLayer(layer);
       break;
     case GameSpecificType::None:
       break;

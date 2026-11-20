@@ -13,6 +13,7 @@
 #endif
 
 #include "../../mem.h"
+#include "../sghd/phone.h"
 #include "../../util.h"
 #include "../../vm/vm.h"
 #include "../../profile/data/savesystem.h"
@@ -52,7 +53,7 @@
 //
 // File format (little endian, own format, written atomically via temp file +
 // rename):
-//   "MO6S" u32 version(1)
+//   "MO6S" u32 version(2; version 1 files are read too, their entries have no game data)
 //   u32 systemSize, system blob (see SaveSystemData)
 //   u32 fullCount (48), u32 quickCount (48)
 //   per slot (full then quick, physical order): u8 status; if status != 0 the
@@ -70,7 +71,7 @@ namespace Cfg = Impacto::Profile::ConfigSystem;
 
 namespace {
 
-constexpr uint32_t FileVersion = 1;
+constexpr uint32_t FileVersion = 2;
 constexpr char FileMagic[4] = {'M', 'O', '6', 'S'};
 
 uint32_t Crc32(const uint8_t* data, size_t size) {
@@ -159,9 +160,10 @@ void WriteEntry(Writer& w, const SaveFileEntry& e) {
   for (int i = 0; i < 16; i++) w.Put<int32_t>(e.MainThreadVariables[i]);
   w.Put<uint32_t>(e.MainThreadDialoguePageId);
   w.Raw(e.ThumbnailData.data(), e.ThumbnailData.size());
+  w.Raw(e.GameData.data(), e.GameData.size());
 }
 
-void ReadEntry(Reader& r, SaveFileEntry& e) {
+void ReadEntry(Reader& r, SaveFileEntry& e, uint32_t version) {
   e.Status = 1;
   e.Flags = r.Get<uint8_t>();
   e.SaveType = r.Get<uint32_t>();
@@ -191,6 +193,7 @@ void ReadEntry(Reader& r, SaveFileEntry& e) {
   e.MainThreadDialoguePageId = r.Get<uint32_t>();
   r.Raw(e.ThumbnailData.data(), e.ThumbnailData.size());
   e.HasThumbnailData = true;
+  if (version >= 2) r.Raw(e.GameData.data(), e.GameData.size());
 }
 
 // SaveFilePath is UTF-8 (it comes from the profile). Building the path from
@@ -458,7 +461,7 @@ SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   char magic[4];
   r.Raw(magic, 4);
   const uint32_t version = r.Get<uint32_t>();
-  if (version != FileVersion) return SaveError::Corrupted;
+  if (version != 1 && version != FileVersion) return SaveError::Corrupted;
   const uint32_t systemSize = r.Get<uint32_t>();
   if (systemSize > r.Remaining()) return SaveError::Corrupted;
   std::vector<uint8_t> system(systemSize);
@@ -474,7 +477,7 @@ SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   for (uint32_t i = 0; i < fullCount + quickCount; i++) {
     auto entry = std::make_unique<SaveFileEntry>();
     const uint8_t status = r.Get<uint8_t>();
-    if (status != 0) ReadEntry(r, *entry);
+    if (status != 0) ReadEntry(r, *entry, version);
     if (!r.Ok) return SaveError::Corrupted;
     parsed.push_back(std::move(entry));
   }
@@ -601,6 +604,8 @@ void SaveSystem::SaveMemory() {
               WorkingSaveEntry->ScrWorkScript1.begin());
   std::copy_n(ScrWork.begin() + ScrWorkScript2Src, ScrWorkScript2Len,
               WorkingSaveEntry->ScrWorkScript2.begin());
+  if (GameInstructionSet == InstructionSet::SGHD)
+    std::copy_n(SGHD::Phone::SaveData(), SGHD::Phone::SaveDataSize, WorkingSaveEntry->GameData.begin());
 
   const int threadId = ScrWork[SW_MAINTHDP];
   Sc3VmThread* thd = &ThreadPool[threadId & 0x7FFFFFFF];
@@ -670,6 +675,10 @@ void SaveSystem::LoadMemoryNew(LoadProcess load) {
                       ScrWork.begin() + ScrWorkScript1Src);
     std::ranges::copy(WorkingSaveEntry->ScrWorkScript2,
                       ScrWork.begin() + ScrWorkScript2Src);
+    if (GameInstructionSet == InstructionSet::SGHD) {
+      std::copy_n(WorkingSaveEntry->GameData.begin(), SGHD::Phone::SaveDataSize, SGHD::Phone::SaveData());
+      SGHD::Phone::AfterLoad();
+    }
     LoadScrWork();
   } else if (load == LoadProcess::Thread && ScrWork[SW_MAINTHDP] != 0) {
     const int threadId = ScrWork[SW_MAINTHDP];

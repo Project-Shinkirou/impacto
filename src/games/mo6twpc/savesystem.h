@@ -51,6 +51,8 @@ struct SaveFileEntry : SaveFileEntryBase {
   std::array<int, ScrWorkScript2Len> ScrWorkScript2{};
   std::array<uint8_t, ThumbnailBytes> ThumbnailData{};
   bool HasThumbnailData = false;
+  // Game specific data saved with the entry (file version 2): the STEINS;GATE phone bit field (SGHD::Phone).
+  std::array<uint8_t, 500> GameData{};
 };
 
 class SaveSystem final : public SaveSystemBase {

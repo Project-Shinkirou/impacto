@@ -267,6 +267,7 @@ set(Impacto_Src
     src/games/sghd/sysmesbox.cpp
     src/games/sghd/tipsmenu.cpp
     src/games/sghd/tipssystem.cpp
+    src/games/sghd/phone.cpp
     src/games/mo8/savemenu.cpp
 
     src/games/darling/sysmesbox.cpp
@@ -649,6 +650,8 @@ set(Impacto_Header
     src/games/sghd/sysmesbox.h
     src/games/sghd/tipsmenu.h
     src/games/sghd/tipssystem.h
+    src/games/sghd/phone.h
+    src/games/sghd/phonestate.h
     src/games/mo8/savemenu.h
 
     src/games/darling/sysmesbox.h
