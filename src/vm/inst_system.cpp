@@ -1162,6 +1162,14 @@ VmInstruction(InstMSinit) {
   ScrWork[SW_SEVOL + 1] = 100;
   ScrWork[SW_SEVOL + 2] = 100;
   ScrWork[SW_MOVIEALPHA] = 256;
+  if (Profile::Vm::GameInstructionSet == InstructionSet::SGHD) {
+    // STEINS;GATE: no movie on either channel (original init 0x468630); the load recovery in _STARTUP_WIN replays
+    // every channel whose number is not 0xFFFF
+    for (int channel : {0, 20}) {
+      ScrWork[SW_MOVIE_PLAYNO + channel] = 0xFFFF;
+      ScrWork[SW_MOVIE_LOADNO + channel] = 0xFFFF;
+    }
+  }
 
   if (Profile::Vm::GameInstructionSet == InstructionSet::RNE ||
       Profile::Vm::GameInstructionSet == InstructionSet::Dash) {

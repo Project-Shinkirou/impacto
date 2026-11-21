@@ -678,6 +678,13 @@ void SaveSystem::LoadMemoryNew(LoadProcess load) {
     if (GameInstructionSet == InstructionSet::SGHD) {
       std::copy_n(WorkingSaveEntry->GameData.begin(), SGHD::Phone::SaveDataSize, SGHD::Phone::SaveData());
       SGHD::Phone::AfterLoad();
+      // saves written before the init set the movie numbers to 0xFFFF hold zeros there: no movie, not movie 0
+      for (int channel : {0, 20}) {
+        if (ScrWork[SW_MOVIE_PLAYNO + channel] == 0 && ScrWork[SW_MOVIE_LOADNO + channel] == 0) {
+          ScrWork[SW_MOVIE_PLAYNO + channel] = 0xFFFF;
+          ScrWork[SW_MOVIE_LOADNO + channel] = 0xFFFF;
+        }
+      }
     }
     LoadScrWork();
   } else if (load == LoadProcess::Thread && ScrWork[SW_MAINTHDP] != 0) {

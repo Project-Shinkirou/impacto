@@ -649,6 +649,12 @@ static void RenderMain() {
         (ScrWork[SW_MOVIEPRI] == 3000 || ScrWork[SW_MOVIEPRI] == 4000)))) {
     Video::VideoRender(ScrWork[SW_MOVIEALPHA] / 256.0f);
   }
+  // STEINS;GATE: priority 10000 puts the movie over everything, the HUD and the text included (original 0x44f840)
+  if ((+Profile::Game::GameFeatures & +GameFeature::Video) && Profile::Game::UseMoviePriority &&
+      Profile::Vm::GameInstructionSet == Vm::InstructionSet::SGHD && ScrWork[SW_MOVIEPRI] == 10000 &&
+      ScrWork[SW_MOVIEALPHA] > 0) {
+    Video::VideoRender(ScrWork[SW_MOVIEALPHA] / 256.0f);
+  }
 
   if (+Profile::Game::GameFeatures & +GameFeature::Audio &&
       +Profile::Game::GameFeatures & +GameFeature::Subtitles) {
