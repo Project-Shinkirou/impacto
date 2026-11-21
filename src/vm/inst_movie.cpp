@@ -86,6 +86,12 @@ VmInstruction(InstPlayMovie) {
     if (Video::Players[channel]->IsPlaying) Video::Players[channel]->Stop();
     Video::Players[channel]->Play(stream, flags & 8, flags & 4);
 
+    if (!Video::Players[channel]->IsPlaying) {
+      // the movie could not be decoded (e.g. Bink 2): go on as if it were missing, nothing waits for it
+      ScrWork[SW_MOVIE_PLAYNO + 20 * channel] = 0xffff;
+      return;
+    }
+
     SetFlag(SF_MOVIE_DRAWWAIT + channel, true);
     SetFlag(SF_MOVIEPLAY + channel, true);
     SetFlag(SF_MOVIECANCEL + channel, false);
@@ -135,6 +141,12 @@ static void PlayMovieOldCommon(Sc3VmThread* thread, uint8_t instType) {
 
     if (Video::Players[channel]->IsPlaying) Video::Players[channel]->Stop();
     Video::Players[channel]->Play(stream, playMode == 5, playMode == 5);
+
+    if (!Video::Players[channel]->IsPlaying) {
+      // the movie could not be decoded (e.g. Bink 2): go on as if it were missing, nothing waits for it
+      ScrWork[SW_MOVIE_PLAYNO + 20 * channel] = 0xffff;
+      return;
+    }
 
     SetFlag(SF_MOVIE_DRAWWAIT + channel, true);
     SetFlag(SF_MOVIEPLAY + channel, true);

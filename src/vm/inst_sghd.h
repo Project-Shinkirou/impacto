@@ -130,6 +130,14 @@ inline void InstSghdUnk004C(Sc3VmThread* thread, float dt) {
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub, "STUB SGHD instruction 00:4C(type: {:#x})\n", type);
 }
 
+// 10:3A (0x468480): six expressions, the two dates and the time of a time leap for its counter effect (0x41a140).
+// The effect is not drawn yet; the operands are read so that the script goes on.
+inline void InstSghdTimeLeapDates(Sc3VmThread* thread, float dt) {
+  thread->IpOffset += 2;
+  for (int i = 0; i < 6; i++) (void)ExpressionEval(thread);
+  ImpLogSlow(LogLevel::Warning, LogChannel::VMStub, "STUB SGHD instruction 10:3A (time leap dates)\n");
+}
+
 // 10:38: text pages of the phone's attachments (type byte, a label when the type is 0).
 inline void InstSghdGroup1038(Sc3VmThread* thread, float dt) { SGHD::Phone::Instruction1038(thread); }
 
