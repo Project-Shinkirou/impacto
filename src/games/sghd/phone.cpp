@@ -1111,8 +1111,11 @@ void ModeAfterSend() {
   if (mail != 0xffff) SetMode(S.ReturnMode);
 }
 
-// 0x456c30 mode 27: the phone trigger, choosing an underlined word of the mail. The keyboard walk over the words
-// needs the phone text layout (0x442520) and is not done yet; the words can be picked once the hit areas are in.
+// 0x456c30 mode 27: the phone trigger, choosing an underlined word of the mail (S.LinkSel); the chosen word picks the
+// answer (reply slot MailReply + word). Mouse / touch: the word under the pointer is chosen (none otherwise, the
+// original hit ids 0x30 / 0x44 / 0x58 / 0x6c are the words 0..3) and a click takes it. Keys: Up / Down walk over the
+// words of the shown lines (0x442520 lists them; here the hit areas of the drawn text, S.LinkAreas, are the same
+// set), the first press chooses the first one, past the ends the text scrolls.
 void ModePhoneTrigger() {
   const int mail = SW(0x6a5c);
   if (Cancel()) {
@@ -1123,6 +1126,12 @@ void ModePhoneTrigger() {
   S.ScrollHover = 0;
   S.Hover = 0;
   MailScroll(0, 0x6a78, 0x6a74);
+  if (MouseMode()) {
+    S.LinkSel = 0xff;
+    for (uint32_t word = 0; word < 4; word++)
+      if (Hit(48 + 20 * word, 1)) S.Hover = 1, S.LinkSel = word;
+    if (Hit(0, 8)) ClickDecide();
+  }
   if (Decide()) {
     if (S.Mails[mail][MailAttach] == 999) {
       if (!GetFlag(0xa29) || !GetFlag(0xa35) || mail != SW(0x6aa0) || S.Mails[mail][MailReply] == 999 ||
@@ -1137,7 +1146,27 @@ void ModePhoneTrigger() {
     SetMode(0x1c);
     return;
   }
-  if (!MouseMode()) MailScrollKeys(0x6a78, 0x6a74);
+  if (MouseMode()) return;
+  const bool up = Up(), down = Down();
+  if (up == down) return;
+  std::vector<uint32_t> shown;  // the words of the shown lines, in order
+  for (const auto& a : S.LinkAreas)
+    if (std::find(shown.begin(), shown.end(), (uint32_t)a.Word) == shown.end()) shown.push_back((uint32_t)a.Word);
+  const auto at = std::find(shown.begin(), shown.end(), S.LinkSel);
+  if (at == shown.end()) {
+    if (!shown.empty()) {
+      S.LinkSel = shown.front();
+      return;
+    }
+  } else if (up && at != shown.begin()) {
+    S.LinkSel = *(at - 1);
+    return;
+  } else if (down && at + 1 != shown.end()) {
+    S.LinkSel = *(at + 1);
+    return;
+  }
+  if (up && SW(0x6a74) != 0) SW(0x6a74)--;
+  if (down && (uint32_t)SW(0x6a78) > 12 && (uint32_t)SW(0x6a74) < (uint32_t)SW(0x6a78) - 12) SW(0x6a74)++;
 }
 
 // 0x457310 mode 28: answer with the chosen word or open the attachment
