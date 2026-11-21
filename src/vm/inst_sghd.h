@@ -134,7 +134,9 @@ inline void InstSghdUnk004C(Sc3VmThread* thread, float dt) {
 // The effect is not drawn yet; the operands are read so that the script goes on.
 inline void InstSghdTimeLeapDates(Sc3VmThread* thread, float dt) {
   thread->IpOffset += 2;
-  for (int i = 0; i < 6; i++) (void)ExpressionEval(thread);
+  int v[6];
+  for (int& x : v) x = ExpressionEval(thread);
+  SGHD::Phone::TimeLeapStart(v);
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub, "STUB SGHD instruction 10:3A (time leap dates)\n");
 }
 
