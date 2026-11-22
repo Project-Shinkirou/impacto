@@ -94,6 +94,9 @@ class SaveSystem final : public SaveSystemBase {
   void SetEVStatus(int evId) override;
   bool GetEVVariationIsUnlocked(size_t evId,
                                 size_t variationIdx) const override;
+  bool GetEVFlag(int id) const {
+    return id >= 0 && id < static_cast<int>(EVFlags.size()) && EVFlags[id];
+  }
   bool GetBgmFlag(int id) const override;
   void SetBgmFlag(int id, bool flag) override;
   void SetCheckpointId(int id) override;

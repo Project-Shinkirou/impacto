@@ -5,6 +5,30 @@
 root.SpriteSheets = {
     -- The phone textures are loaded by the scripts (LoadTexture into surfaces 170..179), so these sheets are script
     -- handled: 15 PACG, 16..20 PHONE / _B.._E (one per phone design), 21 PHONE2, 22 PHONE3, 23 PWCG, 24 PWCGTHUM.
+    ["ClearListMenu"] = {
+        Path = { Mount = "system", Id = 4 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["AlbumMenu"] = {
+        Path = { Mount = "system", Id = 0 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
+    ["AlbumThumbs"] = {
+        Path = { Mount = "system", Id = 1 },
+        DesignWidth = 3072,
+        DesignHeight = 4224,
+        ScriptHandled = true
+    },
+    ["SoundMenu"] = {
+        Path = { Mount = "system", Id = 14 },
+        DesignWidth = 3072,
+        DesignHeight = 1536,
+        ScriptHandled = true
+    },
     ["MovieMenu"] = {
         Path = { Mount = "system", Id = 13 },
         DesignWidth = 3072,

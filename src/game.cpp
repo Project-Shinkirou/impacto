@@ -1,4 +1,7 @@
 #include "games/sghd/movielibrary.h"
+#include "games/sghd/clearlist.h"
+#include "games/sghd/soundlibrary.h"
+#include "games/sghd/cglibrary.h"
 #include "game.h"
 
 #include "text/dialoguepage.h"
@@ -788,6 +791,9 @@ void Render() {
   // original (0x43cca0), over the title menu
   if (Profile::GameSpecific::GameSpecificType == UI::GameSpecificType::SGHD) {
     SGHD::MovieLibrary::Render();
+    SGHD::ClearList::Render();
+    SGHD::SoundLibrary::Render();
+    SGHD::CgLibrary::Render();
   }
 
   if (+Profile::Game::GameFeatures & +GameFeature::CharacterViewer) {

@@ -13,6 +13,8 @@
 #include "../games/sghd/phone.h"
 #include "../games/sghd/timeleap.h"
 #include "../games/sghd/movielibrary.h"
+#include "../games/sghd/soundlibrary.h"
+#include "../games/sghd/cglibrary.h"
 
 namespace Impacto {
 
@@ -140,14 +142,22 @@ inline void InstSghdTimeLeapDates(Sc3VmThread* thread, float dt) {
   SGHD::TimeLeap::Start(v);
 }
 
-// 10:1D (SOUND LIBRARY, 0x4673b0) / 10:1F (CG LIBRARY, 0x467410): not ported yet. Their screens would stay
-// invisible while the script waits for them, so the first frame answers like the player leaving (flag 1805):
-// the script goes back to the title.
-inline void InstSghdLibraryNotPorted(Sc3VmThread* thread, float dt) {
+// 10:1F (0x467410): CG LIBRARY, type 0 opens it, type 1 runs it for a frame (CC: AlbumMenu).
+inline void InstSghdCgLibrary(Sc3VmThread* thread, float dt) {
   thread->IpOffset += 2;
   const uint8_t type = *thread->GetIp();
   thread->IpOffset += 1;
-  if (type == 1) SetFlag(1805, true);
+  if (type == 0) SGHD::CgLibrary::Init();
+  if (type == 1) SGHD::CgLibrary::Update();
+}
+
+// 10:1D (0x4673b0): SOUND LIBRARY, type 0 opens it, type 1 runs it for a frame (CC: MusicMenu).
+inline void InstSghdSoundLibrary(Sc3VmThread* thread, float dt) {
+  thread->IpOffset += 2;
+  const uint8_t type = *thread->GetIp();
+  thread->IpOffset += 1;
+  if (type == 0) SGHD::SoundLibrary::Init();
+  if (type == 1) SGHD::SoundLibrary::Update();
 }
 
 // 10:20 (0x467450): MOVIE LIBRARY, type 0 opens it, type 1 runs it for a frame (CC: MovieMenu).
