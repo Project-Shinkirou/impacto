@@ -1,0 +1,4 @@
+libbink2 (https://github.com/raynorpat/libbink2, LGPL-2.1-or-later), the decoder sources only.
+Local change: KB2g+ alpha streams are opened and their alpha plane is decoded like a second luma plane in
+every block type (motion compensation and the residual of inter blocks, the DC averaging of intra blocks),
+as in the FFmpeg Bink 2 patches by Paul B Mahol (bink2g.c).

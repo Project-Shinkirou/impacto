@@ -103,7 +103,10 @@ void FFmpegPlayer::Init() {
   IsInit = true;
 }
 
-void FFmpegPlayer::ReinitAudio() { AudioPlayer->Reinit(); }
+void FFmpegPlayer::ReinitAudio() {
+  if (Bink2) return Bink2->ReinitAudio();
+  AudioPlayer->Reinit();
+}
 
 AVBufferRef* FFmpegPlayer::HwDecoderInit(const AVCodec* codec) {
 #if defined(_WIN32)
@@ -308,6 +311,16 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
     ImpLog(LogLevel::Error, LogChannel::Video,
            "Stream was a nullptr! This means the caller is buggy. Backing "
            "out.\n");
+    return;
+  }
+  if (Bink2Player::Detect(stream)) {
+    // FFmpeg reads the container but has no Bink 2 video decoder
+    Bink2 = std::make_unique<Bink2Player>();
+    if (Bink2->Play(stream, looping)) {
+      IsPlaying = true;
+    } else {
+      Bink2.reset();
+    }
     return;
   }
   StreamPtr.reset(stream);
@@ -685,6 +698,13 @@ template void FFmpegPlayer::Decode<AVMEDIA_TYPE_SUBTITLE>(
     FFmpegStream<AVMEDIA_TYPE_SUBTITLE>& stream);
 
 void FFmpegPlayer::Stop() {
+  if (Bink2) {
+    Bink2->Stop();
+    Bink2.reset();
+    IsPlaying = false;
+    SetFlag(SF_MOVIEPLAY, false);
+    return;
+  }
   if (IsPlaying) {
     IsPlaying = false;
     PlaybackStarted = false;
@@ -731,6 +751,15 @@ void FFmpegPlayer::Seek(int64_t pos) {
 }
 
 void FFmpegPlayer::Update(float dt) {
+  if (Bink2) {
+    Bink2->Update(dt);
+    if (Bink2->ShownFrame() >= 0) {
+      SetFlag(SF_MOVIE_DRAWWAIT, false);
+      ScrWork[SW_MOVIEFRAME] = (int)Bink2->ShownFrame();
+    }
+    if (!Bink2->Playing()) Stop();
+    return;
+  }
   if (IsPlaying) {
     using namespace std::literals::chrono_literals;
     if (AudioStream) AudioPlayer->Process();
@@ -881,6 +910,7 @@ void FFmpegPlayer::UpdateSubtitles() {
 }
 
 void FFmpegPlayer::Render(float videoAlpha) {
+  if (Bink2) return Bink2->Render(videoAlpha);
   if (!IsPlaying || !PlaybackStarted) return;
 
   const RectF dest = {0.0f, 0.0f, Profile::Game::DesignWidth,

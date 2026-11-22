@@ -836,6 +836,28 @@ if (WIN32)
     )
 endif ()
 
+add_library(bink2 STATIC
+    vendor/libbink2/src/bink2.c
+    vendor/libbink2/src/bink2_audio.c
+    vendor/libbink2/src/bink2_bits.c
+    vendor/libbink2/src/bink2_dsp.c
+    vendor/libbink2/src/bink2_dsp_neon.c
+    vendor/libbink2/src/bink2_dsp_sse2.c
+    vendor/libbink2/src/bink2_filter.c
+    vendor/libbink2/src/bink2_tables.c
+    vendor/libbink2/src/bink2_thread.c
+    vendor/libbink2/src/bink2_video.c
+    vendor/libbink2/src/bink2_video_new.c
+    vendor/libbink2/src/bink2_video_old.c
+)
+target_include_directories(bink2 PUBLIC vendor/libbink2/src)
+set_target_properties(bink2 PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON)
+if (NOT MSVC)
+    # libbink2 rounds like its reference only without fused multiply-add
+    target_compile_options(bink2 PRIVATE -ffp-contract=off -fno-math-errno -fno-signed-zeros -w)
+endif ()
+
 add_library(clHCA STATIC vendor/clHCA/clHCA.c)
 target_include_directories(clHCA PUBLIC vendor/clHCA)
 
@@ -860,6 +882,7 @@ target_include_directories(squish PUBLIC vendor/squish)
 
 set(Impacto_Lib_Targets
     clHCA
+    bink2
     minilua
     pcg
     squish
@@ -1262,6 +1285,7 @@ if (NOT DEFINED IMPACTO_DISABLE_FFMPEG)
     list(APPEND Impacto_Src
         src/video/ffmpegplayer.cpp
         src/video/ffmpegstream.cpp
+        src/video/bink2player.cpp
         src/subtitle/ffmpegsubtitlehelper.cpp
     )
     list(APPEND Impacto_Header

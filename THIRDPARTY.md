@@ -18,6 +18,7 @@
 * `vendor/squish`: [Squish](http://sjbrown.co.uk/?code=squish)
 * `vendor/mspack`: [libmspack](https://www.cabextract.org.uk/libmspack/), only includes LZX decompressor to reduce code size
 * `vendor/mio`: [mio](https://github.com/vimpunk/mio), except for platforms without mmap support
+* `vendor/libbink2`: [libbink2](https://github.com/raynorpat/libbink2) (LGPL-2.1-or-later, see `vendor/libbink2/LICENSE`), the Bink 2 video decoder, derived from the FFmpeg Bink 2 patches by Konstantin Shishkov and Paul B Mahol; KB2g+ alpha added after the same patches
 
 All third-party code mentioned above is mandatory, included in the build process and compiled into the output executable for impacto on every supported platform and build configuration.
 
