@@ -1,3 +1,4 @@
+#include "games/sghd/movielibrary.h"
 #include "game.h"
 
 #include "text/dialoguepage.h"
@@ -782,6 +783,11 @@ void Render() {
         menu->Render();
       }
     }
+  }
+  // STEINS;GATE: the libraries of EXTRA are drawn by the menu pass of the
+  // original (0x43cca0), over the title menu
+  if (Profile::GameSpecific::GameSpecificType == UI::GameSpecificType::SGHD) {
+    SGHD::MovieLibrary::Render();
   }
 
   if (+Profile::Game::GameFeatures & +GameFeature::CharacterViewer) {

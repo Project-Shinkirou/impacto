@@ -24,6 +24,9 @@ inline void Configure_SGHD() {
   OpcodeTableUser1_SGHD[0x1b] = InstSghdSkipByte;  // one byte, no known effect (CC: Dummy)
   OpcodeTableUser1_SGHD[0x37] = InstSghdGroup1037;  // phone / mail group (CC: MapSystem)
   OpcodeTableUser1_SGHD[0x38] = InstSghdGroup1038;  // type byte, a label when the type is 0 (CC: Mtrg)
+  OpcodeTableUser1_SGHD[0x1d] = InstSghdLibraryNotPorted;  // SOUND LIBRARY (CC: MusicMenu)
+  OpcodeTableUser1_SGHD[0x1f] = InstSghdLibraryNotPorted;  // CG LIBRARY (CC: AlbumMenu)
+  OpcodeTableUser1_SGHD[0x20] = InstSghdMovieLibrary;  // MOVIE LIBRARY (CC: MovieMenu, not built for sg-pc)
   OpcodeTableUser1_SGHD[0x3a] = InstSghdTimeLeapDates;  // six expressions (CC: YesNoTrigger, other operands)
   OpcodeTableUser1_SGHD[0x3f] = InstSghdMenuSignal;  // menu open / close signal (CC: Dummy, which hangs the thread)
 }

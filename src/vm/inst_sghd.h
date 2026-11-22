@@ -12,6 +12,7 @@
 #include "../profile/ui/helpmenu.h"
 #include "../games/sghd/phone.h"
 #include "../games/sghd/timeleap.h"
+#include "../games/sghd/movielibrary.h"
 
 namespace Impacto {
 
@@ -137,6 +138,25 @@ inline void InstSghdTimeLeapDates(Sc3VmThread* thread, float dt) {
   int v[6];
   for (int& x : v) x = ExpressionEval(thread);
   SGHD::TimeLeap::Start(v);
+}
+
+// 10:1D (SOUND LIBRARY, 0x4673b0) / 10:1F (CG LIBRARY, 0x467410): not ported yet. Their screens would stay
+// invisible while the script waits for them, so the first frame answers like the player leaving (flag 1805):
+// the script goes back to the title.
+inline void InstSghdLibraryNotPorted(Sc3VmThread* thread, float dt) {
+  thread->IpOffset += 2;
+  const uint8_t type = *thread->GetIp();
+  thread->IpOffset += 1;
+  if (type == 1) SetFlag(1805, true);
+}
+
+// 10:20 (0x467450): MOVIE LIBRARY, type 0 opens it, type 1 runs it for a frame (CC: MovieMenu).
+inline void InstSghdMovieLibrary(Sc3VmThread* thread, float dt) {
+  thread->IpOffset += 2;
+  const uint8_t type = *thread->GetIp();
+  thread->IpOffset += 1;
+  if (type == 0) SGHD::MovieLibrary::Init();
+  if (type == 1) SGHD::MovieLibrary::Update();
 }
 
 // 10:38: text pages of the phone's attachments (type byte, a label when the type is 0).
