@@ -244,6 +244,9 @@ bool GetVector(std::ifstream& f, std::vector<T>& v) {
 constexpr uint32_t StatesMagic = 0x32534454;  // "TDS2"
 
 void WriteStates() {
+  // the save folder only exists once the game has saved; a fresh install has none yet
+  std::error_code ec;
+  std::filesystem::create_directories(std::filesystem::path(StatesPath()).parent_path(), ec);
   std::ofstream f(StatesPath(), std::ios::binary | std::ios::trunc);
   if (!f) {
     LastMessage = L("cannot write ", "无法写入 ") + StatesPath();
@@ -299,6 +302,8 @@ void SkipMovies(bool keepLooping = false) {
     const int mode = ScrWork[SW_MOVIE_PLAYMODE + 20 * i] % 20 % 8;
     if (keepLooping && (mode == 2 || mode == 3 || mode == 5)) continue;
     Video::Players[i]->Stop();
+    // STEINS;GATE 0 polls the frame counter (e.g. MACROSYS2 label 310 waits for frame 20)
+    if (i == 0) ScrWork[SW_MOVIEFRAME] = std::max(ScrWork[SW_MOVIETOTALFRAME] - 1, ScrWork[SW_MOVIEFRAME]);
     SetFlag(SF_MOVIEPLAY + i, false);
     SetFlag(SF_MOVIE_DRAWWAIT + i, false);  // scripts wait for the first frame before they wait for the end
   }
