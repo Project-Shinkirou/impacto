@@ -71,6 +71,7 @@ void ImpLogImpl(LogLevel level, LogChannel channel, fmt::string_view format,
   *tailFormat.out = '\0';
 
   ConsoleWrite(level, line);
+  ImpStackFree(line);
 }
 
 void LogToFile(void* userdata, [[maybe_unused]] int category,
