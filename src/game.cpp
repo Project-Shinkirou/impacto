@@ -529,9 +529,12 @@ static void RenderMain() {
       }
     }
 
-    for (int i = 0; i < 2; ++i) {
-      constexpr static int maskOffset = 7;
-      if (ScrWork[SW_MASK1PRI + maskOffset * i] == static_cast<int>(layer)) {
+    for (int i = 0; i < Profile::Vm::ScrWorkMaskCount; ++i) {
+      const int maskOffset = Profile::Vm::ScrWorkMaskStructSize;
+      const int pri2 = Profile::Vm::ScrWorkMaskPri2Offset;
+      if (ScrWork[SW_MASK1PRI + maskOffset * i] == static_cast<int>(layer) ||
+          (pri2 != 0 && ScrWork[SW_MASK1PRI + maskOffset * i + pri2] ==
+                            static_cast<int>(layer))) {
         const int maskAlpha = ScrWork[SW_MASK1ALPHA_OFS + i] +
                               ScrWork[SW_MASK1ALPHA + maskOffset * i];
 

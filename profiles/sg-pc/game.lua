@@ -33,6 +33,11 @@ root.Vm = {
     ScrWorkCaptureOffsetStructSize = 10,
     ScrWorkCaptureEffectInfoStructSize = 3,
     ScrWorkBgEffStructSize = 30,
+    -- three screen fills at GlobalVars[4400 / 4410 / 4420] (color, alpha, layer, x, y, w, h, second layer),
+    -- drawn by 0x428d50; the world line change puts its colour wash on the third one
+    ScrWorkMaskCount = 3,
+    ScrWorkMaskStructSize = 10,
+    ScrWorkMaskPri2Offset = 5,
     ScrWorkBgEffOffsetStructSize = 20,
 
     MaxLinkedBgBuffers = 2
