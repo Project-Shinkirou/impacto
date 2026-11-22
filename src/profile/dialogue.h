@@ -56,6 +56,10 @@ enum class NametagType : int {
   ThreePiece,
   CHLCC,
   CC,
+  // Two sprites on both sides of the name, centred on NametagPosition.x (STEINS;GATE 0 PC, Game.exe 0x45fd4b):
+  // left at x - NametagSideOffsets.x - (name width + NametagSidePadding) / 2, right at x + NametagSideOffsets.y +
+  // (name width + NametagSidePadding) / 2, both at NametagPosition.y.
+  CenteredTwoPiece,
 };
 inline size_t REVMessageModeIdx;
 inline int REVColor;
@@ -110,6 +114,9 @@ inline bool OldNametagPositioning = false;
 // FixedPos names with ModeInfo.UseNameLengthL are drawn inside the three piece
 // nametag (right after the left cap) instead of at NamePos + MaxNameWidth.
 inline bool NameInsideNametag = false;
+// FixedPos names aligned to the centre are centred on NamePos.x + MaxNameWidth / 2 (STEINS;GATE 0 PC) instead of on
+// NamePos.x + MaxNameWidth.
+inline bool FixedNameCenterOnHalfWidth = false;
 inline NametagType NametagCurrentType = NametagType::None;
 
 inline glm::vec2 NametagPosition{};
@@ -118,6 +125,8 @@ inline Sprite NametagLeftSprite;
 inline Sprite NametagMiddleSprite;
 inline Sprite NametagRightSprite;
 inline float NametagMiddleBaseWidth = 0.0f;
+inline glm::vec2 NametagSideOffsets{};
+inline float NametagSidePadding = 0.0f;
 
 inline bool HasSpeakerPortraits = false;
 inline float SpeakerPortraitBaseOffsetX = 250.0f;

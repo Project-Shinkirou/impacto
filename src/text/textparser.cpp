@@ -476,6 +476,9 @@ void TextParser::FinishName() {
                         (Profile::Dialogue::NametagMiddleSprite.ScaledHeight() -
                          ModeInfo.NameGlyphSize.y) /
                             2.0f);
+      } else if (Profile::Dialogue::FixedNameCenterOnHalfWidth &&
+                 ModeInfo.NameAlignment == Center) {
+        pos.x = ModeInfo.NamePos.x + (ModeInfo.MaxNameWidth - nameWidth) / 2.0f;
       } else if (OldNametagPositioning) {
         switch (ModeInfo.NameAlignment) {
           case Left:

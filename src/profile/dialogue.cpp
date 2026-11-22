@@ -17,6 +17,8 @@ static void ConfigureNametag() {
   OldNametagPositioning =
       TryGetMember<bool>("OldNametagPositioning").value_or(false);
   NameInsideNametag = TryGetMember<bool>("NameInsideNametag").value_or(false);
+  FixedNameCenterOnHalfWidth =
+      TryGetMember<bool>("FixedNameCenterOnHalfWidth").value_or(false);
   NametagCurrentType = EnsureGetMember<NametagType>("NametagCurrentType");
 
   switch (NametagCurrentType) {
@@ -44,6 +46,14 @@ static void ConfigureNametag() {
 
     case NametagType::CHLCC:
       CHLCC::DialogueBox::ConfigureNametag();
+      break;
+
+    case NametagType::CenteredTwoPiece:
+      NametagPosition = EnsureGetMember<glm::vec2>("NametagPosition");
+      NametagLeftSprite = EnsureGetMember<Sprite>("NametagLeftSprite");
+      NametagRightSprite = EnsureGetMember<Sprite>("NametagRightSprite");
+      NametagSideOffsets = EnsureGetMember<glm::vec2>("NametagSideOffsets");
+      NametagSidePadding = EnsureGetMember<float>("NametagSidePadding");
       break;
 
     case NametagType::CC:

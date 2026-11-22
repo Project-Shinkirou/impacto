@@ -5,6 +5,7 @@
 #include "cc/nametagdisplay.h"
 #include "../log.h"
 
+#include <algorithm>
 #include <numeric>
 
 namespace Impacto {
@@ -34,6 +35,9 @@ std::unique_ptr<NametagDisplay> NametagDisplay::Create() {
 
     case NametagType::CC:
       return std::make_unique<CC::NametagDisplay>();
+
+    case NametagType::CenteredTwoPiece:
+      return std::make_unique<CenteredTwoPieceNametagDisplay>();
   }
 }
 
@@ -81,6 +85,30 @@ void ThreePieceNametagDisplay::Render(const NameInfo& nameInfo,
   }
 
   Renderer->DrawSprite(NametagRightSprite, {rightX, NametagPosition.y}, tint);
+
+  DialogueFont->DrawProcessedText(nameInfo.Name, tint.a,
+                                  RendererOutlineMode::Full);
+}
+
+void CenteredTwoPieceNametagDisplay::Render(const NameInfo& nameInfo,
+                                            const glm::vec4 tint) {
+  if (Hidden || !nameInfo.RenderWindow || nameInfo.Name.empty()) return;
+
+  float left = nameInfo.Name.front().DestRect.X;
+  float right = left;
+  for (const ProcessedTextGlyph& glyph : nameInfo.Name) {
+    left = std::min(left, glyph.DestRect.X);
+    right = std::max(right, glyph.DestRect.X + glyph.DestRect.Width);
+  }
+  const float half = (right - left + NametagSidePadding) / 2.0f;
+  Renderer->DrawSprite(
+      NametagLeftSprite,
+      {NametagPosition.x - NametagSideOffsets.x - half, NametagPosition.y},
+      tint);
+  Renderer->DrawSprite(
+      NametagRightSprite,
+      {NametagPosition.x + NametagSideOffsets.y + half, NametagPosition.y},
+      tint);
 
   DialogueFont->DrawProcessedText(nameInfo.Name, tint.a,
                                   RendererOutlineMode::Full);
