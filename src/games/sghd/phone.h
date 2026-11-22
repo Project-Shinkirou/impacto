@@ -27,9 +27,6 @@ void Update(float dt);
 // 10:3F 13 / 14: the scene's mouse areas are on / off (group 0 of the original, 0x435000 / 0x434fd0).
 void SetSceneMouse(bool on);
 
-// 10:3A (0x41a140): the dates of a time leap; flag 2472 stays up while their counter runs (0x41a960)
-void TimeLeapStart(const int (&v)[6]);
-
 // 0x434d40, the phone part: a click on the small phone at the top left asks to open the phone (flag 2363)
 void UpdateSceneMouse();
 

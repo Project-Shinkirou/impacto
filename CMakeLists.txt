@@ -273,6 +273,7 @@ set(Impacto_Src
     src/games/sghd/phonescreens.cpp
     src/games/sghd/phonescreens2.cpp
     src/games/sghd/phonescreens3.cpp
+    src/games/sghd/timeleap.cpp
     src/games/mo8/savemenu.cpp
 
     src/games/darling/sysmesbox.cpp

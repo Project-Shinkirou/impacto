@@ -11,6 +11,7 @@
 #include "../profile/scriptvars.h"
 #include "../profile/ui/helpmenu.h"
 #include "../games/sghd/phone.h"
+#include "../games/sghd/timeleap.h"
 
 namespace Impacto {
 
@@ -130,14 +131,12 @@ inline void InstSghdUnk004C(Sc3VmThread* thread, float dt) {
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub, "STUB SGHD instruction 00:4C(type: {:#x})\n", type);
 }
 
-// 10:3A (0x468480): six expressions, the two dates and the time of a time leap for its counter effect (0x41a140).
-// The effect is not drawn yet; the operands are read so that the script goes on.
+// 10:3A (0x468480): six expressions, the two times of a time leap and the buffer of its flip clock (0x41a140).
 inline void InstSghdTimeLeapDates(Sc3VmThread* thread, float dt) {
   thread->IpOffset += 2;
   int v[6];
   for (int& x : v) x = ExpressionEval(thread);
-  SGHD::Phone::TimeLeapStart(v);
-  ImpLogSlow(LogLevel::Warning, LogChannel::VMStub, "STUB SGHD instruction 10:3A (time leap dates)\n");
+  SGHD::TimeLeap::Start(v);
 }
 
 // 10:38: text pages of the phone's attachments (type byte, a label when the type is 0).

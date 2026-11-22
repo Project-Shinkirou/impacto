@@ -7,6 +7,7 @@
 
 #include "phonestate.h"
 #include "phonerender.h"
+#include "timeleap.h"
 #include "../../audio/audiosystem.h"
 #include "../../audio/audiochannel.h"
 #include "../../inputsystem.h"
@@ -1742,54 +1743,10 @@ void UpdateSceneMouse() {
 
 void SetSceneMouse(bool on) { SceneMouse = on; }
 
-namespace {
-uint32_t LeapSteps = 0, LeapFrame = 0;  // DAT_0145f9c4 / DAT_0146a288
-}
-
-// 0x41a140, the length of the counter: the distance between the two times (day * 1440 + minute, both as MMDD /
-// hhmm), split into the digit steps of the counter (step tables 0x529cb8 / 0x529cdc). The digits themselves are
-// not drawn yet.
-void TimeLeapStart(const int (&v)[6]) {
-  const int t0 = v[1] + ((v[0] % 100) * 0x24 - v[1] / 100) * 0x28;
-  const int t1 = v[3] + ((v[2] % 100) * 0x24 - v[3] / 100) * 0x28;
-  uint32_t u = static_cast<uint32_t>((t0 * 4 - t1 * 4) * 2);
-  constexpr uint32_t c[5] = {1, 4, 16, 64, 256}, d[4] = {64, 16, 16, 16};
-  uint32_t b0 = 0, p3 = 0, ac = 0, p2 = 0, a8 = 0, bc = 0, a4 = 0;
-  const uint32_t i2 = c[0] * d[0];
-  if (c[1] + i2 * 2 <= u) {
-    const uint32_t i5 = d[1] * c[1];
-    if ((i2 + i5) * 2 + c[2] <= u) {
-      const uint32_t i7 = d[2] * c[2] + i5 + i2;
-      if (c[3] + i7 * 2 <= u) {
-        const uint32_t i4 = d[3] * c[3] + d[2] * c[2] + i5 + i2;
-        if (c[4] + i4 * 2 <= u) {
-          b0 = (u - i4 * 2) / c[4];
-          u -= b0 * c[4];
-        }
-        const uint32_t v3 = (u - i7 * 2) / c[3];
-        p3 = v3 >> 1;
-        u -= v3 * c[3];
-        ac = v3 - p3;
-      }
-      const uint32_t v3 = (u - (i2 + i5) * 2) / c[2];
-      p2 = v3 >> 1;
-      u -= v3 * c[2];
-      a8 = v3 - p2;
-    }
-    const uint32_t v3 = (u - i2 * 2) / c[1];
-    u -= v3 * c[1];
-    bc = v3 >> 1;
-    a4 = v3 - bc;
-  }
-  const uint32_t c0 = u >> 1, a0 = u - c0;
-  LeapSteps = b0 + 4 + c0 + a0 + bc + a4 + p2 + a8 + p3 + ac;
-  LeapFrame = 0;
-}
-
 void RenderMain() { RenderIndicator(); }
 
 void Update(float /*dt*/) {
-  if (GetFlag(0x9a8) && ++LeapFrame >= LeapSteps + 5) SetFlag(0x9a8, 0);  // 0x41a960
+  TimeLeap::Update();  // 0x41a960
   CheckUnread();  // 0x44d850
   uint32_t ct = SW(0x6a44);
   if (!GetFlag(0xa28)) {
@@ -1948,6 +1905,7 @@ void RenderLayer(int layer) {
     if (SW(0x6b10) != 0) RenderPictureStory();
   }
   if (layer == SW(0x6acc)) RenderTextPage();
+  if (layer == SW(0x68b8)) TimeLeap::Render();  // 0x418d60
 }
 
 // 10:38 (0x4683e0): text pages of attachments and the mouse for script driven scrolling
