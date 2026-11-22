@@ -1,3 +1,4 @@
+#include "debugtools.h"
 #include "debugmenu.h"
 
 #include <imgui.h>
@@ -30,6 +31,7 @@ static std::map<uint32_t, std::map<int, int>> ScriptDebugLineToByteCodePos;
 static std::map<uint32_t, std::vector<std::string>> ScriptDebugSource;
 
 static bool ScriptVariablesEditorShown = false;
+static bool PortingToolsShown = true;
 static bool ObjectViewerShown = false;
 static bool UiViewerShown = false;
 static bool ScriptDebuggerShown = false;
@@ -121,6 +123,9 @@ static void ParseScriptDebugData(uint32_t scriptId) {
 }
 
 void ShowSingleWindow() {
+  // never taller than the screen (touch screens cannot reach a cut off bottom)
+  const ImVec2 screen = ImGui::GetIO().DisplaySize;
+  ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(screen.x, screen.y * 0.95f));
   if (ImGui::Begin("Debug Menu", &DebugMenuShown)) {
     ImGui::Text("%.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate,
                 ImGui::GetIO().Framerate);
@@ -133,6 +138,10 @@ void ShowSingleWindow() {
     ImGui::Text("Cursor Pos: (%.1f,%.1f)", mouseX, mouseY);
 
     if (ImGui::BeginTabBar("DebugTabBar", ImGuiTabBarFlags_None)) {
+      if (ImGui::BeginTabItem(DebugTools::PortingTitle())) {
+        DebugTools::ShowTab();
+        ImGui::EndTabItem();
+      }
       if (ImGui::BeginTabItem("\"Debug Editer\"")) {
         ShowScriptVariablesEditor();
         ImGui::EndTabItem();
@@ -160,6 +169,7 @@ void ShowDockableArea() {
                    ImGuiWindowFlags_MenuBar)) {
     if (ImGui::BeginMenuBar()) {
       if (ImGui::BeginMenu("Tools")) {
+        ImGui::MenuItem(DebugTools::PortingTitle(), NULL, &PortingToolsShown);
         ImGui::MenuItem("\"Debug Editer\"", NULL, &ScriptVariablesEditorShown);
         ImGui::MenuItem("Objects", NULL, &ObjectViewerShown);
         ImGui::MenuItem("UI", NULL, &UiViewerShown);
@@ -173,6 +183,13 @@ void ShowDockableArea() {
                 ImGui::GetIO().Framerate);
   }
   ImGui::End();
+
+  if (PortingToolsShown) {
+    if (ImGui::Begin(DebugTools::PortingWindowTitle(), &PortingToolsShown)) {
+      DebugTools::ShowTab();
+    }
+    ImGui::End();
+  }
 
   if (ScriptVariablesEditorShown) {
     if (ImGui::Begin("\"Debug Editer\"##ScriptVarEditorWindow"),
@@ -216,7 +233,8 @@ void Show() {
   if (((Input::KeyboardButtonIsDown[SDL_SCANCODE_LALT] &&
         Input::KeyboardButtonWentDown[SDL_SCANCODE_D]) ||
        (Input::ControllerButtonWentDown[SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER] &&
-        Input::ControllerButtonWentDown[SDL_GAMEPAD_BUTTON_NORTH])) &&
+        Input::ControllerButtonWentDown[SDL_GAMEPAD_BUTTON_NORTH]) ||
+       DebugTools::OpenRequested()) &&
       !DebugMenuShown)
     DebugMenuShown = true;
 

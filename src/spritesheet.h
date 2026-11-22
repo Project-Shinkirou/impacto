@@ -15,6 +15,8 @@ struct SpriteLoader : Loadable<SpriteLoader, bool, int, int, int> {
 
   Texture LoadedTexture{};
   uint32_t InnerTextureId;
+  // what was asked for (the debug tools load it again after a restore)
+  int ArchiveId = -1, FileId = -1;
 
   bool LoadSync(int surfId, int archiveId, int fileId);
   void UnloadSync() {}

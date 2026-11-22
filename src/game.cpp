@@ -1,3 +1,4 @@
+#include "debugtools.h"
 #include "games/sghd/movielibrary.h"
 #include "games/sghd/clearlist.h"
 #include "games/sghd/soundlibrary.h"
@@ -337,6 +338,7 @@ void UpdateSystem(float dt) {
   }
 
   while (SDL_PollEvent(&e)) {
+    if (DebugTools::HandleEvent(e)) continue;
     if (e.type == SDL_EVENT_QUIT) {
       if (Profile::Patch::HasScriptedExitLogic) {
         Input::KeyboardButtonWentDown[SDL_SCANCODE_ESCAPE] = true;
@@ -376,11 +378,19 @@ void UpdateSystem(float dt) {
 
     WorkQueue::HandleEvent(&e);
   }
-  if (+Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine) {
-    Vm::Interface::UpdatePADInput();
-    Vm::Interface::UpdatePADHoldInput(updateInterval);
-    Vm::Interface::UpdateKBHoldInput(updateInterval);
-    UI::GameSpecific::UpdateInput(updateInterval);
+  // debug mode: paused (no tick), single steps, or several logic ticks per frame
+  const int ticks = +Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine
+                        ? DebugTools::TicksThisFrame()
+                        : 0;
+  for (int tick = 0; tick < ticks; tick++) {
+    if (tick == 0) {
+      Vm::Interface::UpdatePADInput();
+      Vm::Interface::UpdatePADHoldInput(updateInterval);
+      Vm::Interface::UpdateKBHoldInput(updateInterval);
+      UI::GameSpecific::UpdateInput(updateInterval);
+    } else {
+      DebugTools::BeforeExtraTick();
+    }
     UpdateGameState(updateInterval);
 
     for (DrawComponentType value :
@@ -416,7 +426,9 @@ void UpdateSystem(float dt) {
       }
     }
 
+    DebugTools::BeforeVmUpdate();
     Vm::Update(updateInterval);
+    DebugTools::AfterTick();
   }
   UpdateSecondCounter -= updateInterval;
 }
@@ -462,7 +474,7 @@ void Update(float dt) {
   }
 
   if (+Profile::Game::GameFeatures & +GameFeature::Renderer2D) {
-    for (DialoguePage& page : DialoguePages) page.Update(dt);
+    for (DialoguePage& page : DialoguePages) page.Update(DebugTools::ScaleFrameTime(dt));
     KeyWaitIcon->Update(dt);
     AutoIconDisplay::Update(dt);
     SkipIconDisplay::Update(dt);
@@ -684,8 +696,9 @@ void Render() {
   Renderer->BeginFrame2D();
 
 #ifndef IMPACTO_DISABLE_IMGUI
-  if (+Profile::Game::GameFeatures & +GameFeature::DebugMenu) {
+  if (+Profile::Game::GameFeatures & +GameFeature::DebugMenu || DebugTools::Enabled()) {
     DebugMenu::Show();
+    DebugTools::ShowStatus();
   }
 #endif
 

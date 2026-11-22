@@ -1,3 +1,4 @@
+#include "../debugtools.h"
 #include "savesystem.h"
 
 #include "../profile/data/savesystem.h"
@@ -395,6 +396,7 @@ void SetBgmFlag(int id, bool flag) {
 
 void SetCheckpointId(int id) {
   if (Implementation) Implementation->SetCheckpointId(id);
+  DebugTools::OnCheckpoint(id);
 }
 
 std::optional<uint8_t> GetQuickSaveOpenSlot() {

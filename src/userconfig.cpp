@@ -119,7 +119,8 @@ TOML11_DEFINE_CONVERSION_NON_INTRUSIVE(
   LogChannels,
   LoggingToConsole,
   LoggingToFile,
-  SwapConfirmCancelButtons
+  SwapConfirmCancelButtons,
+  DebugMode
 )
 
 TOML11_DEFINE_CONVERSION_NON_INTRUSIVE(
