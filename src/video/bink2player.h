@@ -38,6 +38,7 @@ class Bink2Player {
   bool Playing() const { return IsPlaying; }
   // the frame on screen, -1 before the first one
   long ShownFrame() const { return Shown; }
+  unsigned long FrameCount() const { return Frames; }
 
  private:
   struct Frame {

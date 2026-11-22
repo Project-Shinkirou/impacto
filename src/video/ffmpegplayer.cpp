@@ -318,6 +318,9 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
     Bink2 = std::make_unique<Bink2Player>();
     if (Bink2->Play(stream, looping)) {
       IsPlaying = true;
+      // as the FFmpeg path: STEINS;GATE 0 polls the frame counter against the total (e.g. _STARTUP_WIN label 47)
+      ScrWork[SW_MOVIEFRAME] = 0;
+      ScrWork[SW_MOVIETOTALFRAME] = (int)Bink2->FrameCount();
     } else {
       Bink2.reset();
     }
