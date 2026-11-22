@@ -64,6 +64,12 @@ root.GameDefinitions = {
     LauncherOrderId = 10,
     GameProfile = root.BasePaths.RootProfilesDir .. "/sg-pc/game.lua",
   },
+  ["sg0-pc"] = {
+    Hidden = true,
+    Name = "STEINS;GATE 0 (PC)",
+    LauncherOrderId = 11,
+    GameProfile = root.BasePaths.RootProfilesDir .. "/sg0-pc/game.lua",
+  },
   darling = {
     Hidden = true,
     Name = "STEINS;GATE: My Darling's Embrace",

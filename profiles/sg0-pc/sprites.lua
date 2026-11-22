@@ -1,0 +1,33 @@
+-- STEINS;GATE 0 (Steam) sprite sheets. Ids are the order of the system.mpk table of contents:
+--  0 album_thum, 1 backlog, 2 clearlist, 3 config, 4 data01, 5 data03, 6 eff_lenzflare, 7 exmenu, 8 exmenu2,
+--  9 font_a, 10 font_b, 11 font2_a, 12 font2_b, 13 gsysmes, 14 help, 15 menuchip, 16 meswin, 17 phone, 18 phone_b,
+--  19 phone3, 20 pwcg, 21 savemenu, 22 sysm_savemenu, 23 sysm_tips, 24 tipschips, 25 title_chip, 26..28 title_logo1..3,
+--  29 wavtable.dat, 30 phone_rine.
+-- Sheets whose screens are not ported yet alias the closest sheet so that the HUD definitions load.
+local function sheet(id, w, h, scriptHandled)
+    return { Path = { Mount = "system", Id = id }, DesignWidth = w, DesignHeight = h, ScriptHandled = scriptHandled };
+end
+
+root.SpriteSheets = {
+    ["ClearListMenu"] = sheet(2, 3072, 2432, true),
+    ["AlbumMenu"] = sheet(7, 3072, 3072, true),
+    ["AlbumThumbs"] = sheet(0, 2944, 1856, true),
+    ["SoundMenu"] = sheet(7, 3072, 3072, true),
+    ["MovieMenu"] = sheet(8, 1920, 984, true),
+    ["Data"] = sheet(4, 3200, 1536),
+    ["Font"] = sheet(9, 3072, 3840),
+    ["TitleChip"] = sheet(25, 3072, 1536),
+    ["Backlog"] = sheet(1, 2048, 2208),
+    ["BacklogMask"] = sheet(1, 2048, 2208),
+    ["MesBox"] = sheet(16, 3072, 1728),
+    ["NamePlate"] = sheet(16, 3072, 1728),
+    ["Menu"] = sheet(15, 3264, 2176),
+    ["MenuChip"] = sheet(15, 3264, 2176),
+    ["Title"] = sheet(25, 3072, 1536),
+    ["TitleLogo1"] = sheet(26, 3840, 3840),
+    ["TitleLogo2"] = sheet(27, 3840, 3840),
+    ["TitleLogo3"] = sheet(28, 3840, 2304),
+    ["SysMesBox"] = sheet(13, 2048, 1440),
+};
+
+root.Sprites = {};
