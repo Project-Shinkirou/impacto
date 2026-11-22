@@ -706,6 +706,7 @@ VmInstruction(InstSystemMes) {
       break;
     case InstructionSet::Dash:
     case InstructionSet::CC:
+    case InstructionSet::SG0:
     case InstructionSet::LCCSwitch:
       PopUint8(id);
       sysMesId = id;
@@ -1038,7 +1039,8 @@ VmInstruction(InstMSinit) {
       memset(&FlagWork, 0, 500);
       memset(&ScrWork, 0, 24000);
     } else if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
-               Profile::Vm::GameInstructionSet == InstructionSet::SGHD) {
+               Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+               Profile::Vm::GameInstructionSet == InstructionSet::SG0) {
       memset(&FlagWork, 0, 1000);
       memset(&ScrWork, 0, 32000);
     } else if (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
@@ -1162,7 +1164,8 @@ VmInstruction(InstMSinit) {
   ScrWork[SW_SEVOL + 1] = 100;
   ScrWork[SW_SEVOL + 2] = 100;
   ScrWork[SW_MOVIEALPHA] = 256;
-  if (Profile::Vm::GameInstructionSet == InstructionSet::SGHD) {
+  if (Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+      Profile::Vm::GameInstructionSet == InstructionSet::SG0) {
     // STEINS;GATE: no movie on either channel (original init 0x468630); the load recovery in _STARTUP_WIN replays
     // every channel whose number is not 0xFFFF
     for (int channel : {0, 20}) {

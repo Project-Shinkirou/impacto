@@ -562,6 +562,7 @@ VmInstruction(InstTitleMenuNew) {
         case InstructionSet::LCCSwitch:
         case InstructionSet::CC:
         case InstructionSet::SGHD:
+        case InstructionSet::SG0:
         case InstructionSet::CHN: {
           int mainState;
           int startTransitionState;
@@ -585,10 +586,11 @@ VmInstruction(InstTitleMenuNew) {
               BlockThread;
             }
           } else if (ScrWork[SW_TITLEMODE] == pressToStartState &&
-                     ScrWork[SW_TITLEDISPCT] ==
-                         (Profile::Vm::GameInstructionSet == InstructionSet::CHN
-                              ? 400
-                              : 60)) {
+                     (Profile::Vm::GameInstructionSet == InstructionSet::SG0 ||  // any time (Game.exe 0x45c321)
+                      ScrWork[SW_TITLEDISPCT] ==
+                          (Profile::Vm::GameInstructionSet == InstructionSet::CHN
+                               ? 400
+                               : 60))) {
             // Check "PRESS TO START" here
             if (((Interface::PADinputButtonWentDown & Interface::PAD1A) ||
                  (Interface::PADinputMouseWentDown & Interface::PAD1A))) {

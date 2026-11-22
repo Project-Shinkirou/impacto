@@ -22,6 +22,7 @@
 #include "opcodetables_chn.h"
 #include "opcodetables_lccswitch.h"
 #include "opcodetables_sghd.h"
+#include "opcodetables_sg0.h"
 #include "../profile/game.h"
 #include "../profile/vm.h"
 #include "../profile/scriptinput.h"
@@ -149,6 +150,13 @@ void Init() {
       OpcodeTableSystem = OpcodeTableSystem_SGHD;
       OpcodeTableGraph = OpcodeTableGraph_SGHD;
       OpcodeTableUser1 = OpcodeTableUser1_SGHD;
+      break;
+    }
+    case InstructionSet::SG0: {
+      Configure_SG0();
+      OpcodeTableSystem = OpcodeTableSystem_SG0;
+      OpcodeTableGraph = OpcodeTableGraph_SG0;
+      OpcodeTableUser1 = OpcodeTableUser1_SG0;
       break;
     }
     case InstructionSet::LCCSwitch: {

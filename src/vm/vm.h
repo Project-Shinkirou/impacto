@@ -28,6 +28,7 @@ enum class InstructionSet : int {
   LCCSwitch,
   MO6TWPC,
   SGHD,
+  SG0,
 };
 using InstructionProc = auto (*)(Sc3VmThread* thread, float dt) -> void;
 

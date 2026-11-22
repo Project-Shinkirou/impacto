@@ -828,7 +828,8 @@ VmInstruction(InstMesRev) {
     case 0:  // DispInit
       if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW ||
           Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
-          Profile::Vm::GameInstructionSet == InstructionSet::SGHD)
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SG0)
         UI::BacklogMenuPtr->Show();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SetMesModeFormat(type: DispInit)\n");
@@ -840,7 +841,8 @@ VmInstruction(InstMesRev) {
     case 2:  // AllCls
       if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW ||
           Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
-          Profile::Vm::GameInstructionSet == InstructionSet::SGHD)
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SG0)
         UI::BacklogMenuPtr->Hide();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SetMesModeFormat(type: AllCls)\n");
@@ -973,6 +975,7 @@ VmInstruction(InstSel) {
           Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch ||
           Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
           Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SG0 ||
           Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC) {
         PopUint16(savepointid);
         // SF_MESSAVEPOINT_SSP + dialog page's field 5 in decompile?
@@ -1159,6 +1162,7 @@ VmInstruction(InstNameID) {
           Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
           Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
           Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SG0 ||
           Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
         PopLocalLabel(namePlateDataBlock);
         Sc3Stream namePlateData(

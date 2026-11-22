@@ -200,7 +200,10 @@ SaveError LoadSystemData() {
   if (Implementation) return Implementation->LoadSystemData();
   // STEINS;GATE (Steam) has no save implementation yet: its startup script treats Failed as fatal ("It failed to load
   // system data"), so report a fresh install instead.
-  return Profile::Vm::GameInstructionSet == Vm::InstructionSet::SGHD ? SaveError::OK : SaveError::Failed;
+  return Profile::Vm::GameInstructionSet == Vm::InstructionSet::SGHD ||
+                 Profile::Vm::GameInstructionSet == Vm::InstructionSet::SG0
+             ? SaveError::OK
+             : SaveError::Failed;
 }
 
 void SaveThumbnailData() {
