@@ -31,8 +31,14 @@ class TitleMenu : public Menu {
   const SubList* SubListOf(int entry) const;
   void Reset();
   void StartDecide();
+  bool EntryShown(int entry) const;
+  RectF EntryHitArea(int entry) const;
+  int StepCursor(int from, int step) const;
   void UpdateFlicker(float frames);
   void RenderFlicker(float alpha);
+  void RenderFlickerSg0(int pieceAlpha, int dotAlpha);
+  void RenderSubList(const SubList& sub, bool hideChosen);
+  void RenderLogo(int alpha);
   void RenderMenu(int alpha);
 
   int Cursor = 0;              // main entry, -1 = none (mouse)
@@ -50,6 +56,7 @@ class TitleMenu : public Menu {
   std::vector<bool> FlickerOn;
   float BarTimer = 0.0f;
   int BarChoice = 0;
+  float LogoClock = 0.0f;
 };
 
 }  // namespace SGHD

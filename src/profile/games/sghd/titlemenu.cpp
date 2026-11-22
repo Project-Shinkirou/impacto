@@ -11,14 +11,59 @@ namespace TitleMenu {
 
 void Configure() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
-  GuideSprite = EnsureGetMember<Sprite>("GuideSprite");
-  GuidePosition = EnsureGetMember<glm::vec2>("GuidePosition");
+  int variant = 0;
+  TryGetMember<int>("Variant", variant);
+  TitleVariant = (Variant)variant;
+  HasGuide = TryGetMember<Sprite>("GuideSprite", GuideSprite);
+  if (HasGuide) GuidePosition = EnsureGetMember<glm::vec2>("GuidePosition");
   TryGetMember<float>("PressToStartBlinkFrames", PressToStartBlinkFrames);
   MenuPosition = EnsureGetMember<glm::vec2>("MenuPosition");
   MenuSpacing = EnsureGetMember<float>("MenuSpacing");
   TryGetMember<float>("MenuSlideDistance", MenuSlideDistance);
-  MenuHitAreas = EnsureGetMember<std::vector<RectF>>("MenuHitAreas");
+  TryGetMember<glm::vec2>("MenuHitSize", MenuHitSize);
+  MenuHitAreas.clear();
+  if (MenuHitSize.x <= 0.0f) MenuHitAreas = EnsureGetMember<std::vector<RectF>>("MenuHitAreas");
   MenuEntryIds = EnsureGetMember<std::vector<int>>("MenuEntryIds");
+  MenuEntryFlags.clear();
+  TryGetMember<std::vector<int>>("MenuEntryFlags", MenuEntryFlags);
+  HasMenuMask = TryPushMember("MenuMask");
+  if (HasMenuMask) {
+    MenuMaskSprite = EnsureGetMember<Sprite>("Sprite");
+    MenuMaskPosition = EnsureGetMember<glm::vec2>("Position");
+    Pop();
+  }
+  TryGetMember<int>("SubAnimation", SubAnimation);
+  TryGetMember<float>("SubFadeStartFrames", SubFadeStartFrames);
+  HasSubPointer = TryPushMember("SubPointer");
+  if (HasSubPointer) {
+    SubPointerSprite = EnsureGetMember<Sprite>("Sprite");
+    SubPointerPosition = EnsureGetMember<glm::vec2>("Position");
+    SubPointerDistance = EnsureGetMember<float>("Distance");
+    Pop();
+  }
+  if (TryPushMember("SubWipe")) {
+    SubWipeArea = EnsureGetMember<RectF>("Area");
+    SubWipeDistance = EnsureGetMember<float>("Distance");
+    Pop();
+  }
+  TryGetMember<float>("FlickerShowChance", FlickerShowChance);
+  FlickerDotPositions.clear();
+  FlickerDotCounts.clear();
+  if (TryPushMember("FlickerDots")) {
+    FlickerDotSprite = EnsureGetMember<Sprite>("Sprite");
+    FlickerDotPositions = EnsureGetMember<std::vector<glm::vec2>>("Positions");
+    FlickerDotCounts = EnsureGetMember<std::vector<int>>("Counts");
+    Pop();
+  }
+  LogoFrames.clear();
+  if (TryPushMember("Logo")) {
+    LogoFrames = EnsureGetMember<std::vector<Sprite>>("Frames");
+    LogoPosition = EnsureGetMember<glm::vec2>("Position");
+    TryGetMember<float>("FrameTicks", LogoFrameTicks);
+    HasLogoText = TryGetMember<Sprite>("TextSprite", LogoTextSprite);
+    if (HasLogoText) LogoTextPosition = EnsureGetMember<glm::vec2>("TextPosition");
+    Pop();
+  }
   TryGetMember<float>("SubOpenFrames", SubOpenFrames);
   TryGetMember<float>("SubSlideDistance", SubSlideDistance);
   TryGetMember<float>("DecideFrames", DecideFrames);
