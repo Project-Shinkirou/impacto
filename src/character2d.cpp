@@ -175,6 +175,7 @@ void Character2D::UnloadSync() {
 
 void Character2D::MainThreadOnLoad(bool result) {
   CharaSpriteSheet.Texture = CharaTexture.Submit();
+  std::vector<uint8_t>().swap(CharaTexture.Buffer);  // the pixels live on the GPU now; only the size is read later
   CharaSpriteSheet.DesignWidth = (float)CharaTexture.Width;
   CharaSpriteSheet.DesignHeight = (float)CharaTexture.Height;
   CharaSprite.Sheet = CharaSpriteSheet;

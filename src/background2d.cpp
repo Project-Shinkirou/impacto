@@ -174,6 +174,7 @@ void Background2D::UnloadSync() {
 
 void Background2D::MainThreadOnLoad(bool result) {
   BgSprite.Sheet.Texture = BgTexture.Submit();
+  std::vector<uint8_t>().swap(BgTexture.Buffer);  // the pixels live on the GPU now; only the size is read later
 
   if ((BgTexture.Width == 1) && (BgTexture.Height == 1)) {
     BgSprite.Sheet.DesignWidth = Profile::Game::DesignWidth;
