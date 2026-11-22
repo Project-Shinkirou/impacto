@@ -294,8 +294,11 @@ void UpdateGameState(float dt) {
       !GetFlag(SF_GAMEPAUSE) && !GetFlag(SF_SYSMENUDISABLE) &&
       !UI::GameSpecific::SceneInputTaken() &&
       Vm::Interface::GetControlState(Vm::Interface::ControlType::Hide)) {
-    // Some more stuff here?
-    if ((GetFlag(SF_MESWINDOW0OPENFL) &&
+    // Hidden UI can always be shown again: the text does not type while
+    // hidden, so a line hidden before it finished would never reach the
+    // states below and the scene would wait for it forever.
+    if (GetFlag(SF_UIHIDDEN) ||
+        (GetFlag(SF_MESWINDOW0OPENFL) &&
          DialoguePages[0].TextIsFullyOpaque()) ||
         (GetFlag(SF_SHOWWAITICON) || GetFlag(SF_SHOWWAITICON + 1) ||
          GetFlag(SF_SHOWWAITICON + 2))) {
