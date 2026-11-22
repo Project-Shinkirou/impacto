@@ -73,7 +73,10 @@ root.SpriteSheets = {
     ["Font"] = {
         Path = { Mount = "system", Id = 9 },
         DesignWidth = 3072,
-        DesignHeight = 6000
+        DesignHeight = 6000,
+        -- the 2018 Chinese patch draws id 226 (middle dot) as a centred full-width glyph; the original's is
+        -- proportional (advance 32 in font-widths.lua)
+        CentredInkProbe = { CellSize = 48, Columns = 64, Cells = { 226 } },
     },
     ["TitleChip"] = {
         Path = { Mount = "system", Id = 30 },

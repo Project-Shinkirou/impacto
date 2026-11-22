@@ -4,6 +4,8 @@
 #include "../log.h"
 #include "../renderer/renderer.h"
 #include "../texture/texture.h"
+#include <algorithm>
+#include <cstdlib>
 #include <future>
 
 namespace Impacto {
@@ -27,6 +29,11 @@ void LoadSpritesheets() {
   EnsurePushMemberOfType("SpriteSheets", LUA_TTABLE);
 
   std::vector<std::tuple<std::string, std::future<Texture>>> futures;
+  struct InkProbe {
+    int CellSize = 0, Columns = 0;
+    std::vector<float> Cells;
+  };
+  ankerl::unordered_dense::map<std::string, InkProbe> inkProbes;
 
   PushInitialIndex();
   while (PushNextTableElement() != 0) {
@@ -37,6 +44,17 @@ void LoadSpritesheets() {
     sheet.DesignHeight = EnsureGetMember<float>("DesignHeight");
     sheet.ScriptHandled = TryGetMember<bool>("ScriptHandled") == true;
     sheet.Path = EnsureGetMember<Io::AssetPath>("Path");
+    // Some data sets replace a font's glyphs with ones drawn differently (a
+    // translation's full-width punctuation in place of a proportional one);
+    // the probe finds out which of the listed cells hold centred ink.
+    if (TryPushMember("CentredInkProbe")) {
+      InkProbe probe;
+      probe.CellSize = EnsureGetMember<int>("CellSize");
+      probe.Columns = EnsureGetMember<int>("Columns");
+      TryGetMember("Cells", probe.Cells);
+      inkProbes[name] = probe;
+      Pop();
+    }
 
     if (sheet.ScriptHandled) {
       sheet.Texture = Renderer->MapSpriteSheet(sheet);
@@ -57,7 +75,34 @@ void LoadSpritesheets() {
 
   for (auto& [name, future] : futures) {
     SpriteSheet& sheet = SpriteSheets[name];
-    sheet.Texture = future.get().Submit();
+    Texture texture = future.get();
+    if (auto probe = inkProbes.find(name);
+        probe != inkProbes.end() && texture.Format == TexFmt_RGBA) {
+      const int cs = probe->second.CellSize;
+      std::vector<int> centred;
+      for (float cellF : probe->second.Cells) {
+        const int cell = static_cast<int>(cellF);
+        const int x0 = (cell % probe->second.Columns) * cs;
+        const int y0 = (cell / probe->second.Columns) * cs;
+        if (x0 + cs > texture.Width || y0 + cs > texture.Height) continue;
+        int left = cs, right = -1;
+        for (int y = y0; y < y0 + cs; y++) {
+          for (int x = x0; x < x0 + cs; x++) {
+            if (texture.Buffer[(size_t(y) * texture.Width + x) * 4 + 3] <= 24)
+              continue;
+            left = std::min(left, x - x0);
+            right = std::max(right, x - x0);
+          }
+        }
+        // ink that leaves about as much room on the right as on the left
+        if (right >= 0 && left >= cs / 4 && std::abs(left - (cs - 1 - right)) <= cs / 8)
+          centred.push_back(cell);
+      }
+      sheet.Texture = texture.Submit();
+      if (!centred.empty()) CentredInkCells[sheet.Texture] = centred;
+      continue;
+    }
+    sheet.Texture = texture.Submit();
   }
 
   Pop();
