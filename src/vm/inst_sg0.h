@@ -175,6 +175,11 @@ inline void InstSg0SaveMenu(Sc3VmThread* thread, float dt) { SG0::Phone::SaveMen
 // 10:13 (0x4858c0): the CONFIG screen of S;G0 (games/sg0/config.cpp)
 inline void InstSg0Config(Sc3VmThread* thread, float dt) { SG0::Phone::ConfigInstruction(thread); }
 
+// 00:43 (0x4824d0): the system message box of S;G0 (games/sg0/sysmenu.cpp)
+inline void InstSg0SystemMes(Sc3VmThread* thread, float dt) {
+  if (SG0::Phone::SystemMesInstruction(thread)) BlockCurrentScriptThread = true;
+}
+
 // 01:0E (0x47ce10): SetMesModeFormat, and its table for the original text layout of the S;G0 TIPS text
 inline void InstSg0SetMesModeFormat(Sc3VmThread* thread, float dt) {
   SG0::Phone::MesModeFormat(thread);

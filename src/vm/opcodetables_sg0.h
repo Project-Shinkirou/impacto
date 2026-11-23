@@ -28,6 +28,7 @@ inline void Configure_SG0() {
   OpcodeTableSystem_SG0[0x57] = InstReturnIfFlag;  // (0x47f700) same operands and effect as the upstream one
   OpcodeTableSystem_SG0[0x58] = InstSg0MouseOnJump;
   OpcodeTableSystem_SG0[0x59] = InstSg0KeyboardOnJump;
+  OpcodeTableSystem_SG0[0x43] = InstSg0SystemMes;  // the S;G0 system message box
   OpcodeTableSystem_SG0[0x44] = InstSg0SystemMenu;  // the S;G0 system menu (not the S;G one)
   OpcodeTableGraph_SG0[0x0d] = InstSg0MesMain;
   OpcodeTableGraph_SG0[0x0e] = InstSg0SetMesModeFormat;  // also kept for the original text layout  // MesMain, plus the phone flag 1611

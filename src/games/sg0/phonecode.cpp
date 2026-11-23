@@ -3235,6 +3235,121 @@ LAB_00457ca0:
 }
 
 
+// ===== FUN_00457dc0 @ 00457dc0
+
+int FUN_00457dc0(int param_1)
+
+{
+  if (param_1 == 0) {
+    *(int *)(DAT_02ee7660 + 0x3430) = DAT_005c9730;
+    DAT_016d8e00 = DAT_016d8ec4;
+    DAT_016d8e04 = DAT_016d8ec8;
+    DAT_016d8e08 = DAT_016d8ecc;
+    DAT_016d8e0c = DAT_016d8ed0;
+    DAT_016d8e34 = DAT_016d8ef8;
+    DAT_016d8e5c = DAT_016d8f20;
+    DAT_016d8e84 = DAT_016d8f48;
+    DAT_016d8e10 = DAT_016d8ed4;
+    DAT_016d8e38 = DAT_016d8efc;
+    DAT_016d8e60 = DAT_016d8f24;
+    DAT_016d8e88 = DAT_016d8f4c;
+    DAT_016d8e14 = DAT_016d8ed8;
+    DAT_016d8e3c = DAT_016d8f00;
+    DAT_016d8e64 = DAT_016d8f28;
+    DAT_016d8e8c = DAT_016d8f50;
+    DAT_016d8e18 = DAT_016d8edc;
+    DAT_016d8e40 = DAT_016d8f04;
+    DAT_016d8e68 = DAT_016d8f2c;
+    DAT_016d8e90 = DAT_016d8f54;
+    DAT_016d8e1c = DAT_016d8ee0;
+    DAT_016d8e44 = DAT_016d8f08;
+    DAT_016d8e6c = DAT_016d8f30;
+    DAT_016d8e94 = DAT_016d8f58;
+    DAT_016d8e20 = DAT_016d8ee4;
+    DAT_016d8e48 = DAT_016d8f0c;
+    DAT_016d8e70 = DAT_016d8f34;
+    DAT_016d8e98 = DAT_016d8f5c;
+    DAT_016d8e24 = DAT_016d8ee8;
+    DAT_016d8e4c = DAT_016d8f10;
+    DAT_016d8e74 = DAT_016d8f38;
+    DAT_016d8e9c = DAT_016d8f60;
+    DAT_016d8e28 = DAT_016d8eec;
+    DAT_016d8e50 = DAT_016d8f14;
+    DAT_016d8e78 = DAT_016d8f3c;
+    DAT_016d8ea0 = DAT_016d8f64;
+    DAT_016d8e2c = DAT_016d8ef0;
+    DAT_016d8e54 = DAT_016d8f18;
+    DAT_016d8e7c = DAT_016d8f40;
+    DAT_005c9730 = 0xffff;
+    DAT_016d8ea4 = DAT_016d8f68;
+    DAT_016d8e30 = DAT_016d8ef4;
+    DAT_016d8eb0 = DAT_016d8f78;
+    DAT_016d8e58 = DAT_016d8f1c;
+    DAT_016d8eb4 = DAT_016d8f80;
+    DAT_016d8e80 = DAT_016d8f44;
+    DAT_016d8eb8 = DAT_016d8f88;
+    DAT_016d8ea8 = DAT_016d8f6c;
+    DAT_016d8ebc = DAT_016d8f90;
+    DAT_016d8eac = DAT_016d8f74;
+    DAT_016d8ec0 = DAT_016d8f94;
+    return 0xffff;
+  }
+  if (DAT_005c9730 == 0xffff) {
+    DAT_005c9730 = *(int *)(DAT_02ee7660 + 0x3430);
+  }
+  DAT_016d8ec4 = DAT_016d8e00;
+  DAT_016d8ec8 = DAT_016d8e04;
+  DAT_016d8ecc = DAT_016d8e08;
+  DAT_016d8ed0 = DAT_016d8e0c;
+  DAT_016d8ef8 = DAT_016d8e34;
+  DAT_016d8f20 = DAT_016d8e5c;
+  DAT_016d8f48 = DAT_016d8e84;
+  DAT_016d8ed4 = DAT_016d8e10;
+  DAT_016d8efc = DAT_016d8e38;
+  DAT_016d8f24 = DAT_016d8e60;
+  DAT_016d8f4c = DAT_016d8e88;
+  DAT_016d8ed8 = DAT_016d8e14;
+  DAT_016d8f00 = DAT_016d8e3c;
+  DAT_016d8f28 = DAT_016d8e64;
+  DAT_016d8f50 = DAT_016d8e8c;
+  DAT_016d8edc = DAT_016d8e18;
+  DAT_016d8f04 = DAT_016d8e40;
+  DAT_016d8f2c = DAT_016d8e68;
+  DAT_016d8f54 = DAT_016d8e90;
+  DAT_016d8ee0 = DAT_016d8e1c;
+  DAT_016d8f08 = DAT_016d8e44;
+  DAT_016d8f30 = DAT_016d8e6c;
+  DAT_016d8f58 = DAT_016d8e94;
+  DAT_016d8ee4 = DAT_016d8e20;
+  DAT_016d8f0c = DAT_016d8e48;
+  DAT_016d8f34 = DAT_016d8e70;
+  DAT_016d8f5c = DAT_016d8e98;
+  DAT_016d8ee8 = DAT_016d8e24;
+  DAT_016d8f10 = DAT_016d8e4c;
+  DAT_016d8f38 = DAT_016d8e74;
+  DAT_016d8f60 = DAT_016d8e9c;
+  DAT_016d8eec = DAT_016d8e28;
+  DAT_016d8f14 = DAT_016d8e50;
+  DAT_016d8f3c = DAT_016d8e78;
+  DAT_016d8f64 = DAT_016d8ea0;
+  DAT_016d8ef0 = DAT_016d8e2c;
+  DAT_016d8f18 = DAT_016d8e54;
+  DAT_016d8f40 = DAT_016d8e7c;
+  DAT_016d8f68 = DAT_016d8ea4;
+  DAT_016d8ef4 = DAT_016d8e30;
+  DAT_016d8f78 = DAT_016d8eb0;
+  DAT_016d8f1c = DAT_016d8e58;
+  DAT_016d8f80 = DAT_016d8eb4;
+  DAT_016d8f44 = DAT_016d8e80;
+  DAT_016d8f88 = DAT_016d8eb8;
+  DAT_016d8f6c = DAT_016d8ea8;
+  DAT_016d8f90 = DAT_016d8ebc;
+  DAT_016d8f74 = DAT_016d8eac;
+  DAT_016d8f94 = DAT_016d8ec0;
+  return DAT_005c9730;
+}
+
+
 // ===== FUN_00458200 @ 00458200
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */

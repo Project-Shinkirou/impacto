@@ -54,6 +54,10 @@ void Reset();
 
 // The system menu (sysmenu.cpp): instruction 00:44 and its layer (draw component SystemMenu).
 void SystemMenuInstruction(Vm::Sc3VmThread* thread);
+// The system message box (instruction 00:43, 0x4824d0): true when the thread waits (the instruction runs again)
+bool SystemMesInstruction(Vm::Sc3VmThread* thread);
+// its draw (draw component 0xb of the original: 0x458200 at the alpha ScrWork 0x3430)
+void RenderSystemMessage();
 void RenderSystemMenuLayer(bool afterMenus);
 // The save / load menu (savemenu.cpp): instruction 10:23; drawn on the system menu layer.
 void SaveMenuInstruction(Vm::Sc3VmThread* thread);
