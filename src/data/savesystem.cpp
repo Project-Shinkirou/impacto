@@ -6,6 +6,8 @@
 #include "../profile/vm.h"
 #include "../mem.h"
 
+#include <SDL3/SDL_events.h>
+
 #include <algorithm>
 #include <cstdint>
 #include <ctime>
@@ -19,7 +21,16 @@ namespace SaveSystem {
 using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
 
-void Init() { Impacto::Profile::SaveSystem::Configure(); }
+static bool SDLCALL OnAppEvent(void*, SDL_Event* event) {
+  if (event->type == SDL_EVENT_WILL_ENTER_BACKGROUND) WriteSystemDataNow();
+  return true;
+}
+
+void Init() {
+  Impacto::Profile::SaveSystem::Configure();
+  // SDL calls event watches of the application lifecycle on the main thread (the game is between frames)
+  if (WriteSystemDataOnBackground) SDL_AddEventWatch(OnAppEvent, nullptr);
+}
 
 // Let's not report errors until we finalize the implementation. The PC release
 // of MO6TW has a complete implementation and its scripts rely on the error
@@ -190,6 +201,18 @@ void WriteQuickSaveFile() { ExecuteLoader<QuickSaveFileWriter>(); }
 
 void InitializeSystemData() {
   if (Implementation) Implementation->InitializeSystemData();
+}
+
+// Synchronous, and only while no save file task runs (a running write keeps its own copy; a queued one would not
+// start before the app is back). Nothing is written before the save file's system data has been applied.
+void WriteSystemDataNow() {
+  if (!Implementation || !Implementation->SystemDataApplied()) return;
+  if (RunningLoadStatus() == LoadStatus::Loading || !QueuedTasks.empty()) return;
+  Implementation->SaveSystemData();
+  Implementation->PrepareSaveFileWrite();
+  const SaveError result = Implementation->WriteSaveFile();
+  ImpLog(LogLevel::Info, LogChannel::IO, "System data written on going to the background: {:d}\n",
+         static_cast<int>(result));
 }
 
 void SaveSystemData() {

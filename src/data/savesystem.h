@@ -115,6 +115,9 @@ class SaveSystemBase {
   virtual void SaveSystemData() = 0;
   virtual SaveError LoadSystemData() = 0;
   virtual void InitializeSystemData() = 0;
+  // The system data of the save file has been applied to the game (LoadSystemData), so the game state is what
+  // the save file must keep: writing it before that would replace the saved system data with a fresh one.
+  virtual bool SystemDataApplied() const { return false; }
 
   virtual void SaveThumbnailData() = 0;
   // Called on the main thread right before WriteSaveFile/WriteQuickSaveFile are
@@ -188,6 +191,9 @@ class SaveSystemBase {
 inline SaveSystemBase* Implementation = nullptr;
 
 void Init();
+// SaveData.WriteSystemDataOnBackground: the system data is written to the save file when the app goes to the
+// background (a mobile app is often killed there without the game being quit)
+void WriteSystemDataNow();
 
 LoadStatus GetLoadStatus();
 // Starts the next queued save file task once the running one has finished.

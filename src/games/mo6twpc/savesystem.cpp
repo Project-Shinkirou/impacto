@@ -343,7 +343,10 @@ void SaveSystem::SaveSystemData() {
 }
 
 SaveError SaveSystem::LoadSystemData() {
-  if (SystemData.empty()) return SaveError::OK;
+  if (SystemData.empty()) {
+    Applied = true;
+    return SaveError::OK;
+  }
   Reader r(SystemData.data(), SystemData.size());
 
   // Everything is parsed into locals and applied only once the whole blob has
@@ -434,6 +437,7 @@ SaveError SaveSystem::LoadSystemData() {
   Audio::GroupVolumes = groupVolumes;
   Cfg::VoiceMuted = muted;
   Cfg::VoiceVolume = volume;
+  Applied = true;
   return SaveError::OK;
 }
 

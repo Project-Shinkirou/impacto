@@ -63,6 +63,7 @@ class SaveSystem final : public SaveSystemBase {
   SaveError MountSaveFile(std::vector<QueuedTexture>& textures) override;
 
   SaveError LoadSystemData() override;
+  bool SystemDataApplied() const override { return Applied; }
   void SaveSystemData() override;
   void InitializeSystemData() override;
 
@@ -121,6 +122,7 @@ class SaveSystem final : public SaveSystemBase {
   std::unordered_set<uint32_t> ReadLines;
   // Serialised system data, see SaveSystemData()
   std::vector<uint8_t> SystemData;
+  bool Applied = false;
   // The complete save file as PrepareSaveFileWrite() serialised it. Owned by
   // the worker thread while a write runs.
   std::vector<uint8_t> PendingFile;
