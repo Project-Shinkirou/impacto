@@ -53,6 +53,8 @@ struct SaveFileEntry : SaveFileEntryBase {
   bool HasThumbnailData = false;
   // Game specific data saved with the entry (file version 2): the STEINS;GATE phone bit field (SGHD::Phone).
   std::array<uint8_t, 500> GameData{};
+  // More game data (file version 3, only written by games that have some): the STEINS;GATE 0 phone (0x3ee0 bytes).
+  std::vector<uint8_t> ExtraGameData;
 };
 
 class SaveSystem final : public SaveSystemBase {
