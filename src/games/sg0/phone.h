@@ -16,6 +16,8 @@ namespace PhoneCode {
 void BeginFrame();
 void ConsumeInput();
 void BridgeAudio();
+// the screen drawn so far, for render target 8 as a surface (slot 208)
+void CaptureScreen();
 // frames left in which the player drives the phone (10:37 02 ran; the scripted phone scenes do not take input)
 inline int LoopFrames = 0;
 uint32_t MouseBits();
@@ -49,6 +51,12 @@ void RenderAfterText();
 
 // New game (0x483240 -> 0x475ea0).
 void Reset();
+
+// The system menu (sysmenu.cpp): instruction 00:44 and its layer (draw component SystemMenu).
+void SystemMenuInstruction(Vm::Sc3VmThread* thread);
+void RenderSystemMenuLayer();
+// The save / load menu (savemenu.cpp): instruction 10:23; drawn on the system menu layer.
+void SaveMenuInstruction(Vm::Sc3VmThread* thread);
 
 // The phone keeps 0x3ee0 bytes in every save (0x475ed0 / 0x470620).
 constexpr size_t SaveDataSize = 0x3ee0;

@@ -8,6 +8,7 @@
 
 #include "phoneglobals.h"
 #include "../../audio/audiochannel.h"
+#include "../../data/savesystem.h"
 #include "../../audio/audiosystem.h"
 #include "../../inputsystem.h"
 #include "../../log.h"
@@ -65,7 +66,25 @@ int CurrentTarget = 8;
 int Framebuffer(int target) { return target == 8 ? 0 : target; }
 
 // a sprite of the part (sx, sy, w, h) of surface `slot`, false if the surface has nothing loaded
+Sprite ScreenCap;  // render target 8 (the screen) as far as drawn, taken by CaptureScreen
+
 bool SurfaceSprite(int slot, float sx, float sy, float w, float h, Sprite& out, SpriteSheet& fbSheet) {
+  if (slot == 208) {
+    if (ScreenCap.Sheet.Texture == 0) return false;
+    out = ScreenCap;
+    const glm::vec2 k = glm::vec2(ScreenCap.Sheet.DesignWidth, ScreenCap.Sheet.DesignHeight) /
+                        glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight);
+    out.Bounds = RectF(sx * k.x, sy * k.y, w * k.x, h * k.y);
+    return true;
+  }
+  if (slot >= 0xd2 && slot < 0xd2 + 2 * SaveSystem::MaxSaveEntries) {  // save thumbnails: full, then quick saves
+    const int i = slot - 0xd2;
+    out = SaveSystem::GetSaveThumbnail(i < SaveSystem::MaxSaveEntries ? SaveSystem::SaveType::Full
+                                                                       : SaveSystem::SaveType::Quick,
+                                       i % SaveSystem::MaxSaveEntries);
+    if (w != 0 && h != 0) out.Bounds = RectF(sx, sy, w, h);
+    return out.Sheet.Texture != 0;
+  }
   if (slot >= 200 && slot < 200 + MaxFramebuffers && slot != 208) {
     const RectF viewport = Window->GetViewport();
     fbSheet = SpriteSheet(viewport.Width, viewport.Height);
@@ -158,12 +177,19 @@ struct PlacedGlyph {
 };
 
 // glyph cell (code % 64, code / 64) of 32 units, drawn stretched over (x0, y)..(x1, y + size) (0x448fc0)
-void DrawGlyphs(const std::vector<PlacedGlyph>& glyphs, uint32_t size, int alpha) {
+// the font of surface `font` (76 font_a, 78 font2_a as the scripts load them), else the profile's font sheet
+const SpriteSheet* FontSheet(int font) {
+  if (const SpriteSheet* sheet = SurfaceSheet(font)) return sheet;
   auto sheetIt = Profile::SpriteSheets.find("Font");
-  if (sheetIt == Profile::SpriteSheets.end() || alpha <= 0) return;
+  return sheetIt == Profile::SpriteSheets.end() ? nullptr : &sheetIt->second;
+}
+
+void DrawGlyphs(int font, const std::vector<PlacedGlyph>& glyphs, uint32_t size, int alpha) {
+  const SpriteSheet* sheet = FontSheet(font);
+  if (!sheet || alpha <= 0) return;
   for (const PlacedGlyph& g : glyphs) {
     const uint32_t col = g.Code & 0x3f, row = g.Code >> 6;
-    Sprite sprite(sheetIt->second, (col * 0x20 + 1) * Scale, (row * 0x20 + 1) * Scale,
+    Sprite sprite(*sheet, (col * 0x20 + 1) * Scale, (row * 0x20 + 1) * Scale,
                   ((int)g.Cell - 2) * Scale, 45.0f);
     Renderer->DrawSprite(sprite, RectF(g.X0 * Scale, g.Y * Scale, (g.X1 - g.X0) * Scale, size * Scale),
                          Tint(g.Color, alpha));
@@ -192,6 +218,20 @@ void BeginFrame() {
   for (const HitArea& a : Areas)
     if (a.Area.ContainsPoint(Input::CurMousePos)) Hovered.push_back(a);
   Areas.clear();
+}
+
+// CaptureScreencap copies into the sprite's texture but only makes one when the size changes (and it sets the size
+// first), so the texture is made here.
+void CaptureScreen() {
+  const RectF viewport = Window->GetViewport();
+  if (ScreenCap.Sheet.Texture == 0 || ScreenCap.Sheet.DesignWidth != viewport.Width ||
+      ScreenCap.Sheet.DesignHeight != viewport.Height) {
+    if (ScreenCap.Sheet.Texture != 0) Renderer->FreeTexture(ScreenCap.Sheet.Texture);
+    std::vector<uint8_t> black((size_t)viewport.Width * (size_t)viewport.Height * 4, 0);
+    ScreenCap.Sheet.Texture = Renderer->SubmitTexture(TexFmt_RGBA, black.data(), (int)viewport.Width,
+                                                       (int)viewport.Height);
+  }
+  Renderer->CaptureScreencap(ScreenCap);
 }
 
 void BridgeInput() {
@@ -297,8 +337,8 @@ void FUN_0044b5a0(Arg target) {
   Renderer->SetFramebuffer(Framebuffer(CurrentTarget));
 }
 
-void FUN_00446e90(Arg a) {  // 0x4c1210: clear to black, opaque for 0
-  Renderer->ClearFramebuffer(Framebuffer(CurrentTarget), glm::vec4(0, 0, 0, a.I() == 0 ? 1.0f : 0.0f));
+void FUN_00446e90(Arg) {  // 0x4c1210: clear the render target (to transparent: what is not drawn over stays unseen)
+  Renderer->ClearFramebuffer(Framebuffer(CurrentTarget), glm::vec4(0.0f));
 }
 
 void FUN_0044cba0(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg dx, Arg dy, Arg color, Arg alpha, Arg) {
@@ -396,7 +436,7 @@ void FUN_00462f30(Arg font, Arg x, Arg y, Arg maxWidth, Arg str, Arg maxGlyphs, 
     placed.push_back({g.Code, g.Cell, (float)gx, (float)(gx + (int)g.W), (float)y.I(), g.Color});
     gx += g.W;
   }
-  DrawGlyphs(placed, sz, alpha.I());
+  DrawGlyphs(font.I(), placed, sz, alpha.I());
 }
 
 // 0x461220: lines `skipLines` .. `skipLines + lines` of a text broken at maxWidth
@@ -487,7 +527,7 @@ void FUN_00461220(Arg font, Arg x, Arg y, Arg maxWidth, Arg str, Arg skipLines, 
       inWord = false;
     }
   }
-  if (draw.I() != 0) DrawGlyphs(placed, sz, alpha.I());
+  if (draw.I() != 0) DrawGlyphs(font.I(), placed, sz, alpha.I());
 }
 
 namespace {
@@ -583,6 +623,31 @@ int FUN_004643a0(Arg str, Arg maxGlyphs, Arg size) {
     }
   }
   return (int)w;
+}
+
+// 0x448fc0: a glyph cell (sx, sy, sw, sh in texture pixels) of font surface `font` stretched over (x0, y0)..(x1, y1)
+void FUN_00448fc0(Arg font, Arg sx, Arg sy, Arg sw, Arg sh, Arg x0, Arg y0, Arg x1, Arg y1, Arg color, Arg alpha) {
+  const SpriteSheet* sheet = FontSheet(font.I());
+  if (!sheet || alpha.I() <= 0) return;
+  Sprite sprite(*sheet, sx.Fl(), sy.Fl(), sw.Fl(), sh.Fl());
+  Renderer->DrawSprite(sprite, RectF(x0.Fl(), y0.Fl(), x1.Fl() - x0.Fl(), y1.Fl() - y0.Fl()),
+                       Tint(color.U(), alpha.I()));
+}
+
+// 0x44dd00: part (sx, sy, w, h) of a surface centred on (dx + w / 2, dy + h / 2), scaled by scale / 256 and turned
+// by angle (65536 = a full turn)
+void FUN_0044dd00(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg dx, Arg dy, Arg color, Arg alpha, Arg, Arg angle,
+                  Arg scale) {
+  if (alpha.I() <= 0) return;
+  Sprite sprite;
+  SpriteSheet fb;
+  if (!SurfaceSprite(slot.I(), sx.Fl(), sy.Fl(), w.Fl(), h.Fl(), sprite, fb)) return;
+  const float k = scale.I() / 256.0f;
+  const glm::vec2 centre(w.Fl() * 0.5f + dx.Fl(), h.Fl() * 0.5f + dy.Fl());
+  glm::mat4 m = glm::translate(glm::mat4(1.0f), glm::vec3(centre, 0.0f));
+  m = glm::rotate(m, angle.I() * 6.2831855f / 65536.0f, glm::vec3(0.0f, 0.0f, 1.0f));
+  Renderer->DrawSprite(sprite, RectF(-w.Fl() * k * 0.5f, -h.Fl() * k * 0.5f, w.Fl() * k, h.Fl() * k), m,
+                       Tint(color.U(), alpha.I()));
 }
 
 // ------------------------------------------------------------------------------------------------ script, misc

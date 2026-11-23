@@ -802,6 +802,10 @@ void Render() {
       for (auto const& menu : UI::Menus[DrawComponents[i]]) {
         menu->Render();
       }
+      // the game's own system menu layer, over the menus of the layer (the
+      // STEINS;GATE 0 save screen over its title menu)
+      if (DrawComponents[i] == DrawComponentType::SystemMenu)
+        UI::GameSpecific::RenderSystemMenu();
     }
   }
   // STEINS;GATE: the libraries of EXTRA are drawn by the menu pass of the

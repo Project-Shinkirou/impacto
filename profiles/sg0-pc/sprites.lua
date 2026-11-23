@@ -36,6 +36,15 @@ root.SpriteSheets = {
     ["Phone"] = sheet(17, 3072, 1536, true),
     ["PhoneB"] = sheet(18, 3072, 1536, true),
     ["PhoneRine"] = sheet(30, 704, 1212, true),
+    -- the system menu (games/sg0/sysmenu.cpp): MENUCHIP as the scripts load it (surface 96)
+    ["SystemMenuChip"] = sheet(15, 3264, 2176, true),
+    -- the save menu (games/sg0/savemenu.cpp): surfaces 155 SYSM_SAVEMENU, 157 SYSM_TIPS, 159 SAVEMENU; the text of the
+    -- ported screens comes from the fonts as the scripts load them (76 FONT_A, 78 FONT2_A)
+    ["SysSaveMenu"] = sheet(22, 3072, 1848, true),
+    ["SysTips"] = sheet(23, 3072, 1928, true),
+    ["SaveMenuChip"] = sheet(21, 3072, 2048, true),
+    ["SysFontA"] = sheet(9, 3072, 3840, true),
+    ["SysFont2A"] = sheet(11, 3072, 3840, true),
 };
 
 root.Sprites = {};

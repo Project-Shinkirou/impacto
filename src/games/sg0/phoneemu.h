@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <type_traits>
 
 #include "../../mem.h"
 
@@ -74,10 +75,39 @@ struct Arg {
   }
 };
 
+// An argument of a call between translated functions: converts to whatever the parameter is (Ghidra types the
+// parameters of the callee and the arguments of the caller independently: char buffers for uint *, ...).
+struct Cv {
+  uintptr_t V;
+  double F;
+  bool IsFloat;
+  template <typename T>
+    requires std::is_pointer_v<std::remove_reference_t<T>> || std::is_array_v<std::remove_reference_t<T>>
+  Cv(T&& p) : V((uintptr_t)p), F(0), IsFloat(false) {}
+  template <typename T>
+    requires std::is_integral_v<std::remove_cvref_t<T>> || std::is_enum_v<std::remove_cvref_t<T>>
+  Cv(T v) : V((uintptr_t)(intptr_t)v), F((double)(intptr_t)v), IsFloat(false) {}
+  template <typename T>
+    requires std::is_floating_point_v<T>
+  Cv(T f) : V((uintptr_t)(intptr_t)f), F((double)f), IsFloat(true) {}
+  template <typename T>
+  operator T*() const {
+    return reinterpret_cast<T*>(V);
+  }
+  template <typename T>
+    requires std::is_integral_v<T>
+  operator T() const {
+    return (T)V;
+  }
+  operator float() const { return (float)F; }
+  operator double() const { return F; }
+};
+
 }  // namespace Sg0Emu
 
 namespace PhoneCode {
 using Sg0Emu::Arg;
+using Sg0Emu::Cv;
 using namespace Sg0Emu::Types;
 
 extern const Sg0Emu::RdataChunk RdataChunks[];
@@ -122,6 +152,39 @@ int FUN_004919d0(Arg flag);
 void FUN_00491b90(Arg flag, Arg value);
 void FUN_004c65a0(Arg, Arg);
 void FUN_004d3170(Arg dst, Arg src, Arg n);  // memcpy
+// the system menu (sysmenu.cpp)
+int FUN_00479090();
+void FUN_0044b390();
+void FUN_0044b3a0();
+void FUN_0044b3b0();
+void FUN_00489c20(Arg = 0);
+void FUN_00489c30(Arg = 0);
+void FUN_0042bf10(Arg);
+void FUN_0042c830(Arg);
+void FUN_0042d770(Arg);
+void FUN_004504c0(Arg);
+void FUN_00451810(Arg);
+void FUN_00451fe0(Arg);
+void FUN_00452910(Arg);
+void FUN_00458d30(Arg);
+void FUN_0045c1b0();
+void FUN_00456f70();
+// the save menu (savemenu.cpp) and the text / sprite helpers it needs (phoneshim.cpp)
+int FUN_00479360(Arg type, Arg i);
+uint FUN_00479100(Arg type, Arg i);
+ushort* FUN_00479330(Arg type, Arg i);
+bool FUN_00479150(Arg type, Arg a, Arg b);
+void FUN_0047a380(Arg type, Arg i, Arg locked);
+uint32_t FUN_004645a0(Arg t, Arg n);
+void FUN_00448e00();
+void FUN_00448e10();
+void FUN_00448fa0(Arg = 0);
+void FUN_004d2bf0(Arg dst, Arg src, Arg n);
+int FID_conflict___itoa_s(Arg value, Arg buf, Arg size, Arg radix);
+int _strcat_s(Arg dst, Arg size, Arg src);
+void FUN_00448fc0(Arg font, Arg sx, Arg sy, Arg sw, Arg sh, Arg x0, Arg y0, Arg x1, Arg y1, Arg color, Arg alpha);
+void FUN_0044dd00(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg dx, Arg dy, Arg color, Arg alpha, Arg mode, Arg angle,
+                  Arg scale);
 
 }  // namespace PhoneCode
 }  // namespace SG0

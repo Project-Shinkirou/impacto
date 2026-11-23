@@ -11,6 +11,8 @@ root.CursorArrowPath = "resources/cc/icondata/cursor_arrow.png";
 root.CursorPointerPath = "resources/cc/icondata/cursor_pointer.png";
 root.UseMoviePriority = true;
 root.UseWaveEffects = true;
+-- the phone and the menus compose sprites in render targets 6 / 9 and draw them over the scene (games/sg0)
+root.FramebufferAlpha = true;
 
 root.CharaIsMvl = false;
 root.LayFileBigEndian = false;

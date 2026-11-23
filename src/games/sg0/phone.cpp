@@ -112,17 +112,23 @@ void RenderMain() {
   static int ct = 0;
   if (DebugTools::Enabled() && ++ct % 15 == 0)  // for the porting tools (work scripts of the porting tools)
     ImpLog(LogLevel::Debug, LogChannel::General,
-           "SG0 phone: 2608 {} 1611 {} 2600 {} alpha {} surf74 {} 6602 {} ab4 {} ab7 {} 6655 {:x} 6656 {} rine {:x} pri {} {} mes {}\n",
+           "SG0 phone: 2608 {} 1611 {} 2600 {} alpha {} surf74 {} 6602 {} ab4 {} ab7 {} 6655 {:x} 6656 {} rine {:x} pri {} {} mes {} menu {} screen {} {} dc {}\n",
            GetFlag(0xa30), GetFlag(1611), GetFlag(2600), *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x0198a360)),
            Renderer->SurfToId.contains(0x4a), Sw(0x6728), GetFlag(0xab4), GetFlag(0xab7), Sw(0x67fc), Sw(0x6800),
-           *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x0198a2f8)), Sw(0x672c), Sw(0x6748), Sw(0x5dec));
+           *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x0198a2f8)), Sw(0x672c), Sw(0x6748), Sw(0x5dec), Sw(0x217c),
+           Sw(0x2190), Sw(0x218c), [] {
+             std::string order;
+             for (auto c : Game::DrawComponents) {
+               if (c == DrawComponentType::None) break;
+               order += std::to_string((int)c) + ",";
+             }
+             return order;
+           }());
   if (!TextDrawn()) DrawMark();
 }
 
-void Reset() {
-  Sg0Emu::Reset();
-  FUN_00475ea0();
-}
+// 0x475ea0 only: the tables of _phone (10:37 00, run once at start) stay
+void Reset() { FUN_00475ea0(); }
 
 void Save(uint8_t* data) {
   undefined4 size = 0;

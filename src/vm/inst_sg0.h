@@ -166,6 +166,12 @@ inline void InstSg0MesMain(Sc3VmThread* thread, float dt) {
   if (thread->IpOffset != ip) SetFlag(1611, 0);
 }
 
+// 00:44 (0x482760): the system menu of S;G0 (games/sg0/sysmenu.cpp)
+inline void InstSg0SystemMenu(Sc3VmThread* thread, float dt) { SG0::Phone::SystemMenuInstruction(thread); }
+
+// 10:23 (0x485f10): the save / load menu of S;G0 (games/sg0/savemenu.cpp)
+inline void InstSg0SaveMenu(Sc3VmThread* thread, float dt) { SG0::Phone::SaveMenuInstruction(thread); }
+
 // 10:37 (0x482df0): the phone and the RINE messenger (games/sg0/phone.h).
 inline void InstSg0Group1037(Sc3VmThread* thread, float dt) { SG0::Phone::Instruction(thread); }
 
