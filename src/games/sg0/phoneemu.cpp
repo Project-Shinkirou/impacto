@@ -25,6 +25,7 @@ Region Regions[] = {
     {0x016d0000, 0x016e0000, {}},
     {0x01970000, 0x019b0000, {}},
     {0x02ed0000, 0x02ef0000, {}},
+    {0x02efc000, 0x02efd000, {}},  // 0x2efc1cc: SIMD level of the CPU check (0: the plain loops)
     {0x032f0000, 0x03300000, {}},
 };
 uint8_t Fallback[16];

@@ -57,6 +57,8 @@ void SystemMenuInstruction(Vm::Sc3VmThread* thread);
 void RenderSystemMenuLayer();
 // The save / load menu (savemenu.cpp): instruction 10:23; drawn on the system menu layer.
 void SaveMenuInstruction(Vm::Sc3VmThread* thread);
+// The CONFIG screen (config.cpp): instruction 10:13; drawn on the system menu layer.
+void ConfigInstruction(Vm::Sc3VmThread* thread);
 
 // The phone keeps 0x3ee0 bytes in every save (0x475ed0 / 0x470620).
 constexpr size_t SaveDataSize = 0x3ee0;

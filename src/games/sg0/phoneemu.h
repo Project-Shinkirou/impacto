@@ -23,6 +23,10 @@ typedef uint8_t byte;
 typedef uint16_t ushort;
 typedef uint32_t uint;
 typedef long double float10;
+typedef uint64_t ulonglong;
+typedef int64_t longlong;
+// Ghidra's carry of a 32 bit addition
+inline bool CARRY4(uint32_t a, uint32_t b) { return (uint64_t)a + b > 0xffffffffu; }
 }  // namespace Types
 
 struct RdataChunk {
@@ -38,8 +42,26 @@ const uint8_t* LabelPtr(uint32_t buffer, uint32_t label);
 const uint8_t* StrPtr(uint32_t buffer, uint32_t strNo);
 void Reset();
 
+// A pointer stored in the original's tables (PTR_DAT_...): a 32 bit address of emulated memory
+struct EmuPtr {
+  uint32_t A;
+  template <typename T>
+  explicit operator T*() const {
+    return A ? reinterpret_cast<T*>(At(A)) : nullptr;
+  }
+  bool operator==(const void* p) const { return p == nullptr ? A == 0 : (const void*)At(A) == p; }
+  bool operator!=(const void* p) const { return !(*this == p); }
+};
+
 // A call argument of the original: integer, float or pointer. Ghidra prints float immediates as their bit pattern,
 // so an integer passed where the original takes a float is read as float bits.
+// float bits of a 32 bit value (Ghidra types float parameters undefined4)
+inline float Fl(uint32_t bits) {
+  float f;
+  std::memcpy(&f, &bits, 4);
+  return f;
+}
+
 struct Arg {
   uint64_t Raw = 0;
   double F = 0;
@@ -94,9 +116,16 @@ struct Cv {
   operator T*() const {
     return reinterpret_cast<T*>(V);
   }
+  // a float into an integer parameter: the callee typed it undefined4 and reads the float bits
   template <typename T>
     requires std::is_integral_v<T>
   operator T() const {
+    if (IsFloat && sizeof(T) == 4) {
+      const float f = (float)F;
+      uint32_t bits;
+      std::memcpy(&bits, &f, 4);
+      return (T)bits;
+    }
     return (T)V;
   }
   operator float() const { return (float)F; }
@@ -133,7 +162,7 @@ void FUN_00448d40(Arg x, Arg y, Arg w, Arg h, Arg color, Arg alpha, Arg = 0);
 void FUN_0044b5a0(Arg target);  // render target (8: the screen)
 void FUN_0044c0b0(Arg slot, Arg maskSlot, Arg sx, Arg sy, Arg w, Arg h, Arg mx, Arg my, Arg dx, Arg dy, Arg color,
                   Arg alpha, Arg mode, Arg progress, Arg range);
-void FUN_0044cba0(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg dx, Arg dy, Arg color, Arg alpha, Arg mode);
+void FUN_0044cba0(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg dx, Arg dy, Arg color, Arg alpha, Arg mode = 1);
 void FUN_0044f270(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg x0, Arg y0, Arg x1, Arg y1, Arg color, Arg alpha,
                   Arg mode);
 int FUN_0045d840(Arg maxWidth, Arg str, Arg size);   // line count
@@ -165,7 +194,7 @@ void FUN_0042d770(Arg);
 void FUN_004504c0(Arg);
 void FUN_00451810(Arg);
 void FUN_00451fe0(Arg);
-void FUN_00452910(Arg);
+void FUN_004906f0();  // config.cpp
 void FUN_00458d30(Arg);
 void FUN_0045c1b0();
 void FUN_00456f70();

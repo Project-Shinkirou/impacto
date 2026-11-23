@@ -287,6 +287,7 @@ set(Impacto_Src
     src/games/sg0/phoneshim.cpp
     src/games/sg0/sysmenu.cpp
     src/games/sg0/savemenu.cpp
+    src/games/sg0/config.cpp
     src/games/mo8/savemenu.cpp
 
     src/games/darling/sysmesbox.cpp

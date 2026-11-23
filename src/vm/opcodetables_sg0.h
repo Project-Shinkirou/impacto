@@ -30,6 +30,7 @@ inline void Configure_SG0() {
   OpcodeTableSystem_SG0[0x59] = InstSg0KeyboardOnJump;
   OpcodeTableSystem_SG0[0x44] = InstSg0SystemMenu;  // the S;G0 system menu (not the S;G one)
   OpcodeTableGraph_SG0[0x0d] = InstSg0MesMain;  // MesMain, plus the phone flag 1611
+  OpcodeTableUser1_SG0[0x13] = InstSg0Config;  // the S;G0 CONFIG screen
   OpcodeTableUser1_SG0[0x23] = InstSg0SaveMenu;  // the S;G0 save / load menu
   OpcodeTableUser1_SG0[0x37] = InstSg0Group1037;  // RINE / phone group (SGHD: the S;G phone)
   OpcodeTableUser1_SG0[0x38] = InstSg0Group1038;  // same operands as SGHD, not the S;G phone attachments

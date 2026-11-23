@@ -43,7 +43,6 @@ void FUN_0042d770(Arg) {}
 void FUN_004504c0(Arg) {}
 void FUN_00451810(Arg) {}
 void FUN_00451fe0(Arg) {}
-void FUN_00452910(Arg) {}
 void FUN_00458d30(Arg) {}
 void FUN_0045c1b0() {}
 

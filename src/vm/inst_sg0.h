@@ -172,6 +172,9 @@ inline void InstSg0SystemMenu(Sc3VmThread* thread, float dt) { SG0::Phone::Syste
 // 10:23 (0x485f10): the save / load menu of S;G0 (games/sg0/savemenu.cpp)
 inline void InstSg0SaveMenu(Sc3VmThread* thread, float dt) { SG0::Phone::SaveMenuInstruction(thread); }
 
+// 10:13 (0x4858c0): the CONFIG screen of S;G0 (games/sg0/config.cpp)
+inline void InstSg0Config(Sc3VmThread* thread, float dt) { SG0::Phone::ConfigInstruction(thread); }
+
 // 10:37 (0x482df0): the phone and the RINE messenger (games/sg0/phone.h).
 inline void InstSg0Group1037(Sc3VmThread* thread, float dt) { SG0::Phone::Instruction(thread); }
 

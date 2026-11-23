@@ -245,6 +245,12 @@ void BridgeInput() {
     *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x0197a1c0 + (uint32_t)i * 4)) = PADcustom[i];
   *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x032fc7a0)) = FrameMouse;
   *reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc7e0)) = FrameWheel;
+  // buttons held (1 left, 2 right; a finger on the screen is the left button) and the position (screen pixels)
+  *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x032fc7a8)) =
+      (Input::MouseButtonIsDown[SDL_BUTTON_LEFT] || Input::TouchHeldDown ? 1u : 0u) |
+      (Input::MouseButtonIsDown[SDL_BUTTON_RIGHT] ? 2u : 0u);
+  *reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc7ec)) = (int32_t)Input::CurMousePos.x;
+  *reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc7f0)) = (int32_t)Input::CurMousePos.y;
 }
 
 // The mouse of this frame, taken before the scripts run (UpdateInput): while the phone is open the scene does not

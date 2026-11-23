@@ -41,6 +41,7 @@ root.SpriteSheets = {
     -- the save menu (games/sg0/savemenu.cpp): surfaces 155 SYSM_SAVEMENU, 157 SYSM_TIPS, 159 SAVEMENU; the text of the
     -- ported screens comes from the fonts as the scripts load them (76 FONT_A, 78 FONT2_A)
     ["SysSaveMenu"] = sheet(22, 3072, 1848, true),
+    ["ConfigChip"] = sheet(3, 3072, 2496, true),
     ["SysTips"] = sheet(23, 3072, 1928, true),
     ["SaveMenuChip"] = sheet(21, 3072, 2048, true),
     ["SysFontA"] = sheet(9, 3072, 3840, true),
