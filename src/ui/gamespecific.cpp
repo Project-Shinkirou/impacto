@@ -242,8 +242,9 @@ void RenderAfterText() {
   if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0) SG0::Phone::RenderAfterText();
 }
 
-void RenderSystemMenu() {
-  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0) SG0::Phone::RenderSystemMenuLayer();
+void RenderSystemMenu(bool afterMenus) {
+  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0)
+    SG0::Phone::RenderSystemMenuLayer(afterMenus);
 }
 
 void RenderCCButtonGuide() {

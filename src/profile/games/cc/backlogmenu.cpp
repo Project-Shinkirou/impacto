@@ -17,7 +17,7 @@ void Configure() {
   BacklogControlsPosition =
       EnsureGetMember<glm::vec2>("BacklogControlsPosition");
 
-  BacklogMaskSheet = EnsureGetMember<SpriteSheet>("BacklogMask");
+  HasBacklogMask = TryGetMember<SpriteSheet>("BacklogMask", BacklogMaskSheet);
 
   FadeInDirectDuration = EnsureGetMember<float>("FadeInDirectDuration");
   FadeOutDirectDuration = EnsureGetMember<float>("FadeOutDirectDuration");

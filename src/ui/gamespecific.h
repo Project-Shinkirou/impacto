@@ -15,7 +15,7 @@ void RenderLayer(uint32_t layer);
 // after the message window (DrawComponentType::Text)
 void RenderAfterText();
 // the system menu layer of the game (DrawComponentType::SystemMenu), before its menus
-void RenderSystemMenu();
+void RenderSystemMenu(bool afterMenus);
 void RenderCCButtonGuide();
 void UpdateCCButtonGuide(float dt);
 

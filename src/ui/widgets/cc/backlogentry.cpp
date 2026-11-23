@@ -13,6 +13,7 @@ using namespace Impacto::Profile::BacklogMenu;
 using namespace Impacto::Profile::CC::BacklogMenu;
 
 void BacklogEntry::Render() {
+  const SpriteSheet* maskSheet = HasBacklogMask ? &BacklogMaskSheet : nullptr;
   if (AudioId.has_value()) {
     const glm::vec2 textPos = Page.Name.empty()
                                   ? Page.Glyphs[0].DestRect.GetPos()
@@ -22,28 +23,32 @@ void BacklogEntry::Render() {
         RectF(textPos.x - VoiceIcon.ScaledWidth() + VoiceIconOffset.x,
               textPos.y + VoiceIconOffset.y, VoiceIcon.ScaledWidth(),
               VoiceIcon.ScaledHeight());
-    Sprite mask;
-    mask.Sheet = BacklogMaskSheet;
-    mask.Bounds = bounds;
+    if (maskSheet) {
+      Sprite mask;
+      mask.Sheet = BacklogMaskSheet;
+      mask.Bounds = bounds;
 
-    Renderer->DrawMaskedSpriteOverlay(VoiceIcon, mask, bounds,
-                                      (int)(Tint.a * 255), 256, glm::mat4(1.0f),
-                                      Tint, false, false);
+      Renderer->DrawMaskedSpriteOverlay(VoiceIcon, mask, bounds,
+                                        (int)(Tint.a * 255), 256,
+                                        glm::mat4(1.0f), Tint, false, false);
+    } else {
+      Renderer->DrawSprite(VoiceIcon, bounds, Tint);
+    }
   }
 
   Profile::Dialogue::DialogueFont->DrawProcessedText(
       Page.Name, Tint.a, Profile::Dialogue::REVNameOutlineMode,
-      &BacklogMaskSheet);
+      maskSheet);
 
   for (RubyChunk& chunk : Page.RubyChunks) {
     Profile::Dialogue::DialogueFont->DrawProcessedText(
         chunk.Text, Tint.a, Profile::Dialogue::REVOutlineMode,
-        &BacklogMaskSheet);
+        maskSheet);
   }
 
   Profile::Dialogue::DialogueFont->DrawProcessedText(
       Page.Glyphs, Tint.a, Profile::Dialogue::REVOutlineMode,
-      &BacklogMaskSheet);
+      maskSheet);
 }
 
 }  // namespace CC
