@@ -5,4 +5,7 @@
 root.SaveData = {
     Type = SaveDataType.MO6TWPC,
     SaveFilePath = root.BasePaths.RootSavesDir .. "/sg0-pc/SYSTEM.DAT",
+    -- a phone app is often killed in the background without the game being quit: keep the system data (flags,
+    -- play time, settings, CG / BGM / TIPS) written when it goes there
+    WriteSystemDataOnBackground = true,
 };
