@@ -122,9 +122,12 @@ static int parse_container(bink2 b, int report_alpha)
         b->audio[t].bitdepth = 16;
         if (b->audio[t].rate == 0)
             return -1;
+        /* The sound of KB2 files is the Bink audio of Bink 1 files (8 bit
+         * band quantizers, run length coefficients), as FFmpeg decodes it:
+         * the version 2 layout turns it into full scale noise. */
         if (bink2_audio_create(&b->audio[t].decoder, b->audio[t].rate,
                                b->audio[t].channels,
-                               (desc[3] & 0x10) ? 1 : 0, 1,
+                               (desc[3] & 0x10) ? 1 : 0, 0,
                                b->audio[t].max_decoded) != 0)
             return -1;
         off += 4;
