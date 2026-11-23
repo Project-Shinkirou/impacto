@@ -1,6 +1,7 @@
 #pragma once
 
-// Porting tools of the debug mode (UserConfig CommonSettings.DebugMode, or the DebugMenu game feature): game speed,
+// Porting tools of the debug mode (UserConfig CommonSettings.DebugMode only; the DebugMenu game feature of some
+// upstream profiles keeps just the upstream debug menu): game speed,
 // pause and single steps, automatic snapshots for rewinding, saved states, jumps of a script thread to any label of
 // any script, skip of everything, unlocks. Shown as the "Porting" tab of the debug menu; on touch screens three
 // fingers at once open the menu.

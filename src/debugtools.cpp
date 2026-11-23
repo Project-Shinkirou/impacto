@@ -334,7 +334,7 @@ void UnlockAll() {
 }  // namespace
 
 bool Enabled() {
-  return UserConfig::CommonSettings.DebugMode || (+Profile::Game::GameFeatures & +GameFeature::DebugMenu);
+  return UserConfig::CommonSettings.DebugMode;
 }
 
 bool OpenRequested() {
