@@ -59,6 +59,11 @@ void RenderSystemMenuLayer(bool afterMenus);
 void SaveMenuInstruction(Vm::Sc3VmThread* thread);
 // The CONFIG screen (config.cpp): instruction 10:13; drawn on the system menu layer.
 void ConfigInstruction(Vm::Sc3VmThread* thread);
+// The TIPS screen (tips.cpp): instruction 10:33; drawn on the system menu layer.
+void TipsInstruction(Vm::Sc3VmThread* thread);
+// Instruction 01:0E (SetMesModeFormat) before the engine runs it: the text mode table of the original (0x17710d8,
+// 0x30 bytes per mode) that the original text layout of the TIPS text reads.
+void MesModeFormat(const Vm::Sc3VmThread* thread);
 
 // The phone keeps 0x3ee0 bytes in every save (0x475ed0 / 0x470620).
 constexpr size_t SaveDataSize = 0x3ee0;

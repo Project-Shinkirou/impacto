@@ -4,6 +4,7 @@
 // calls keep their names (FUN_00xxxxxx) with an engine implementation in phoneshim.cpp.
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <type_traits>
 
@@ -57,6 +58,32 @@ struct EmuPtr {
   bool operator!=(const void* p) const { return !(*this == p); }
 };
 
+// A global of the original that holds a pointer (32 bit there): any pointer type in and out
+struct AnyPtr {
+  void* P = nullptr;
+  template <typename T>
+  operator T*() const {
+    return static_cast<T*>(P);
+  }
+  template <typename T>
+  AnyPtr& operator=(T* p) {
+    P = (void*)p;
+    return *this;
+  }
+  template <typename T>
+  bool operator==(T* p) const {
+    return P == (const void*)p;
+  }
+  template <typename T>
+  bool operator!=(T* p) const {
+    return P != (const void*)p;
+  }
+};
+// the pointer globals at address (tables of up to 4096)
+AnyPtr* PtrSlot(uint32_t address);
+// a script string handle (FUN_0047f1f0) as the pointer of its text
+const uint8_t* HandlePtr(uint32_t handle);
+
 // A call argument of the original: integer, float or pointer. Ghidra prints float immediates as their bit pattern,
 // so an integer passed where the original takes a float is read as float bits.
 // float bits of a 32 bit value (Ghidra types float parameters undefined4)
@@ -107,17 +134,23 @@ struct Cv {
   uintptr_t V;
   double F;
   bool IsFloat;
+  bool IsInt = false;
   template <typename T>
     requires std::is_pointer_v<std::remove_reference_t<T>> || std::is_array_v<std::remove_reference_t<T>>
   Cv(T&& p) : V((uintptr_t)p), F(0), IsFloat(false) {}
   template <typename T>
     requires std::is_integral_v<std::remove_cvref_t<T>> || std::is_enum_v<std::remove_cvref_t<T>>
-  Cv(T v) : V((uintptr_t)(intptr_t)v), F((double)(intptr_t)v), IsFloat(false) {}
+  Cv(T v) : V((uintptr_t)(intptr_t)v), F((double)(intptr_t)v), IsFloat(false), IsInt(true) {}
   template <typename T>
     requires std::is_floating_point_v<T>
   Cv(T f) : V((uintptr_t)(intptr_t)f), F((double)f), IsFloat(true) {}
   template <typename T>
   operator T*() const {
+    // an integer into a pointer parameter: a script string handle (FUN_0047f1f0) where the original passed the
+    // address of the text
+    const uint32_t hi = (uint32_t)((uint64_t)V >> 32);
+    if (IsInt && (V & 0x80000000u) && (hi == 0 || hi == 0xffffffffu))
+      return reinterpret_cast<T*>(const_cast<uint8_t*>(HandlePtr((uint32_t)V)));
     return reinterpret_cast<T*>(V);
   }
   // a float into an integer parameter: the callee typed it undefined4 and reads the float bits
@@ -148,6 +181,9 @@ extern const size_t RdataChunkCount;
 
 // The engine's ScrWork plays the original's script work area (int array at DAT_02ee7660).
 #define DAT_02ee7660 ((uintptr_t)Impacto::ScrWork.data())
+// The original's TIPS bits (0x400 bytes, 3 per tip) are the engine save system's (MO6TWPC::SaveSystem::TipsBits).
+uint8_t* TipsBits();
+#define DAT_02ee7188 ((uintptr_t)PhoneCode::TipsBits())
 
 // Game.exe functions the phone calls (phoneshim.cpp). Floats are passed as Arg (Ghidra prints float immediates as
 // their bit pattern); coordinates of the sprite functions are in 1920x1080 units, those of the text in 1280x720.
@@ -199,7 +235,6 @@ void FUN_004504c0(Arg);
 void FUN_00451810(Arg);
 
 void FUN_004906f0();  // config.cpp
-void FUN_00458d30(Arg);
 void FUN_0045c1b0();
 void FUN_00456f70();
 // the save menu (savemenu.cpp) and the text / sprite helpers it needs (phoneshim.cpp)
@@ -209,6 +244,10 @@ ushort* FUN_00479330(Arg type, Arg i);
 bool FUN_00479150(Arg type, Arg a, Arg b);
 void FUN_0047a380(Arg type, Arg i, Arg locked);
 uint32_t FUN_004645a0(Arg t, Arg n);
+// 0x4b1280: window pixels per design pixel (1 here); 0x4b1770: the mouse capture of a scroll bar drag
+inline float FUN_004b1280() { return 1.0f; }
+inline void FUN_004b1770(Arg) {}
+[[noreturn]] inline void ___report_rangecheckfailure() { std::abort(); }
 void FUN_00448e00();
 void FUN_00449180(Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg);
 void FUN_0044cee0(Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg = 0);

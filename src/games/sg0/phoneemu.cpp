@@ -23,6 +23,7 @@ Region Regions[] = {
     {0x00401000, 0x00600000, {}},
     {0x00dc0000, 0x00e50000, {}},
     {0x016d0000, 0x016e0000, {}},
+    {0x01770000, 0x01800000, {}},  // the text layout of the original (the TIPS text)
     {0x01850000, 0x01860000, {}},  // the backlog of the original (empty: the engine keeps it)
     {0x018e0000, 0x018f0000, {}},
     {0x01970000, 0x019b0000, {}},
@@ -43,6 +44,14 @@ void Init() {
 }
 
 }  // namespace
+
+AnyPtr* PtrSlot(uint32_t address) {
+  static std::vector<std::pair<uint32_t, std::vector<AnyPtr>>> slots;
+  for (auto& s : slots)
+    if (s.first == address) return s.second.data();
+  slots.emplace_back(address, std::vector<AnyPtr>(4096));
+  return slots.back().second.data();
+}
 
 uint8_t* At(uint32_t address) {
   if (Regions[0].Bytes.empty()) Init();

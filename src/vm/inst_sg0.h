@@ -175,6 +175,15 @@ inline void InstSg0SaveMenu(Sc3VmThread* thread, float dt) { SG0::Phone::SaveMen
 // 10:13 (0x4858c0): the CONFIG screen of S;G0 (games/sg0/config.cpp)
 inline void InstSg0Config(Sc3VmThread* thread, float dt) { SG0::Phone::ConfigInstruction(thread); }
 
+// 01:0E (0x47ce10): SetMesModeFormat, and its table for the original text layout of the S;G0 TIPS text
+inline void InstSg0SetMesModeFormat(Sc3VmThread* thread, float dt) {
+  SG0::Phone::MesModeFormat(thread);
+  InstSetMesModeFormat(thread, dt);
+}
+
+// 10:33 (0x486540): the TIPS screen of S;G0 (games/sg0/tips.cpp)
+inline void InstSg0Tips(Sc3VmThread* thread, float dt) { SG0::Phone::TipsInstruction(thread); }
+
 // 10:37 (0x482df0): the phone and the RINE messenger (games/sg0/phone.h).
 inline void InstSg0Group1037(Sc3VmThread* thread, float dt) { SG0::Phone::Instruction(thread); }
 

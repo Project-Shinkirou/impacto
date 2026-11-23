@@ -41,7 +41,6 @@ void FUN_0042c830(Arg) {}
 void FUN_0042d770(Arg) {}
 void FUN_004504c0(Arg) {}
 void FUN_00451810(Arg) {}
-void FUN_00458d30(Arg) {}  // the TIPS screen: the engine's
 void FUN_0045c1b0() {}
 
 // 0x456f70 (hand ported, Ghidra lost the arguments of the last draw): the monitor. The game screen (render target

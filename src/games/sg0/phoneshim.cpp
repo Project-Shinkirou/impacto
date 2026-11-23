@@ -9,6 +9,7 @@
 #include "phoneglobals.h"
 #include "../../audio/audiochannel.h"
 #include "../../data/savesystem.h"
+#include "../../games/mo6twpc/savesystem.h"
 #include "../../audio/audiosystem.h"
 #include "../../inputsystem.h"
 #include "../../log.h"
@@ -66,13 +67,26 @@ constexpr float Scale = 1.5f;  // 1280x720 units of the text routines -> 1920x10
 // script handled sheets, so a surface is drawn from the sheet whose file the script put there.
 const SpriteSheet* SurfaceSheet(int surf) {
   auto surfIt = Renderer->SurfToId.find(surf);
-  if (surfIt == Renderer->SurfToId.end()) return nullptr;
+  if (surfIt == Renderer->SurfToId.end()) {
+    static bool empty[256] = {};
+    if (surf >= 0 && surf < 256 && !empty[surf]) {
+      empty[surf] = true;
+      ImpLog(LogLevel::Warning, LogChannel::General, "SG0 phone: surface {} has nothing loaded\n", surf);
+    }
+    return nullptr;
+  }
   auto keyIt = Renderer->SheetPathToId.find(Io::AssetPathKey::KeyToAssetPath(surfIt->second));
   if (keyIt == Renderer->SheetPathToId.end()) return nullptr;
   for (auto const& [name, sheet] : Profile::SpriteSheets) {
     if (!sheet.ScriptHandled) continue;
     auto idIt = Renderer->SheetPathToId.find(sheet.Path);
     if (idIt != Renderer->SheetPathToId.end() && keyIt->second == idIt->second) return &sheet;
+  }
+  static bool logged[256] = {};
+  if (surf >= 0 && surf < 256 && !logged[surf]) {
+    logged[surf] = true;
+    ImpLog(LogLevel::Warning, LogChannel::General, "SG0 phone: surface {} has {}/{} (no script handled sheet)\n", surf,
+           Io::AssetPathKey::KeyToAssetPath(surfIt->second).Mount, surfIt->second.Id);
   }
   return nullptr;
 }
@@ -125,27 +139,37 @@ glm::vec4 Tint(uint32_t rgb, int alpha) {
 
 const uint8_t* Rd(uint32_t address) { return Sg0Emu::At(address); }
 
-// A script string: handle of FUN_0047f1f0
+// A script string: handle of FUN_0047f1f0, or text in memory (a buffer the original's code filled: Base)
 struct Str {
   uint32_t Buffer = 0;
   uint32_t Offset = 0;
-  const uint8_t* P() const { return ScriptBuffers[Buffer].data() + Offset; }
+  const uint8_t* Base = nullptr;
+  const uint8_t* P() const { return (Base ? Base : ScriptBuffers[Buffer].data()) + Offset; }
 };
 
 Str StrOf(const Arg& a) {
-  const uint32_t h = a.U();
   Str s;
+  if (a.K == Arg::Ptr) {
+    s.Base = a.P<const uint8_t>();
+    return s;
+  }
+  const uint32_t h = a.U();
   if (!(h & 0x80000000u)) {
     ImpLog(LogLevel::Error, LogChannel::General, "SG0 phone: not a string handle {:08x}\n", h);
     return s;
   }
-  s.Buffer = (h >> 20) & 0x7ff;
-  s.Offset = ScriptGetStrAddress(s.Buffer, h & 0xfffff);
+  s.Buffer = (h >> 26) & 0x1f;
+  s.Offset = h & 0x3ffffff;
   return s;
 }
 
 // 0x42fb00 on a colour tag (0x04 + expression): evaluates it, moves the string position past it
 int TagValue(Str& s) {
+  if (s.Base) {  // text in memory: Sg0Emu::EvalAt finds the script buffer it is in (or skips the tag byte)
+    int v = 0;
+    s.Offset = (uint32_t)(Sg0Emu::EvalAt(s.P(), &v) - s.Base);
+    return v;
+  }
   Sc3VmThread thread;
   thread.ScriptBufferId = s.Buffer;
   thread.IpOffset = s.Offset + 1;
@@ -231,8 +255,12 @@ int32_t FrameWheel = 0;
 // is over at the start of the next one.
 void BeginFrame() {
   Hovered.clear();
+  // the mouse (or the finger) points at nothing once a key or the pad was used last: the keyboard cursor of a
+  // list is not taken back by where the pointer was left
+  const bool pointer = Input::CurrentInputDevice == Input::Device::Mouse ||
+                       Input::CurrentInputDevice == Input::Device::Touch;
   for (const HitArea& a : Areas)
-    if (a.Area.ContainsPoint(Input::CurMousePos)) Hovered.push_back(a);
+    if (pointer && a.Area.ContainsPoint(Input::CurMousePos)) Hovered.push_back(a);
   Areas.clear();
 }
 
@@ -752,7 +780,24 @@ void FUN_0044dd00(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg dx, Arg dy, Arg co
 
 uint32_t FUN_0047f170(Arg buffer, Arg label, Arg, Arg) { return ScriptGetLabelAddress(buffer.U(), label.U()); }
 
-uint32_t FUN_0047f1f0(Arg buffer, Arg str) { return 0x80000000u | (buffer.U() & 0x7ff) << 20 | (str.U() & 0xfffff); }
+}  // namespace PhoneCode
+const uint8_t* Sg0Emu::HandlePtr(uint32_t handle) {
+  using namespace PhoneCode;
+  return StrOf(Arg(handle)).P();
+}
+namespace PhoneCode {
+
+uint8_t* TipsBits() {
+  static uint8_t none[0x400];
+  auto* save = dynamic_cast<MO6TWPC::SaveSystem*>(SaveSystem::Implementation);
+  return save ? save->TipsBits() : none;
+}
+
+// the handle: 0x80000000 | buffer << 26 | the offset of the text in the buffer (handle + n is n bytes on, like the
+// address of the original)
+uint32_t FUN_0047f1f0(Arg buffer, Arg str) {
+  return 0x80000000u | (buffer.U() & 0x1f) << 26 | (ScriptGetStrAddress(buffer.U(), str.U()) & 0x3ffffff);
+}
 
 int FUN_00490e60() { return Phone::Language; }
 

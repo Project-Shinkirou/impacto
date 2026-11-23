@@ -16,10 +16,12 @@
 --     360 wide) at (612, 219); the content in the TIPS text mode at (592.5, 294), clipped to y 222 .. 1011, 15 px
 --     after every content string, paged by 672 px (L1 / R1), knob at x 1797 from y 288 over 579 px;
 --   * the button guide DATA01 (1537, 1663, 1534 x 40) at (1, 995).
+-- loaded by the script into surface 156 for the original TIPS screen (games/sg0/tips.cpp)
 root.SpriteSheets["TipsChips"] = {
     Path = { Mount = "system", Id = 24 },
     DesignWidth = 3072,
-    DesignHeight = 2168
+    DesignHeight = 2168,
+    ScriptHandled = true
 };
 
 local function chips(name, x, y, w, h)
