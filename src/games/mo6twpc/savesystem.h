@@ -103,6 +103,8 @@ class SaveSystem final : public SaveSystemBase {
   void SetBgmFlag(int id, bool flag) override;
   void SetCheckpointId(int id) override;
   Sprite& GetSaveThumbnail(SaveType type, int id) override;
+  // the TIPS bits (3 per tip, GetTipStatus) for code that reads them like the original (STEINS;GATE 0)
+  uint8_t* TipsBits() { return GameExtraData.data(); }
 
  private:
   void LoadScrWork();
