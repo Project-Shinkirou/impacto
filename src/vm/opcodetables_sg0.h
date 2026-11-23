@@ -28,6 +28,7 @@ inline void Configure_SG0() {
   OpcodeTableSystem_SG0[0x57] = InstReturnIfFlag;  // (0x47f700) same operands and effect as the upstream one
   OpcodeTableSystem_SG0[0x58] = InstSg0MouseOnJump;
   OpcodeTableSystem_SG0[0x59] = InstSg0KeyboardOnJump;
+  OpcodeTableGraph_SG0[0x0d] = InstSg0MesMain;  // MesMain, plus the phone flag 1611
   OpcodeTableUser1_SG0[0x37] = InstSg0Group1037;  // RINE / phone group (SGHD: the S;G phone)
   OpcodeTableUser1_SG0[0x38] = InstSg0Group1038;  // same operands as SGHD, not the S;G phone attachments
   // 10:3A and 10:3F are empty handlers in the S;G0 Game.exe (0x47f0d0); the scripts do not use them.

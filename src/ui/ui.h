@@ -117,6 +117,7 @@ enum class GameSpecificType : int {
   RNE,
   Dash,
   SGHD,
+  SG0,
 };
 int constexpr MaxExtraMenus = 10;
 

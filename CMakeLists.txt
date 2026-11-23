@@ -280,6 +280,11 @@ set(Impacto_Src
     src/games/sghd/soundlibrary.cpp
     src/games/sghd/cglibrary.cpp
     src/games/sghd/album.cpp
+    src/games/sg0/phone.cpp
+    src/games/sg0/phonecode.cpp
+    src/games/sg0/phoneemu.cpp
+    src/games/sg0/phonerine.cpp
+    src/games/sg0/phoneshim.cpp
     src/games/mo8/savemenu.cpp
 
     src/games/darling/sysmesbox.cpp
@@ -656,6 +661,9 @@ set(Impacto_Header
     src/games/mo8/titlemenu.h
     src/games/mo8/systemmenu.h
     src/games/mo8/optionsmenu.h
+    src/games/sg0/phone.h
+    src/games/sg0/phoneemu.h
+    src/games/sg0/phoneglobals.h
     src/games/sghd/optionsmenu.h
     src/games/sghd/helpmenu.h
     src/games/sghd/titlemenu.h

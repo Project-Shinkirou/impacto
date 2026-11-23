@@ -6,6 +6,7 @@
 #include "../games/cclcc/delusiontrigger.h"
 #include "../games/cclcc/yesnotrigger.h"
 #include "../games/cclcc/mapsystem.h"
+#include "../../games/sg0/phone.h"
 
 namespace Impacto {
 namespace Profile {
@@ -17,6 +18,8 @@ void Configure() {
   if (!TryPushMember("GameSpecific")) return;
   AssertIs(LUA_TTABLE);
   GameSpecificType = EnsureGetMember<UI::GameSpecificType>("Type");
+  // STEINS;GATE 0: the language of the data (argument of launcher.exe: 0 JP, 1 EN, 2 ZHC, 3 ZHT)
+  if (GameSpecificType == GameSpecificType::SG0) TryGetMember<int>("Language", SG0::Phone::Language);
 
   // Get common gamespecific UI elements
   if (GameSpecificType == GameSpecificType::CCLCC) {
@@ -56,6 +59,7 @@ void Configure() {
     case GameSpecificType::Dash:
       break;
     case GameSpecificType::SGHD:
+    case GameSpecificType::SG0:
       break;
     case GameSpecificType::None:
       break;

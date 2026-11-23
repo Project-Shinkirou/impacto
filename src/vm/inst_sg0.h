@@ -3,11 +3,14 @@
 // otherwise shares. Header-only on purpose (like the opcode tables): vm.cpp is the only user.
 // Addresses are functions of the S;G0 Game.exe (opcode tables 0xdcc198 system, 0xdcc320 user 1).
 #include "inst_sghd.h"
+#include "../games/sg0/phone.h"
 #include "../inputsystem.h"
 #include "../util.h"
 #include "../profile/game.h"
 #include "../profile/vm.h"
 #include "inst_controlflow.h"
+#include "inst_dialogue.h"
+#include "../mem.h"
 #include "interface/input.h"
 
 namespace Impacto {
@@ -154,16 +157,17 @@ inline void InstSg0KeyboardOnJump(Sc3VmThread* thread, float dt) {
   if (result == (bool)(type & 1)) thread->IpOffset = labelAdr;
 }
 
-// 10:37 (0x482df0): the RINE messenger and phone group. Operands per type as the original reads them
-// (h = label / u16, E = expression); types the original does not handle take no operands.
-inline void InstSg0Group1037(Sc3VmThread* thread, float dt) {
-  static constexpr SghdDetail::SubShape Shapes[] = {
-      {0x00, "hhhhhhh"}, {0x01, ""},   {0x02, ""},   {0x03, ""},    {0x04, ""},    {0x0a, "h"}, {0x0b, ""},
-      {0x0c, "EE"},      {0x0d, "EE"}, {0x0f, "EEE"}, {0x28, ""},   {0x29, ""},    {0x2a, "E"}, {0x2b, "E"},
-      {0x2c, "E"},       {0x2d, "E"},  {0x2e, "EEE"}, {0x2f, ""},   {0x30, "E"},   {0x31, "EE"}, {0x32, "h"},
-  };
-  SghdDetail::RunGroup(thread, "SG0 RINE 10:37", Shapes);
+// 01:0D MesMain (0x47c620): flag 1611 is up while a message waits for the player, which is when the phone can be
+// opened (_Startup_win checks it before it raises the phone request 1600).
+inline void InstSg0MesMain(Sc3VmThread* thread, float dt) {
+  SetFlag(1611, 1);
+  const uint32_t ip = thread->IpOffset;
+  InstMesMain(thread, dt);
+  if (thread->IpOffset != ip) SetFlag(1611, 0);
 }
+
+// 10:37 (0x482df0): the phone and the RINE messenger (games/sg0/phone.h).
+inline void InstSg0Group1037(Sc3VmThread* thread, float dt) { SG0::Phone::Instruction(thread); }
 
 // 10:38 (0x4831a0): type byte, a label when the type is 0. Not used by the shipped scripts.
 inline void InstSg0Group1038(Sc3VmThread* thread, float dt) {

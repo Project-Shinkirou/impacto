@@ -28,6 +28,14 @@ root.SpriteSheets = {
     ["TitleLogo2"] = sheet(27, 3840, 3840),
     ["TitleLogo3"] = sheet(28, 3840, 2304),
     ["SysMesBox"] = sheet(13, 2048, 1440),
+    -- the phone (games/sg0): drawn from the surfaces the scripts load them into (74 meswin, 170 pwcg, 172 phone3,
+    -- 175 phone, 176 phone_b, 179 phone_rine)
+    ["PhoneMeswin"] = sheet(16, 3072, 1728, true),
+    ["PhoneWallpaper"] = sheet(20, 3072, 1536, true),
+    ["PhoneOpening"] = sheet(19, 2816, 2316, true),
+    ["Phone"] = sheet(17, 3072, 1536, true),
+    ["PhoneB"] = sheet(18, 3072, 1536, true),
+    ["PhoneRine"] = sheet(30, 704, 1212, true),
 };
 
 root.Sprites = {};

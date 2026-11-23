@@ -20,6 +20,7 @@
 #include "data/savesystem.h"
 #include "data/tipssystem.h"
 #include "games/sghd/phone.h"
+#include "games/sg0/phone.h"
 #include "inputsystem.h"
 #include "log.h"
 #include "mem.h"
@@ -89,6 +90,7 @@ std::optional<JumpRequest> PendingJump;
 std::string LastMessage;
 
 bool IsSghd() { return Profile::Vm::GameInstructionSet == Vm::InstructionSet::SGHD; }
+bool IsSg0() { return Profile::Vm::GameInstructionSet == Vm::InstructionSet::SG0; }
 
 int MainThreadIndex() {
   const int id = ScrWork[SW_MAINTHDP] & 0x7FFFFFFF;
@@ -109,6 +111,10 @@ Snapshot Capture(std::string label) {
   s.Flags.assign(FlagWork.begin(), FlagWork.end());
   Vm::SaveVmState(s.Vm);
   if (IsSghd()) s.Game.assign(SGHD::Phone::SaveData(), SGHD::Phone::SaveData() + SGHD::Phone::SaveDataSize);
+  if (IsSg0()) {
+    s.Game.resize(SG0::Phone::SaveDataSize);
+    SG0::Phone::Save(s.Game.data());
+  }
   const int main = MainThreadIndex();
   if (main >= 0) {
     const int buffer = (int)Vm::ThreadPool[main].ScriptBufferId;
@@ -174,6 +180,7 @@ void Restore(const Snapshot& s) {
     UI::SelectionMenuPtr->Hide();
     UI::SelectionMenuPtr->State = UI::MenuState::Hidden;
   }
+  if (IsSg0() && s.Game.size() == SG0::Phone::SaveDataSize) SG0::Phone::Load(s.Game.data());
   if (IsSghd() && s.Game.size() == (size_t)SGHD::Phone::SaveDataSize) {
     std::copy(s.Game.begin(), s.Game.end(), SGHD::Phone::SaveData());
     SGHD::Phone::AfterLoad();

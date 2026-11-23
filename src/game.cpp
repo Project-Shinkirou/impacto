@@ -731,6 +731,8 @@ void Render() {
           }
 
           KeyWaitIcon->Render({0.0f, 0.0f}, glm::vec4(1.0f));
+          // games whose screens sit above the message window (the S;G0 phone)
+          UI::GameSpecific::RenderAfterText();
 
           if (!GetFlag(SF_UIHIDDEN) && !GetFlag(SF_MOVIEPLAY)) {
             TipsNotification::Render();

@@ -12,6 +12,8 @@ bool SceneInputTaken();
 void RenderEarlyMain();
 void RenderMain();
 void RenderLayer(uint32_t layer);
+// after the message window (DrawComponentType::Text)
+void RenderAfterText();
 void RenderCCButtonGuide();
 void UpdateCCButtonGuide(float dt);
 
