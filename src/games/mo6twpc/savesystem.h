@@ -107,6 +107,8 @@ class SaveSystem final : public SaveSystemBase {
   uint8_t* TipsBits() { return GameExtraData.data(); }
   // the CG flags (one byte each) for code that reads them like the original
   uint8_t* EvBytes() { return reinterpret_cast<uint8_t*>(EVFlags.data()); }
+  // the BGM flags (one byte per track) for code that reads them like the original
+  uint8_t* BgmBytes() { return BGMFlags.data(); }
 
  private:
   void LoadScrWork();
