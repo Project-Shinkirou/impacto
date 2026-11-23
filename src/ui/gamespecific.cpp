@@ -247,6 +247,10 @@ void RenderSystemMenu(bool afterMenus) {
     SG0::Phone::RenderSystemMenuLayer(afterMenus);
 }
 
+void RenderSystemMessage() {
+  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0) SG0::Phone::RenderSystemMessage();
+}
+
 void RenderCCButtonGuide() {
   if (!GetFlag(SF_UIHIDDEN) && !GetFlag(2487)) {
     if (ScrWork[SW_UI_BTNGUIDE_PROG] != 0) {

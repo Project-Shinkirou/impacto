@@ -784,6 +784,7 @@ void Render() {
           for (auto const& [id, box] : UI::SysMesBox::MsgBoxes) {
             box->Render();
           }
+          UI::GameSpecific::RenderSystemMessage();
           break;
         }
         case DrawComponentType::SaveIcon: {
