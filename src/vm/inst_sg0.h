@@ -180,6 +180,9 @@ inline void InstSg0SystemMes(Sc3VmThread* thread, float dt) {
   if (SG0::Phone::SystemMesInstruction(thread)) BlockCurrentScriptThread = true;
 }
 
+// 10:21 (0x485b80): the clear list of S;G0 (games/sg0/sysmenu.cpp)
+inline void InstSg0ClearList(Sc3VmThread* thread, float dt) { SG0::Phone::ClearListInstruction(thread); }
+
 // 01:0E (0x47ce10): SetMesModeFormat, and its table for the original text layout of the S;G0 TIPS text
 inline void InstSg0SetMesModeFormat(Sc3VmThread* thread, float dt) {
   SG0::Phone::MesModeFormat(thread);

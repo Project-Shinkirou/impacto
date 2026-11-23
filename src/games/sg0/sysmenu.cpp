@@ -40,7 +40,6 @@ void FUN_00489c30(Arg) {}
 void FUN_0042bf10(Arg) {}
 void FUN_0042c830(Arg) {}
 void FUN_0042d770(Arg) {}
-void FUN_004504c0(Arg) {}
 void FUN_00451810(Arg) {}
 void FUN_0045c1b0() {}
 
@@ -165,6 +164,17 @@ bool SystemMesInstruction(Vm::Sc3VmThread* thread) {
 void RenderSystemMessage() {
   const int alpha = *reinterpret_cast<int*>(DAT_02ee7660 + 0x3430);
   if (alpha != 0) FUN_00458200(alpha);
+}
+
+// 10:21 (0x485b80): 0 / 3 count what was seen (0x451000)
+void ClearListInstruction(Vm::Sc3VmThread* thread) {
+  thread->IpOffset += 2;
+  const uint8_t type = *thread->GetIp();
+  thread->IpOffset++;
+  if (type == 0 || type == 3) {
+    FUN_0042a4f0();  // the album table (the original counts it at the start, 0x42a4f0)
+    FUN_00451000();
+  }
 }
 
 // 00:44 (0x482760)

@@ -184,6 +184,9 @@ extern const size_t RdataChunkCount;
 // The original's TIPS bits (0x400 bytes, 3 per tip) are the engine save system's (MO6TWPC::SaveSystem::TipsBits).
 uint8_t* TipsBits();
 #define DAT_02ee7188 ((uintptr_t)PhoneCode::TipsBits())
+// ... and its CG flags (0x2ee71a4: a byte per CG; MO6TWPC::SaveSystem::EvBytes)
+uint8_t* EvBytes();
+#define DAT_02ee71a4 ((uintptr_t)PhoneCode::EvBytes())
 
 // Game.exe functions the phone calls (phoneshim.cpp). Floats are passed as Arg (Ghidra prints float immediates as
 // their bit pattern); coordinates of the sprite functions are in 1920x1080 units, those of the text in 1280x720.
@@ -231,7 +234,6 @@ void FUN_00489c30(Arg = 0);
 void FUN_0042bf10(Arg);
 void FUN_0042c830(Arg);
 void FUN_0042d770(Arg);
-void FUN_004504c0(Arg);
 void FUN_00451810(Arg);
 
 void FUN_004906f0();  // config.cpp

@@ -797,6 +797,12 @@ const uint8_t* Sg0Emu::HandlePtr(uint32_t handle) {
 }
 namespace PhoneCode {
 
+uint8_t* EvBytes() {
+  static uint8_t none[1200];
+  auto* save = dynamic_cast<MO6TWPC::SaveSystem*>(SaveSystem::Implementation);
+  return save ? save->EvBytes() : none;
+}
+
 uint8_t* TipsBits() {
   static uint8_t none[0x400];
   auto* save = dynamic_cast<MO6TWPC::SaveSystem*>(SaveSystem::Implementation);

@@ -56,6 +56,8 @@ void Reset();
 void SystemMenuInstruction(Vm::Sc3VmThread* thread);
 // The system message box (instruction 00:43, 0x4824d0): true when the thread waits (the instruction runs again)
 bool SystemMesInstruction(Vm::Sc3VmThread* thread);
+// The clear list (instruction 10:21, 0x485b80): drawn on the system menu layer (screen 7)
+void ClearListInstruction(Vm::Sc3VmThread* thread);
 // its draw (draw component 0xb of the original: 0x458200 at the alpha ScrWork 0x3430)
 void RenderSystemMessage();
 void RenderSystemMenuLayer(bool afterMenus);

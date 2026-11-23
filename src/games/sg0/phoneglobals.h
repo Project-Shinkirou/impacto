@@ -34,6 +34,14 @@
 #define DAT_005c8cc4 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8cc4)))
 #define DAT_005c8cc8 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8cc8)))
 #define DAT_005c8ccc (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8ccc)))
+#define DAT_005c8cd0 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8cd0)))
+#define DAT_005c8cd4 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8cd4)))
+#define DAT_005c8cd8 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8cd8)))
+#define DAT_005c8cdc (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8cdc)))
+#define DAT_005c8ce0 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8ce0)))
+#define DAT_005c8ce4 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8ce4)))
+#define DAT_005c8ce8 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8ce8)))
+#define DAT_005c8cec (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8cec)))
 #define DAT_005c8d90 (*reinterpret_cast<uint8_t*>(Sg0Emu::At(0x005c8d90)))
 #define DAT_005c8d9c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x005c8d9c)))
 #define DAT_005c8da0 (*reinterpret_cast<uint8_t*>(Sg0Emu::At(0x005c8da0)))
@@ -173,6 +181,10 @@
 #define DAT_00dde17c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00dde17c)))
 #define DAT_00de5ec4 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de5ec4)))
 #define DAT_00de5ed0 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de5ed0)))
+#define DAT_00de61c4 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de61c4)))
+#define DAT_00de63dc (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de63dc)))
+#define DAT_00de7a9c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de7a9c)))
+#define DAT_00de8fe4 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de8fe4)))
 #define DAT_016d7764 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7764)))
 #define DAT_016d7768 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7768)))
 #define DAT_016d776c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d776c)))
@@ -180,6 +192,11 @@
 #define DAT_016d7774 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7774)))
 #define DAT_016d777c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d777c)))
 #define DAT_016d785c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d785c)))
+#define DAT_016d7868 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7868)))
+#define DAT_016d786c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d786c)))
+#define DAT_016d7870 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7870)))
+#define DAT_016d7874 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7874)))
+#define DAT_016d7878 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7878)))
 #define DAT_016d7880 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7880)))
 #define DAT_016d7884 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7884)))
 #define DAT_016d7888 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7888)))
@@ -560,6 +577,7 @@
 #define DAT_032fc7e0 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc7e0)))
 #define DAT_032fc7ec (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc7ec)))
 #define DAT_032fc808 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc808)))
+#define PTR_DAT_005c5f18 (*reinterpret_cast<Sg0Emu::EmuPtr*>(Sg0Emu::At(0x005c5f18)))
 #define PTR_DAT_005c92e0 (*reinterpret_cast<Sg0Emu::EmuPtr*>(Sg0Emu::At(0x005c92e0)))
 #define PTR_DAT_005c92f8 (*reinterpret_cast<Sg0Emu::EmuPtr*>(Sg0Emu::At(0x005c92f8)))
 #define PTR_DAT_005c9310 (*reinterpret_cast<Sg0Emu::EmuPtr*>(Sg0Emu::At(0x005c9310)))
@@ -612,6 +630,7 @@
 #define _DAT_00de5f18 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de5f18)))
 #define _DAT_00de5f1c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de5f1c)))
 #define _DAT_00de5f20 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de5f20)))
+#define _DAT_00de8f50 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x00de8f50)))
 #define _DAT_016d7748 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7748)))
 #define _DAT_016d774c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d774c)))
 #define _DAT_016d7778 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x016d7778)))
@@ -817,8 +836,12 @@ namespace Impacto {
 namespace SG0 {
 namespace PhoneCode {
 using namespace Sg0Emu::Types;
+uint FUN_0042a410(int *param_1,uint *param_2);
+void FUN_0042a4f0(void);
 void FUN_0042e750(void);
 byte * FUN_0042ffc0(byte *param_1);
+void FUN_004504c0(uint param_1);
+void FUN_00451000(void);
 void FUN_00451fe0(int param_1);
 void FUN_004524a0(void);
 void FUN_004524f0(void);
