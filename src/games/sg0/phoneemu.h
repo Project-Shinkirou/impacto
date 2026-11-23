@@ -26,6 +26,8 @@ typedef long double float10;
 typedef uint64_t ulonglong;
 typedef int64_t longlong;
 // Ghidra's carry of a 32 bit addition
+// Ghidra's concatenation of two bytes
+inline uint16_t CONCAT11(uint8_t hi, uint8_t lo) { return (uint16_t)(hi << 8 | lo); }
 inline bool CARRY4(uint32_t a, uint32_t b) { return (uint64_t)a + b > 0xffffffffu; }
 }  // namespace Types
 
@@ -39,6 +41,8 @@ struct RdataChunk {
 uint8_t* At(uint32_t address);
 // address of a label / of string strNo in script buffer `buffer`
 const uint8_t* LabelPtr(uint32_t buffer, uint32_t label);
+// 0x42fb00 on a script string (phoneshim.cpp)
+const uint8_t* EvalAt(const uint8_t* p, void* out);
 const uint8_t* StrPtr(uint32_t buffer, uint32_t strNo);
 void Reset();
 
@@ -193,7 +197,7 @@ void FUN_0042c830(Arg);
 void FUN_0042d770(Arg);
 void FUN_004504c0(Arg);
 void FUN_00451810(Arg);
-void FUN_00451fe0(Arg);
+
 void FUN_004906f0();  // config.cpp
 void FUN_00458d30(Arg);
 void FUN_0045c1b0();
@@ -206,6 +210,12 @@ bool FUN_00479150(Arg type, Arg a, Arg b);
 void FUN_0047a380(Arg type, Arg i, Arg locked);
 uint32_t FUN_004645a0(Arg t, Arg n);
 void FUN_00448e00();
+void FUN_00449180(Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg);
+void FUN_0044cee0(Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg = 0);
+int FUN_004644a0(Arg str, Arg maxGlyphs, Arg size = 0x1a);  // width of a line, table 0x5c9b58
+void FUN_00477b50(Arg, Arg = 0, Arg = 0);  // achievements: nothing here
+int FUN_00464b90(Arg, Arg, Arg, Arg, Arg, Arg, Arg);
+void FUN_0044cda0(Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg);
 void FUN_00448e10();
 void FUN_00448fa0(Arg = 0);
 void FUN_004d2bf0(Arg dst, Arg src, Arg n);

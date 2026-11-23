@@ -42,6 +42,7 @@ root.SpriteSheets = {
     -- ported screens comes from the fonts as the scripts load them (76 FONT_A, 78 FONT2_A)
     ["SysSaveMenu"] = sheet(22, 3072, 1848, true),
     ["ConfigChip"] = sheet(3, 3072, 2496, true),
+    ["SysBacklog"] = sheet(1, 2048, 2208, true),
     ["SysTips"] = sheet(23, 3072, 1928, true),
     ["SaveMenuChip"] = sheet(21, 3072, 2048, true),
     ["SysFontA"] = sheet(9, 3072, 3840, true),

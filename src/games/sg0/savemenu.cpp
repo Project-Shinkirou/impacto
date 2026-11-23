@@ -98,6 +98,12 @@ uint32_t FUN_004645a0(Arg t, Arg n) {
   return FUN_0047f1f0(entry.scriptBufferId, base + n.I());
 }
 
+// the backlog text of the original (0x464b90) and its voice icon (0x44cda0): the engine backlog draws the entries
+int FUN_00464b90(Arg, Arg, Arg, Arg, Arg, Arg, Arg) { return 0; }
+void FUN_0044cda0(Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg) {}
+
+void FUN_00477b50(Arg, Arg, Arg) {}
+
 // text state switches of the original's renderer (0x448e00, 0x448e10, 0x448fa0)
 void FUN_00448e00() {}
 void FUN_00448e10() {}

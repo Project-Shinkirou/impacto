@@ -54,7 +54,7 @@ void Reset();
 
 // The system menu (sysmenu.cpp): instruction 00:44 and its layer (draw component SystemMenu).
 void SystemMenuInstruction(Vm::Sc3VmThread* thread);
-void RenderSystemMenuLayer();
+void RenderSystemMenuLayer(bool afterMenus);
 // The save / load menu (savemenu.cpp): instruction 10:23; drawn on the system menu layer.
 void SaveMenuInstruction(Vm::Sc3VmThread* thread);
 // The CONFIG screen (config.cpp): instruction 10:13; drawn on the system menu layer.

@@ -8,6 +8,8 @@
 #include "../../log.h"
 #include "../../debugtools.h"
 #include "../../game.h"
+#include "../../ui/backlogmenu.h"
+#include "../../ui/ui.h"
 #include "../../mem.h"
 #include "../../profile/scriptvars.h"
 #include "../../renderer/renderer.h"
@@ -32,6 +34,8 @@ bool InputTaken() { return LoopFrames > 0; }
 // a click on it or the middle button presses the phone button (PADcustom[22]) for the scripts.
 void UpdateInput() {
   BeginFrame();
+  // flag 1837: the backlog is empty (the original sets it from its backlog every frame, 0x48a6d0)
+  if (UI::BacklogMenuPtr) SetFlag(0x72d, UI::BacklogMenuPtr->IsEmpty());
   CaptureInput();
   if (InputTaken()) {  // the phone's clicks and wheel are not the scene's
     LoopFrames--;

@@ -19,6 +19,7 @@ namespace PhoneCode {
 using namespace Sg0Emu::Types;
 
 const Sg0Emu::RdataChunk RdataChunks[] = {
+    {0x00549430, {0x2f,0x00,0x00,0x00,0x0a,0xd7,0xa3,0x3c,0x00,0x00,0x20,0x42,0x00,0x00,0x84,0x42}},
     {0x00549440, {0x00,0x00,0x70,0x43,0x00,0x00,0x87,0x44,0x00,0x00,0xf0,0x44,0x00,0x00,0x00,0x3c}},
     {0x00549550, {0x00,0x00,0xc0,0x3f,0x00,0x00,0x40,0x40,0x00,0x00,0x20,0x41,0x00,0x00,0xa0,0x41}},
     {0x005495c0, {0x00,0x00,0x80,0x42,0x00,0x00,0xb2,0x42,0x00,0x00,0xb4,0x42,0x00,0x00,0xc8,0x42}},
@@ -32,6 +33,7 @@ const Sg0Emu::RdataChunk RdataChunks[] = {
     {0x0054a680, {0x00,0x00,0x22,0x43,0x00,0x00,0x48,0x43,0x00,0x00,0x84,0x43,0x00,0x00,0x9c,0x43}},
     {0x0054a690, {0x00,0x00,0xed,0x43,0x00,0x00,0x00,0x44,0x00,0xc0,0x05,0x44,0x00,0x00,0x19,0x44}},
     {0x0054a6a0, {0x00,0x00,0x1c,0x44,0x00,0x00,0x1f,0x44,0x00,0x00,0x22,0x44,0xfe,0xff,0x33,0x44}},
+    {0x0054a6b0, {0x00,0x80,0x41,0x44,0x00,0x00,0x49,0x44,0x00,0x80,0x65,0x44,0x00,0x40,0x6a,0x44}},
     {0x0054a6d0, {0x00,0x80,0xa8,0x44,0x00,0x00,0xe0,0x44,0x00,0x80,0x3b,0x45,0x00,0x00,0x70,0x45}},
     {0x0054a6e0, {0x00,0x00,0xc0,0xbf,0x00,0x00,0xaa,0xc3,0xff,0x7f,0x5e,0xc4,0x00,0x00,0x00,0x00}},
     {0x0054a6f0, {0x10,0x00,0x00,0x00,0x10,0x00,0x00,0x00,0x10,0x00,0x00,0x00,0x10,0x00,0x00,0x00}},
@@ -499,6 +501,72 @@ void FUN_0042e750(void)
   _DAT_00de5f18 = 0;
   _DAT_00de5f1c = 0;
   _DAT_00de5f20 = 0;
+  return;
+}
+
+
+// ===== FUN_00451fe0 @ 00451fe0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_00451fe0(int param_1)
+
+{
+  int iVar1;
+  int iVar2;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  
+  FUN_0044cba0(0x9b,0,0,0x44f00000,0x44870000,0,0,0xffffff,param_1,1);
+  FUN_0044c0b0(0x9a,0x9a,0,0,0x44f00000,0x44870000,0,0x4487c000,0,0,0xffffff,0x100,0,param_1 + 0x10,
+               0);
+  iVar1 = FUN_00464b90(0x4c,0x9a,0xf0,0x54,0x2e,600,param_1);
+  iVar4 = DAT_0197793c;
+  if ((DAT_018524d0 != 0) && (uVar3 = 0, DAT_018524d0 != 0)) {
+    do {
+      iVar5 = (&DAT_019785e8)[uVar3] - iVar4;
+      if ((0x2e < (&DAT_01977fa8)[uVar3] + iVar5 + 0x5c) && (iVar5 + 0x5c < 0x286)) {
+        if (DAT_01977920 == uVar3) {
+          iVar4 = (&DAT_01977fa8)[uVar3] + 0x12;
+          iVar2 = (int)((float)(iVar5 + 0x4a) * DAT_00549550);
+          FUN_0044f270(0x9a,0,0x45080000,0x44f00000,0x3f800000,0,(float)iVar2,0x44f00000,
+                       (float)(iVar2 - (int)((float)((double)iVar4 +
+                                                    (double)(&DAT_005ba790)[-(iVar4 >> 0x1f)]) *
+                                            _DAT_0054a6e0)),0xffffff,param_1,1);
+        }
+        FUN_00446f60(0x43930000,(float)(iVar5 + 0x4a) * DAT_00549550,0x44b74000,
+                     (float)((double)((&DAT_01977fa8)[uVar3] + 0x12) +
+                            (double)(&DAT_005ba790)[-((&DAT_01977fa8)[uVar3] + 0x12 >> 0x1f)]) *
+                     DAT_00549550,3,uVar3);
+        iVar4 = DAT_0197793c;
+      }
+      iVar5 = ((&DAT_019785e8)[uVar3] - iVar4) + 0x5e;
+      if (((0x2e < (&DAT_01977fa8)[uVar3] + iVar5) && (iVar5 < 0x286)) &&
+         (*(int *)(&DAT_018e4da0 + (&DAT_01977960)[uVar3] * 8) != -1)) {
+        FUN_0044cda0(0x9a,0x9a,0x44f0c000,0x42e40000,0x42840000,0x42580000,
+                     ((float)((double)(int)(&DAT_01978c28)[uVar3] +
+                             (double)(&DAT_005ba790)[-((int)(&DAT_01978c28)[uVar3] >> 0x1f)]) *
+                      DAT_00549550 - DAT_0054a660) - DAT_0054943c,
+                     ((float)((double)(int)(&DAT_01979268)[uVar3] +
+                             (double)(&DAT_005ba790)[-((int)(&DAT_01979268)[uVar3] >> 0x1f)]) *
+                      DAT_00549550 - DAT_0054a660) + _DAT_0054a65c,0x44f0c000,0x4487c000,0x41400000,
+                     0x44870000,0xffffff,param_1,1);
+        iVar4 = DAT_0197793c;
+      }
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < DAT_018524d0);
+  }
+  if (iVar4 == 0) {
+    iVar4 = 0;
+  }
+  else {
+    iVar4 = (int)(((float)iVar4 /
+                  (float)((double)(DAT_01977958 - iVar1) +
+                         (double)(&DAT_005ba790)[-(DAT_01977958 - iVar1 >> 0x1f)])) * _DAT_0054a6b4)
+    ;
+  }
+  FUN_00456940(Cv(3),Cv(param_1));
   return;
 }
 
@@ -1234,7 +1302,7 @@ void FUN_00453d70(void)
 {
   uint *puVar1;
   uint uVar2;
-  char cVar3;
+  signed char cVar3;
   uint uVar4;
   int iVar5;
   int iVar6;
@@ -2159,12 +2227,12 @@ void FUN_00454f80(void)
   int local_26c;
   undefined *local_268;
   int local_264;
-  char local_260 [300];
-  char local_134 [0x130];
-  char &local_130 = local_134[4];
-  char &local_12d = local_134[7];
-  char &local_126 = local_134[0xe];
-  char &local_123 = local_134[0x11];
+  signed char local_260 [300];
+  signed char local_134 [0x130];
+  signed char &local_130 = local_134[4];
+  signed char &local_12d = local_134[7];
+  signed char &local_126 = local_134[0xe];
+  signed char &local_123 = local_134[0x11];
   undefined4 local_8;
   iVar7 = *(int *)(DAT_02ee7660 + 0x218c);
   puVar9 = (undefined *)(iVar7 * 0x10);
@@ -2314,16 +2382,16 @@ void FUN_00454f80(void)
         FUN_0048b6b0(Cv(*(undefined1 *)((intptr_t)psVar4 + 0xb)),Cv(local_260),Cv(2));
         _strcat_s(local_134,0x100,local_260);
         _strcat_s(local_134,0x100,"/");
-        FUN_0048b6b0(Cv((char)psVar4[5]),Cv(local_260),Cv(2));
+        FUN_0048b6b0(Cv((signed char)psVar4[5]),Cv(local_260),Cv(2));
         _strcat_s(local_134,0x100,local_260);
         _strcat_s(local_134,0x100," ");
-        FUN_0048b6b0(Cv((char)psVar4[7]),Cv(local_260),Cv(2));
+        FUN_0048b6b0(Cv((signed char)psVar4[7]),Cv(local_260),Cv(2));
         _strcat_s(local_134,0x100,local_260);
         _strcat_s(local_134,0x100,":");
         FUN_0048b6b0(Cv(*(undefined1 *)((intptr_t)psVar4 + 0xd)),Cv(local_260),Cv(2));
         _strcat_s(local_134,0x100,local_260);
         _strcat_s(local_134,0x100,":");
-        FUN_0048b6b0(Cv((char)psVar4[6]),Cv(local_260),Cv(2));
+        FUN_0048b6b0(Cv((signed char)psVar4[6]),Cv(local_260),Cv(2));
         _strcat_s(local_134,0x100,local_260);
         if (local_126 == ' ') {
           local_126 = '0';
@@ -2497,7 +2565,7 @@ void FUN_00455f90(int param_1)
 void FUN_00456030(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   uint uVar3;
   undefined4 uVar4;
@@ -2962,7 +3030,7 @@ void FUN_004579e0(void)
         FUN_00454f80();
         return;
       case 1:
-        FUN_00451fe0(*(undefined4 *)(DAT_02ee7660 + 0x2194));
+        FUN_00451fe0(Cv(*(undefined4 *)(DAT_02ee7660 + 0x2194)));
         return;
       case 2:
         FUN_00458d30(*(undefined4 *)(DAT_02ee7660 + 0x2194));
@@ -3028,7 +3096,7 @@ void FUN_00457b80(void)
 void FUN_00457bc0(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   uint uVar3;
   int iVar4;
@@ -3105,8 +3173,8 @@ LAB_00457ca0:
 int FUN_0045d5c0(undefined4 param_1,char *param_2,uint param_3,uint param_4)
 
 {
-  char cVar1;
-  char cVar2;
+  signed char cVar1;
+  signed char cVar2;
   undefined1 *puVar3;
   int iVar4;
   uint uVar5;
@@ -3214,10 +3282,10 @@ void FUN_00463b20(int param_1,int param_2,int param_3,char *param_4,undefined4 p
 {
   uint uVar1;
   int iVar2;
-  char cVar3;
+  signed char cVar3;
   uint uVar4;
   uint uVar5;
-  char cVar6;
+  signed char cVar6;
   int iVar7;
   byte bVar8;
   uint uVar9;
@@ -5438,7 +5506,7 @@ void FUN_00470a10(void)
 void FUN_00470a50(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   uint uVar3;
   
@@ -5527,7 +5595,7 @@ void FUN_00470a50(void)
 void FUN_00470c50(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   
   iVar2 = 0;
@@ -5599,7 +5667,7 @@ void FUN_00470c50(void)
 void FUN_00470e10(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   
   iVar2 = FUN_004919d0(0xabb);
@@ -5635,7 +5703,7 @@ void FUN_00470e10(void)
 void FUN_00470f20(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   uint uVar3;
   
@@ -5692,7 +5760,7 @@ void FUN_00470f20(void)
 void FUN_004710d0(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   
   iVar2 = 0;
@@ -5766,7 +5834,7 @@ void FUN_004710d0(void)
 void FUN_004712a0(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   int iVar3;
   uint uVar4;
@@ -5945,7 +6013,7 @@ LAB_004714e8:
 void FUN_004717b0(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   
   iVar2 = 0;
@@ -6018,7 +6086,7 @@ void FUN_00471970(void)
 {
   int iVar1;
   uint uVar2;
-  char cVar3;
+  signed char cVar3;
   undefined4 uVar4;
   uint uVar5;
   uint uVar6;
@@ -6125,7 +6193,7 @@ void FUN_00471c50(void)
 {
   int iVar1;
   int iVar2;
-  char cVar3;
+  signed char cVar3;
   uint uVar4;
   uint uVar5;
   
@@ -6233,7 +6301,7 @@ void FUN_00471c50(void)
 void FUN_00471f70(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   
   if ((((DAT_01979f10 & DAT_0197a218) != 0) || (cVar1 = FUN_0046b010(0x3e), cVar1 != '\0')) ||
      ((DAT_032fc7a0 & 4) != 0)) {
@@ -6292,7 +6360,7 @@ void FUN_00472010(void)
 void FUN_00472130(int param_1)
 
 {
-  char cVar1;
+  signed char cVar1;
   uint uVar2;
   uint uVar3;
   
@@ -6355,7 +6423,7 @@ void FUN_00472130(int param_1)
 void FUN_004722a0(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   uint uVar3;
   
@@ -6439,7 +6507,7 @@ void FUN_004724c0(void)
 
 {
   intptr_t iVar1;
-  char cVar2;
+  signed char cVar2;
   intptr_t iVar3;
   uint uVar4;
   undefined4 *puVar5;
@@ -6575,7 +6643,7 @@ void FUN_004727c0(void)
 
 {
   int iVar1;
-  char cVar2;
+  signed char cVar2;
   bool bVar3;
   
   if ((((DAT_01979f10 & DAT_0197a218) != 0) || (cVar2 = FUN_0046b010(0x3e), cVar2 != '\0')) ||
@@ -6618,7 +6686,7 @@ void FUN_004727c0(void)
 void FUN_004728e0(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   uint uVar2;
   undefined4 uVar3;
   
@@ -6683,7 +6751,7 @@ void FUN_004728e0(void)
 void FUN_00472ab0(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   
   if ((((DAT_01979f10 & DAT_0197a218) != 0) || (cVar1 = FUN_0046b010(0x3e), cVar1 != '\0')) ||
      ((DAT_032fc7a0 & 4) != 0)) {
@@ -6709,7 +6777,7 @@ void FUN_00472ab0(void)
 void FUN_00472b50(void)
 
 {
-  char cVar1;
+  signed char cVar1;
   int iVar2;
   
   FUN_00446ef0(0x14,0,1);
@@ -8416,7 +8484,7 @@ void FUN_00476a00(void)
 
 {
   int iVar1;
-  char cVar2;
+  signed char cVar2;
   uint uVar3;
   bool bVar4;
   
@@ -8589,12 +8657,12 @@ void FUN_00477310(undefined4 param_1,undefined4 param_2)
 void FUN_0048b6b0(long param_1,undefined4 *param_2,uint param_3)
 
 {
-  char cVar1;
+  signed char cVar1;
   uint uVar2;
-  char *pcVar3;
+  signed char *pcVar3;
   uint uVar4;
   undefined4 *puVar5;
-  char local_108 [256];
+  signed char local_108 [256];
   undefined4 local_8;
   FID_conflict___itoa_s(param_1,local_108,0x100,10);
   pcVar3 = local_108;

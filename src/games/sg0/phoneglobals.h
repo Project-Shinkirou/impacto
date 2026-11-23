@@ -3,6 +3,7 @@
 // (emulated memory, phoneemu.h) and the declarations of the translated functions.
 #include "phoneemu.h"
 
+#define DAT_0054943c (*reinterpret_cast<float*>(Sg0Emu::At(0x0054943c)))
 #define DAT_00549550 (*reinterpret_cast<float*>(Sg0Emu::At(0x00549550)))
 #define DAT_005495c8 (*reinterpret_cast<float*>(Sg0Emu::At(0x005495c8)))
 #define DAT_005495e8 (*reinterpret_cast<float*>(Sg0Emu::At(0x005495e8)))
@@ -10,6 +11,7 @@
 #define DAT_00549614 (*reinterpret_cast<float*>(Sg0Emu::At(0x00549614)))
 #define DAT_0054a64c (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a64c)))
 #define DAT_0054a654 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a654)))
+#define DAT_0054a660 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a660)))
 #define DAT_0054a664 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a664)))
 #define DAT_0054a7f4 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a7f4)))
 #define DAT_0054a804 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a804)))
@@ -182,6 +184,16 @@
 #define DAT_016d8f7c (*reinterpret_cast<uint8_t*>(Sg0Emu::At(0x016d8f7c)))
 #define DAT_016d8f84 (*reinterpret_cast<uint8_t*>(Sg0Emu::At(0x016d8f84)))
 #define DAT_016d8f8c (*reinterpret_cast<uint8_t*>(Sg0Emu::At(0x016d8f8c)))
+#define DAT_018524d0 (*reinterpret_cast<uint8_t*>(Sg0Emu::At(0x018524d0)))
+#define DAT_018e4da0 (*reinterpret_cast<uint8_t*>(Sg0Emu::At(0x018e4da0)))
+#define DAT_01977920 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01977920)))
+#define DAT_0197793c (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x0197793c)))
+#define DAT_01977958 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01977958)))
+#define DAT_01977960 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01977960)))
+#define DAT_01977fa8 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01977fa8)))
+#define DAT_019785e8 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x019785e8)))
+#define DAT_01978c28 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01978c28)))
+#define DAT_01979268 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01979268)))
 #define DAT_01979f10 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01979f10)))
 #define DAT_01979f14 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01979f14)))
 #define DAT_01979f18 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x01979f18)))
@@ -356,6 +368,7 @@
 #define _DAT_0054944c (*reinterpret_cast<float*>(Sg0Emu::At(0x0054944c)))
 #define _DAT_0054a650 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a650)))
 #define _DAT_0054a658 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a658)))
+#define _DAT_0054a65c (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a65c)))
 #define _DAT_0054a668 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a668)))
 #define _DAT_0054a678 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a678)))
 #define _DAT_0054a67c (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a67c)))
@@ -364,9 +377,11 @@
 #define _DAT_0054a698 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a698)))
 #define _DAT_0054a6a0 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a6a0)))
 #define _DAT_0054a6a4 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a6a4)))
+#define _DAT_0054a6b4 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a6b4)))
 #define _DAT_0054a6d4 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a6d4)))
 #define _DAT_0054a6d8 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a6d8)))
 #define _DAT_0054a6dc (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a6dc)))
+#define _DAT_0054a6e0 (*reinterpret_cast<float*>(Sg0Emu::At(0x0054a6e0)))
 #define _DAT_0054a6f0 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x0054a6f0)))
 #define _DAT_0054a7c0 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x0054a7c0)))
 #define _DAT_0054a7d0 (*reinterpret_cast<int32_t*>(Sg0Emu::At(0x0054a7d0)))
@@ -537,6 +552,7 @@ namespace SG0 {
 namespace PhoneCode {
 using namespace Sg0Emu::Types;
 void FUN_0042e750(void);
+void FUN_00451fe0(int param_1);
 void FUN_004524a0(void);
 void FUN_004524f0(void);
 void FUN_00452500(int param_1);

@@ -9,7 +9,6 @@
 #include "phoneglobals.h"
 #include "../../data/savesystem.h"
 #include "../../game.h"
-#include "../../log.h"
 #include "../../renderer/renderer.h"
 #include "../../vm/interface/input.h"
 #include "../../vm/thread.h"
@@ -42,8 +41,7 @@ void FUN_0042c830(Arg) {}
 void FUN_0042d770(Arg) {}
 void FUN_004504c0(Arg) {}
 void FUN_00451810(Arg) {}
-void FUN_00451fe0(Arg) {}
-void FUN_00458d30(Arg) {}
+void FUN_00458d30(Arg) {}  // the TIPS screen: the engine's
 void FUN_0045c1b0() {}
 
 // 0x456f70 (hand ported, Ghidra lost the arguments of the last draw): the monitor. The game screen (render target
@@ -91,19 +89,14 @@ void SystemMenuInstruction(Vm::Sc3VmThread* thread) {
 
 // The system menu layer (draw component 10 of the original, 0x48bf90)
 // The scene stops being drawn while the menu is open (the original keeps its last frame in render target 8): the
-// screen is taken once, on the first frame of the menu.
-void RenderSystemMenuLayer() {
+// screen is taken once, on the first frame of the menu. The backlog screen (ScrWork 0x2190 = 1) goes under the
+// engine's menus (the engine backlog draws the entries over it), the rest over them (the save screen over the title).
+void RenderSystemMenuLayer(bool afterMenus) {
+  const bool backlog = Sw(0x2190) == 1;
+  if (afterMenus == backlog) return;
   static bool open = false;
   if (Sw(0x217c) != 0) {
-    if (!open) {
-      CaptureScreen();
-      std::string order;
-      for (auto c : Game::DrawComponents) {
-        if (c == Game::DrawComponentType::None) break;
-        order += std::to_string((int)c) + " ";
-      }
-      ImpLog(LogLevel::Debug, LogChannel::General, "SG0 sysmenu open: components {}\n", order);
-    }
+    if (!open) CaptureScreen();
     open = true;
     FUN_00456f70();
   } else {

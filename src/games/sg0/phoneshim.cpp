@@ -26,6 +26,22 @@ namespace SG0 {
 
 namespace Sg0Emu {
 
+// 0x42fb00 on a script string: the expression at p (a colour tag), its value into *out; the position after it
+const uint8_t* EvalAt(const uint8_t* p, void* out) {
+  for (uint32_t b = 0; b < Vm::MaxLoadedScripts; b++) {
+    const auto& buf = Vm::ScriptBuffers[b];
+    if (buf.empty() || p < buf.data() || p >= buf.data() + buf.size()) continue;
+    Vm::Sc3VmThread thread;
+    thread.ScriptBufferId = b;
+    thread.IpOffset = (uint32_t)(p - buf.data());
+    const int v = Vm::ExpressionEval(&thread);
+    if (out) std::memcpy(out, &v, 4);
+    return buf.data() + thread.IpOffset;
+  }
+  if (out) std::memset(out, 0, 4);
+  return p + 1;
+}
+
 const uint8_t* LabelPtr(uint32_t buffer, uint32_t label) {
   return Vm::ScriptBuffers[buffer].data() + Vm::ScriptGetLabelAddress(buffer, label);
 }
@@ -251,6 +267,13 @@ void BridgeInput() {
       (Input::MouseButtonIsDown[SDL_BUTTON_RIGHT] ? 2u : 0u);
   *reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc7ec)) = (int32_t)Input::CurMousePos.x;
   *reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc7f0)) = (int32_t)Input::CurMousePos.y;
+  // the mouse moved since the left button went down (0x32fc804 / 0x32fc808)
+  static glm::vec2 down = Input::CurMousePos;
+  if (FrameMouse & 1) down = Input::CurMousePos;
+  *reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc804)) = (int32_t)(Input::CurMousePos.x - down.x);
+  *reinterpret_cast<int32_t*>(Sg0Emu::At(0x032fc808)) = (int32_t)(Input::CurMousePos.y - down.y);
+  // 0x2efc1ec: window pixels per design pixel (the original works in window pixels; here in design pixels)
+  *reinterpret_cast<float*>(Sg0Emu::At(0x02efc1ec)) = 1.0f;
 }
 
 // The mouse of this frame, taken before the scripts run (UpdateInput): while the phone is open the scene does not
@@ -631,6 +654,32 @@ int FUN_004643a0(Arg str, Arg maxGlyphs, Arg size) {
   return (int)w;
 }
 
+// 0x4644a0: 0x4643a0 with the table 0x5c9b58 (the callers pass size 0x1a)
+int FUN_004644a0(Arg str, Arg maxGlyphs, Arg size) {
+  Str s = StrOf(str);
+  const uint32_t limit = maxGlyphs.U() ? maxGlyphs.U() : 0xff;
+  const uint32_t sz = size.U();
+  uint32_t w = 0, n = 0;
+  for (const uint8_t* p = s.P(); *p != 0xff && n <= limit; p = s.P()) {
+    if (*p & 0x80) {
+      const uint32_t code = ((*p & 0x7f) << 8) | p[1];
+      if (code < 0x15f)
+        w += Rd(0x5c9b58)[code] * sz >> 5;
+      else if (code >= 0x1ec0)
+        w += Rd(0x5c9b59)[0] * sz >> 5;
+      else
+        w += sz;
+      n++;
+      s.Offset += 2;
+    } else if (*p == 4) {
+      TagValue(s);
+    } else {
+      s.Offset++;
+    }
+  }
+  return (int)w;
+}
+
 // 0x448fc0: a glyph cell (sx, sy, sw, sh in texture pixels) of font surface `font` stretched over (x0, y0)..(x1, y1)
 void FUN_00448fc0(Arg font, Arg sx, Arg sy, Arg sw, Arg sh, Arg x0, Arg y0, Arg x1, Arg y1, Arg color, Arg alpha) {
   const SpriteSheet* sheet = FontSheet(font.I());
@@ -642,6 +691,49 @@ void FUN_00448fc0(Arg font, Arg sx, Arg sy, Arg sw, Arg sh, Arg x0, Arg y0, Arg 
 
 // 0x44dd00: part (sx, sy, w, h) of a surface centred on (dx + w / 2, dy + h / 2), scaled by scale / 256 and turned
 // by angle (65536 = a full turn)
+// 0x449180: a glyph cell of font surface `font` (the next surface for the lower half of the font) stretched over
+// (x0, y0)..(x1, y1), times the alpha of surface `maskSlot` at (mx, y0 + my) (the TIPS text fading at the edges)
+void FUN_00449180(Arg font, Arg maskSlot, Arg sx, Arg sy, Arg sw, Arg sh, Arg x0, Arg y0, Arg x1, Arg y1, Arg mx,
+                  Arg my, Arg mw, Arg, Arg color, Arg alpha) {
+  if (alpha.I() <= 0) return;
+  int slot = font.I();
+  float fy = sy.Fl();
+  if (fy > *reinterpret_cast<const float*>(Sg0Emu::At(0x0054a4bc))) {
+    fy -= *reinterpret_cast<const float*>(Sg0Emu::At(0x0054a4bc));
+    slot++;
+  }
+  const SpriteSheet* sheet = FontSheet(slot);
+  if (!sheet) return;
+  Sprite glyph(*sheet, sx.Fl(), fy, sw.Fl(), sh.Fl());
+  const RectF dest(x0.Fl(), y0.Fl(), x1.Fl() - x0.Fl(), y1.Fl() - y0.Fl());
+  Sprite mask;
+  SpriteSheet fb;
+  if (!SurfaceSprite(maskSlot.I(), mx.Fl(), y0.Fl() + my.Fl(), mw.Fl(), dest.Height, mask, fb)) {
+    Renderer->DrawSprite(glyph, dest, Tint(color.U(), alpha.I()));
+    return;
+  }
+  const glm::vec4 tint = Tint(color.U(), alpha.I());
+  Renderer->DrawMaskedSpriteOverlay(glyph, mask, dest, dest, 256, 256, glm::mat4(1.0f), glm::mat4(1.0f), tint, false,
+                                    true);
+}
+
+// 0x44cee0: part (sx, sy, w, h) of surface `slot` at (dx, dy), times the alpha of surface `maskSlot` (mx, my, mw, mh)
+void FUN_0044cee0(Arg slot, Arg maskSlot, Arg sx, Arg sy, Arg w, Arg h, Arg mx, Arg my, Arg mw, Arg mh, Arg dx,
+                  Arg dy, Arg color, Arg alpha, Arg) {
+  if (alpha.I() <= 0) return;
+  Sprite sprite, mask;
+  SpriteSheet fb, fbMask;
+  if (!SurfaceSprite(slot.I(), sx.Fl(), sy.Fl(), w.Fl(), h.Fl(), sprite, fb)) return;
+  const RectF dest(dx.Fl(), dy.Fl(), w.Fl(), h.Fl());
+  const glm::vec4 tint = Tint(color.U(), alpha.I());
+  if (!SurfaceSprite(maskSlot.I(), mx.Fl(), my.Fl(), mw.Fl(), mh.Fl(), mask, fbMask)) {
+    Renderer->DrawSprite(sprite, dest, tint);
+    return;
+  }
+  Renderer->DrawMaskedSpriteOverlay(sprite, mask, dest, dest, 256, 256, glm::mat4(1.0f), glm::mat4(1.0f), tint, false,
+                                    true);
+}
+
 void FUN_0044dd00(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg dx, Arg dy, Arg color, Arg alpha, Arg, Arg angle,
                   Arg scale) {
   if (alpha.I() <= 0) return;

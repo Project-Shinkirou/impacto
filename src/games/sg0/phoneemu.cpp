@@ -23,6 +23,8 @@ Region Regions[] = {
     {0x00401000, 0x00600000, {}},
     {0x00dc0000, 0x00e50000, {}},
     {0x016d0000, 0x016e0000, {}},
+    {0x01850000, 0x01860000, {}},  // the backlog of the original (empty: the engine keeps it)
+    {0x018e0000, 0x018f0000, {}},
     {0x01970000, 0x019b0000, {}},
     {0x02ed0000, 0x02ef0000, {}},
     {0x02efc000, 0x02efd000, {}},  // 0x2efc1cc: SIMD level of the CPU check (0: the plain loops)
