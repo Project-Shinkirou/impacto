@@ -105,6 +105,8 @@ class SaveSystem final : public SaveSystemBase {
   Sprite& GetSaveThumbnail(SaveType type, int id) override;
   // the TIPS bits (3 per tip, GetTipStatus) for code that reads them like the original (STEINS;GATE 0)
   uint8_t* TipsBits() { return GameExtraData.data(); }
+  // the CG flags (one byte each) for code that reads them like the original
+  uint8_t* EvBytes() { return reinterpret_cast<uint8_t*>(EVFlags.data()); }
 
  private:
   void LoadScrWork();
