@@ -22,8 +22,10 @@ void InitializeFramebuffers() {
 
     glBindFramebuffer(GL_FRAMEBUFFER, framebufferId);
     glBindTexture(GL_TEXTURE_2D, textureId);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, (GLsizei)viewport.Width,
-                 (GLsizei)viewport.Height, 0, GL_RGB, GL_UNSIGNED_BYTE,
+    const GLint format =
+        Profile::Game::FramebufferAlpha && buffer != 0 ? GL_RGBA : GL_RGB;
+    glTexImage2D(GL_TEXTURE_2D, 0, format, (GLsizei)viewport.Width,
+                 (GLsizei)viewport.Height, 0, (GLenum)format, GL_UNSIGNED_BYTE,
                  nullptr);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

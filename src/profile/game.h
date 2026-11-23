@@ -20,6 +20,9 @@ inline std::optional<std::string> CursorPointerPath;
 inline bool LayFileBigEndian;
 inline bool CharaIsMvl;
 inline bool VoiceTableLittleEndian = false;
+// the render targets other than the screen keep an alpha channel (games that compose sprites in them and draw
+// them over the scene, like the STEINS;GATE 0 menus); off: RGB as before
+inline bool FramebufferAlpha = false;
 
 inline size_t ScreenCaptureCount = 0;
 inline bool UseMoviePriority = false;

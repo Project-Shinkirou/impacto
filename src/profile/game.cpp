@@ -31,6 +31,7 @@ void Configure() {
   ScreenCaptureCount = TryGetMember<size_t>("ScreenCaptureCount").value_or(0);
   TryGetMember<bool>("UseMoviePriority", UseMoviePriority);
   TryGetMember<bool>("UseWaveEffects", UseWaveEffects);
+  TryGetMember<bool>("FramebufferAlpha", FramebufferAlpha);
 
   TryGetMember<int>("PlatformId", PlatformId);
 
