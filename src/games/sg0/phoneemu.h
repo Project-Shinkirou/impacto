@@ -7,6 +7,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <type_traits>
+#include <utility>
+#include <deque>
+#include <vector>
 
 #include "../../mem.h"
 
@@ -56,6 +59,9 @@ struct EmuPtr {
   }
   bool operator==(const void* p) const { return p == nullptr ? A == 0 : (const void*)At(A) == p; }
   bool operator!=(const void* p) const { return !(*this == p); }
+  // Ghidra types these tables undefined *: arithmetic in bytes
+  EmuPtr operator+(intptr_t n) const { return EmuPtr{(uint32_t)(A + n)}; }
+  EmuPtr operator-(intptr_t n) const { return EmuPtr{(uint32_t)(A - n)}; }
 };
 
 // A global of the original that holds a pointer (32 bit there): any pointer type in and out
@@ -81,6 +87,38 @@ struct AnyPtr {
 };
 // the pointer globals at address (tables of up to 4096)
 AnyPtr* PtrSlot(uint32_t address);
+// a pointer global of one type, which the original also sets to 0 / 1 as a flag
+template <typename T>
+struct PtrVar {
+  T* P = nullptr;
+  template <typename U>
+  PtrVar& operator=(U* p) {
+    P = (T*)p;
+    return *this;
+  }
+  PtrVar& operator=(int v) {
+    P = (T*)(intptr_t)v;
+    return *this;
+  }
+  operator T*() const { return P; }
+  T& operator*() const { return *P; }
+  T* operator+(intptr_t n) const { return P + n; }
+  T* operator-(intptr_t n) const { return P - n; }
+  bool operator==(int v) const { return P == (T*)(intptr_t)v; }
+  bool operator!=(int v) const { return P != (T*)(intptr_t)v; }
+  template <typename U>
+  bool operator==(U* p) const {
+    return (const void*)P == (const void*)p;
+  }
+};
+template <typename T>
+PtrVar<T>* TypedSlot(uint32_t address) {
+  static std::deque<std::pair<uint32_t, PtrVar<T>>> slots;
+  for (auto& s : slots)
+    if (s.first == address) return &s.second;
+  slots.emplace_back(address, PtrVar<T>{});
+  return &slots.back().second;
+}
 // a script string handle (FUN_0047f1f0) as the pointer of its text
 const uint8_t* HandlePtr(uint32_t handle);
 
@@ -187,6 +225,8 @@ uint8_t* TipsBits();
 // ... and its CG flags (0x2ee71a4: a byte per CG; MO6TWPC::SaveSystem::EvBytes)
 uint8_t* EvBytes();
 #define DAT_02ee71a4 ((uintptr_t)PhoneCode::EvBytes())
+// ... and its BGM flags (0x2ee7120: a byte per track; MO6TWPC::SaveSystem::BgmBytes)
+uint8_t* BgmBytes();
 
 // Game.exe functions the phone calls (phoneshim.cpp). Floats are passed as Arg (Ghidra prints float immediates as
 // their bit pattern); coordinates of the sprite functions are in 1920x1080 units, those of the text in 1280x720.
@@ -220,7 +260,7 @@ void FUN_0046b4a0();
 uint32_t FUN_0047f170(Arg buffer, Arg label, Arg = 0, Arg = 0);  // offset of a label in its script buffer
 uint32_t FUN_0047f1f0(Arg buffer, Arg str);  // handle of a script string (the original: its address)
 int FUN_00490e60();  // language (0 JP, 1 EN, 2 ZHC, 3 ZHT)
-int FUN_004919d0(Arg flag);
+int FUN_004919d0(Arg flag, Arg = 0);  // (a second argument in a few calls: stack junk)
 void FUN_00491b90(Arg flag, Arg value);
 void FUN_004c65a0(Arg, Arg);
 void FUN_004d3170(Arg dst, Arg src, Arg n);  // memcpy
@@ -231,9 +271,6 @@ void FUN_0044b3a0();
 void FUN_0044b3b0();
 void FUN_00489c20(Arg = 0);
 void FUN_00489c30(Arg = 0);
-void FUN_0042bf10(Arg);
-void FUN_0042c830(Arg);
-void FUN_0042d770(Arg);
 void FUN_00451810(Arg);
 
 void FUN_004906f0();  // config.cpp
@@ -248,6 +285,10 @@ void FUN_0047a380(Arg type, Arg i, Arg locked);
 uint32_t FUN_004645a0(Arg t, Arg n);
 // 0x4b1280: window pixels per design pixel (1 here); 0x4b1770: the mouse capture of a scroll bar drag
 inline float FUN_004b1280() { return 1.0f; }
+inline float FUN_004b1270() { return 1.0f; }  // 0x2efc1e8: the same horizontally
+// 0x449780 / 0x4497e0: the width / height of surface n in design units (0 when nothing is loaded)
+int FUN_00449780(Arg surface);
+int FUN_004497e0(Arg surface);
 inline void FUN_004b1770(Arg) {}
 [[noreturn]] inline void ___report_rangecheckfailure() { std::abort(); }
 void FUN_00448e00();
@@ -262,6 +303,14 @@ void FUN_00448fa0(Arg = 0);
 void FUN_004d2bf0(Arg dst, Arg src, Arg n);
 int FID_conflict___itoa_s(Arg value, Arg buf, Arg size, Arg radix);
 int _strcat_s(Arg dst, Arg size, Arg src);
+int _strcpy_s(Arg dst, Arg size, Arg src);
+// the movie of the movie library: position / length (0x42f0a0 / 0x42ebb0, 0x7fffffff: none), its frame (0x42ef20)
+uint32_t FUN_0042f0a0();
+uint32_t FUN_0042ebb0();
+void FUN_0042ef20(Arg color, Arg alpha);
+// 0x487a30: audio channel n plays; 0x42f970: a random number below n
+bool FUN_00487a30(Arg channel);
+int FUN_0042f970(Arg n);
 void FUN_00448fc0(Arg font, Arg sx, Arg sy, Arg sw, Arg sh, Arg x0, Arg y0, Arg x1, Arg y1, Arg color, Arg alpha);
 void FUN_0044dd00(Arg slot, Arg sx, Arg sy, Arg w, Arg h, Arg dx, Arg dy, Arg color, Arg alpha, Arg mode, Arg angle,
                   Arg scale);

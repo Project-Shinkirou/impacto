@@ -9,6 +9,13 @@
 #include "phoneglobals.h"
 #include "../../data/savesystem.h"
 #include "../../game.h"
+#include "../../audio/audiochannel.h"
+#include "../../audio/audiosystem.h"
+#include "../../video/videosystem.h"
+#include "../../video/videoplayer.h"
+#include "../../profile/scriptvars.h"
+
+#include <cstdlib>
 #include "../../renderer/renderer.h"
 #include "../../vm/interface/input.h"
 #include "../../vm/thread.h"
@@ -21,6 +28,22 @@ namespace PhoneCode {
 namespace {
 int Sw(int offset) { return *reinterpret_cast<int*>(DAT_02ee7660 + offset); }
 }  // namespace
+
+// the movie library's movie: the engine plays and draws it (its frame counter for the seek bar)
+uint32_t FUN_0042f0a0() { return (uint32_t)std::max(0, ScrWork[Profile::ScriptVars::SW_MOVIEFRAME]); }
+uint32_t FUN_0042ebb0() {
+  const int total = ScrWork[Profile::ScriptVars::SW_MOVIETOTALFRAME];
+  return total > 0 ? (uint32_t)total : 0x7fffffffu;
+}
+// 0x42ef20: the movie's frame (the engine's player) over the whole render target, which the movie library shows in
+// its screen
+void FUN_0042ef20(Arg, Arg alpha) {
+  if (Video::Players[0] && Video::Players[0]->IsPlaying) Video::Players[0]->Render(alpha.I() / 256.0f);
+}
+// 0x487a30 (only the sound library's update 0x42e390 asks it): a flag of the original's voice (0x2ed1d04 + channel *
+// 0x1c40) that makes the library go to the next track like +0x3c of the request; BridgeLibraryAudio sets +0x3c
+bool FUN_00487a30(Arg) { return false; }
+int FUN_0042f970(Arg n) { return (int)(((uint32_t)std::rand() & 0x7fff) * n.U() >> 15); }
 
 // 0x479090: 1 while there is no quick save (QUICK LOAD is greyed out)
 int FUN_00479090() {
@@ -37,9 +60,6 @@ void FUN_00489c20(Arg) {}
 void FUN_00489c30(Arg) {}
 
 // The screens of the system menu layer (0x4579e0): drawn by the engine's menus.
-void FUN_0042bf10(Arg) {}
-void FUN_0042c830(Arg) {}
-void FUN_0042d770(Arg) {}
 void FUN_00451810(Arg) {}
 void FUN_0045c1b0() {}
 
@@ -174,6 +194,70 @@ void ClearListInstruction(Vm::Sc3VmThread* thread) {
   if (type == 0 || type == 3) {
     FUN_0042a4f0();  // the album table (the original counts it at the start, 0x42a4f0)
     FUN_00451000();
+  }
+}
+
+// The sound library plays through the BGM channel request of the original (0x2ed16e0 + channel * 0x98, channel
+// DAT_00dde0ec): +0 track (-1 stops), +4 loop, +0xc play request; the audio thread of the original answers with +0x38
+// (1 while playing) and +0x3c (the track played through, the library then picks the next one). Here the track plays
+// on the engine's BGM channel once (the library repeats it itself).
+void BridgeLibraryAudio() {
+  const uint32_t ch = *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x00dde0ec)) & 1;
+  int32_t* req = reinterpret_cast<int32_t*>(Sg0Emu::At(0x02ed16e0 + ch * 0x98));
+  Audio::AudioChannel* channel = Audio::Channels[Audio::AC_BGM0 + ch].get();
+  static bool started = false;
+  if (req[3] != 0) {
+    req[3] = 0;
+    if (req[0] >= 0) {
+      channel->Play("bgm", (uint32_t)req[0], false, 0.0f);
+      started = true;
+      req[0xe] = 1;
+      req[0xf] = 0;
+    }
+  } else if (req[0] == -1 && started) {
+    channel->Stop(0.0f);
+    started = false;
+    req[0xe] = 0;
+  }
+  if (started && channel->GetState() != Audio::ACS_Playing) {
+    started = false;
+    req[0xe] = 0;
+    req[0xf] = 1;
+  }
+}
+
+// 10:1F (0x485b00) CG: 0 init 0x42c530, 1 update 0x42c630, 3 0x42e2b0; 10:1D (0x485aa0) sound: 0 0x42d220, 1
+// 0x42d3c0; 10:20 (0x485b40) movie: 0 0x42cda0, 1 0x42ce10
+void LibraryInstruction(Vm::Sc3VmThread* thread, int opcode) {
+  thread->IpOffset += 2;
+  const uint8_t type = *thread->GetIp();
+  thread->IpOffset++;
+  const bool update = type == 1;
+  if (update) BridgeInput();
+  switch (opcode) {
+    case 0x1f:
+      if (type == 0) {
+        FUN_0042a4f0();
+        FUN_0042c530();
+      } else if (type == 1) {
+        FUN_0042c630();
+      } else if (type == 3) {
+        FUN_0042e2b0();
+      }
+      break;
+    case 0x1d:
+      if (type == 0) FUN_0042d220();
+      else if (type == 1) FUN_0042d3c0();
+      break;
+    case 0x20:
+      if (type == 0) FUN_0042cda0();
+      else if (type == 1) FUN_0042ce10();
+      break;
+  }
+  BridgeLibraryAudio();
+  if (update) {
+    Vm::Interface::PADinputButtonWentDown = *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x01979f10));
+    ClearMouse();
   }
 }
 

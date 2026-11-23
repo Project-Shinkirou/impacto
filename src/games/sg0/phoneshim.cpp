@@ -18,6 +18,7 @@
 #include "../../profile/sprites.h"
 #include "../../renderer/renderer.h"
 #include "../../spritesheet.h"
+#include "../../background2d.h"
 #include "../../vm/expression.h"
 #include "../../vm/interface/input.h"
 #include "../../vm/thread.h"
@@ -108,6 +109,17 @@ int Framebuffer(int target) { return target == 8 ? 0 : target; }
 // a sprite of the part (sx, sy, w, h) of surface `slot`, false if the surface has nothing loaded
 Sprite ScreenCap;  // render target 8 (the screen) as far as drawn, taken by CaptureScreen
 
+// a surface's sheet, also a picture the script loaded with LoadPic from the bg archive (the CG library's CG): an
+// engine background buffer
+const SpriteSheet* AnySheet(int slot) {
+  if (!Renderer->SurfToId.contains(slot)) {
+    auto bgIt = Backgrounds2D.find(slot);
+    if (bgIt != Backgrounds2D.end() && bgIt->second && bgIt->second->Status == LoadStatus::Loaded)
+      return &bgIt->second->BgSprite.Sheet;
+  }
+  return SurfaceSheet(slot);
+}
+
 bool SurfaceSprite(int slot, float sx, float sy, float w, float h, Sprite& out, SpriteSheet& fbSheet) {
   if (slot == 208) {
     if (ScreenCap.Sheet.Texture == 0) return false;
@@ -134,7 +146,7 @@ bool SurfaceSprite(int slot, float sx, float sy, float w, float h, Sprite& out, 
     out = Sprite(fbSheet, sx * k.x, sy * k.y, w * k.x, h * k.y, 1.0f / k);
     return true;
   }
-  const SpriteSheet* sheet = SurfaceSheet(slot);
+  const SpriteSheet* sheet = AnySheet(slot);
   if (!sheet) return false;
   out = Sprite(*sheet, sx, sy, w, h);
   return true;
@@ -797,10 +809,25 @@ const uint8_t* Sg0Emu::HandlePtr(uint32_t handle) {
 }
 namespace PhoneCode {
 
+int FUN_00449780(Arg surface) {
+  const SpriteSheet* sheet = AnySheet(surface.I());
+  return sheet ? (int)sheet->DesignWidth : 0;
+}
+int FUN_004497e0(Arg surface) {
+  const SpriteSheet* sheet = AnySheet(surface.I());
+  return sheet ? (int)sheet->DesignHeight : 0;
+}
+
 uint8_t* EvBytes() {
   static uint8_t none[1200];
   auto* save = dynamic_cast<MO6TWPC::SaveSystem*>(SaveSystem::Implementation);
   return save ? save->EvBytes() : none;
+}
+
+uint8_t* BgmBytes() {
+  static uint8_t none[200];
+  auto* save = dynamic_cast<MO6TWPC::SaveSystem*>(SaveSystem::Implementation);
+  return save ? save->BgmBytes() : none;
 }
 
 uint8_t* TipsBits() {
@@ -817,7 +844,7 @@ uint32_t FUN_0047f1f0(Arg buffer, Arg str) {
 
 int FUN_00490e60() { return Phone::Language; }
 
-int FUN_004919d0(Arg flag) { return GetFlag(flag.U()) ? 1 : 0; }
+int FUN_004919d0(Arg flag, Arg) { return GetFlag(flag.U()) ? 1 : 0; }
 
 void FUN_00491b90(Arg flag, Arg value) { SetFlag(flag.U(), value.U() != 0); }
 

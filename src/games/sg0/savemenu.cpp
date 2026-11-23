@@ -115,6 +115,10 @@ int FID_conflict___itoa_s(Arg value, Arg buf, Arg size, Arg radix) {
   std::snprintf(buf.P<char>(), size.U(), radix.I() == 16 ? "%x" : "%d", value.I());
   return 0;
 }
+int _strcpy_s(Arg dst, Arg size, Arg src) {
+  std::snprintf(dst.P<char>(), size.U(), "%s", src.P<const char>());
+  return 0;
+}
 int _strcat_s(Arg dst, Arg size, Arg src) {
   char* d = dst.P<char>();
   const size_t len = std::strlen(d);

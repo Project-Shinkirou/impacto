@@ -18,6 +18,8 @@
 #include "../../profile/scriptvars.h"
 #include "../../renderer/renderer.h"
 #include "../../vm/interface/input.h"
+#include "../../audio/audiochannel.h"
+#include "../../audio/audiosystem.h"
 
 namespace Impacto {
 namespace SG0 {
@@ -174,7 +176,7 @@ void RenderMain() {
   static int ct = 0;
   if (DebugTools::Enabled() && ++ct % 15 == 0)  // for the porting tools (work scripts of the porting tools)
     ImpLog(LogLevel::Debug, LogChannel::General,
-           "SG0 phone: 2608 {} 1611 {} 2600 {} alpha {} surf74 {} 6602 {} ab4 {} ab7 {} 6655 {:x} 6656 {} rine {:x} pri {} {} mes {} menu {} screen {} {} tipsf {}{} tl {} {} f457 {} scr {} dc {}\n",
+           "SG0 phone: 2608 {} 1611 {} 2600 {} alpha {} surf74 {} 6602 {} ab4 {} ab7 {} 6655 {:x} 6656 {} rine {:x} pri {} {} mes {} menu {} screen {} {} tipsf {}{} tl {} {} f457 {} scr {} bgm {} {} {} {} st {} dc {}\n",
            GetFlag(0xa30), GetFlag(1611), GetFlag(2600), *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x0198a360)),
            Renderer->SurfToId.contains(0x4a), Sw(0x6728), GetFlag(0xab4), GetFlag(0xab7), Sw(0x67fc), Sw(0x6800),
            *reinterpret_cast<uint32_t*>(Sg0Emu::At(0x0198a2f8)), Sw(0x672c), Sw(0x6748), Sw(0x5dec), Sw(0x217c),
@@ -183,7 +185,11 @@ void RenderMain() {
              for (const auto& m : Vm::LoadedScriptMetas)
                if (m.FileName.rfind("SG0_", 0) == 0) return m.FileName;
              return std::string("-");
-           }(), [] {
+           }(), *reinterpret_cast<int32_t*>(Sg0Emu::At(0x02ed16e0 + (*reinterpret_cast<uint32_t*>(Sg0Emu::At(0x00dde0ec)) & 1) * 0x98)),
+           *reinterpret_cast<int32_t*>(Sg0Emu::At(0x02ed16ec + (*reinterpret_cast<uint32_t*>(Sg0Emu::At(0x00dde0ec)) & 1) * 0x98)),
+           *reinterpret_cast<int32_t*>(Sg0Emu::At(0x02ed1718 + (*reinterpret_cast<uint32_t*>(Sg0Emu::At(0x00dde0ec)) & 1) * 0x98)),
+           *reinterpret_cast<int32_t*>(Sg0Emu::At(0x02ed171c + (*reinterpret_cast<uint32_t*>(Sg0Emu::At(0x00dde0ec)) & 1) * 0x98)),
+           (int)Audio::Channels[Audio::AC_BGM0]->GetState(), [] {
              std::string order;
              for (auto c : Game::DrawComponents) {
                if (c == DrawComponentType::None) break;

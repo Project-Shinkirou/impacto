@@ -33,6 +33,9 @@ inline void Configure_SG0() {
   OpcodeTableGraph_SG0[0x0d] = InstSg0MesMain;
   OpcodeTableGraph_SG0[0x0e] = InstSg0SetMesModeFormat;  // also kept for the original text layout  // MesMain, plus the phone flag 1611
   OpcodeTableUser1_SG0[0x13] = InstSg0Config;  // the S;G0 CONFIG screen
+  OpcodeTableUser1_SG0[0x1d] = InstSg0SoundLibrary;  // the S;G0 sound library
+  OpcodeTableUser1_SG0[0x1f] = InstSg0CgLibrary;  // the S;G0 CG library
+  OpcodeTableUser1_SG0[0x20] = InstSg0MovieLibrary;  // the S;G0 movie library
   OpcodeTableUser1_SG0[0x21] = InstSg0ClearList;  // the S;G0 clear list
   OpcodeTableUser1_SG0[0x23] = InstSg0SaveMenu;  // the S;G0 save / load menu
   OpcodeTableUser1_SG0[0x33] = InstSg0Tips;  // the S;G0 TIPS screen
