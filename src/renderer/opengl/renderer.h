@@ -241,6 +241,7 @@ class Renderer : public BaseRenderer {
   ShaderCompiler Shaders;
 
   bool ScissorEnabled = false;
+  int MaxTextureSize = 4096;
 };
 
 }  // namespace OpenGL
