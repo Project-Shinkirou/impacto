@@ -247,6 +247,12 @@ fn build() -> Result<()> {
             dest: format!("licenses/impacto/{name}"),
         });
     }
+    for (directory, name) in [(&atrac_source, "LibAtrac9"), (&magic, "magic_enum")] {
+        manifest.licenses.push(BuildAsset {
+            source: directory.join("LICENSE"),
+            dest: format!("licenses/impacto/{name}/LICENSE"),
+        });
+    }
     // vcpkg's per-port notices include both DLL and header/static dependencies.
     // Keep the full prepared target installation's notices to cover transitive
     // dependencies without guessing their filenames or linkage.

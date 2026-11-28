@@ -32,6 +32,19 @@ impacto source code as a whole is released under the liberal [ISC license](LICEN
 
 ## ShinkiEMU fork
 
+The `ShinkiEMU native core` workflow builds this fork's locked adapter on
+Windows, Linux, macOS and Android. It uses the real CMake install tree and the
+exact vcpkg runtime search paths. Windows retains shared fmt 11.2.0 to match
+KiriKiri, as well as its pinned FFmpeg 7.1.2 inputs.
+
+With the target tools installed, run `python -B .shinki/core-ci.py --target
+<triple> --mode standalone --out <directory-outside-checkout>`. CI exercises
+the desktop query ABI without loading a game and checks Android's ELF
+alignment and exports. Dispatch with Git-tracked, reviewed attribution to
+resolve the closure and stage a package without a public upload. Preserve the
+exact port and FFmpeg source, patches, configuration, notices, and a tested
+replacement or relink path before distributing any build.
+
 This fork adds `IMPACTO_SHINKI_EMU` on native repair baseline
 `f12b4b799f1024eaca9a4e48e0371c2f3835576e`, derived from upstream
 `914fae7cbb9583f8aa231569a03aab27d8c042f8`. The baseline isolates DDS
