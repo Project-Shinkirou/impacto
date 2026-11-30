@@ -1,7 +1,7 @@
 name: notify
 on:
   workflow_run:
-    workflows: [impacto]
+    workflows: [Upstream Release]
     types:
       - completed
 jobs:
