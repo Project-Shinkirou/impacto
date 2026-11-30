@@ -1,17 +1,8 @@
-name: impacto
+name: Upstream Release
 on:
   push:
-    branches:
-    - "master"
     tags:
-    - "*"
-  pull_request:
-    branches:
-    - "master"
-  workflow_dispatch:
-
-env:
-  BRANCH_NAME: ${{ github.head_ref || github.ref_name }} 
+      - "[0-9]+.[0-9]+.[0-9]+"
 
 jobs:
   get-version:
@@ -25,18 +16,14 @@ jobs:
     - uses: actions/checkout@v6
     - name: Set version
       id: set-version
-      run: echo "VERSION=$(cat VERSION)" >> $GITHUB_OUTPUT
-    - name: Upload VERSION Artifact
-      uses: actions/upload-artifact@v7
-      with:
-        path: VERSION
-        name: VERSION
-        archive: false
+      run: |
+        version="$(tr -d '\r\n' < VERSION)"
+        printf 'VERSION=%s\n' "$version" >> "$GITHUB_OUTPUT"
   lint:
     name: Run linters
     permissions:
       checks: write
-      contents: write
+      contents: read
     runs-on: ubuntu-24.04
     outputs:
       commitid: ${{ steps.commit.outputs.commitid }}
@@ -52,11 +39,9 @@ jobs:
           clang-format --version
 
       - name: Run linters
-        uses: wearerequired/lint-action@v2
+        uses: wearerequired/lint-action@v3
         with:
-          auto_fix: ${{(github.event.pull_request.head.repo.full_name != 'CommitteeOfZero/impacto') && 'false' || 'true'}}
           clang_format: true
-          clang_format_auto_fix: ${{(github.event.pull_request.head.repo.full_name != 'CommitteeOfZero/impacto') && 'false' || 'true'}}
           continue_on_error: false
       - name: Get latest commit
         id: commit
@@ -106,7 +91,7 @@ jobs:
             || 'clear;nuget,https://nuget.pkg.github.com/committeeofzero/index.json,readwrite' }}
       vcpkgCommitId: '62159a45e18f3a9ac0548628dcaf74fcb60c6ff9'
       PresetName: ${{ (matrix.os_name == 'android') && 'ci-release-android' || 'ci-release' }}
-      VERSION: ${{ needs.get-version.outputs.VERSION }}
+      ARTIFACT_VERSION: ${{ github.ref_name }}
       VCPKG_FORCE_DOWNLOADED_BINARIES: 1
 
     steps:
@@ -139,7 +124,7 @@ jobs:
       uses: lukka/run-vcpkg@v11
       id: runvcpkg
       with:
-        vcpkgDirectory: '${{ runner.workspace }}/build/vcpkg'
+        vcpkgDirectory: '${{ github.workspace }}/../build/vcpkg'
         vcpkgGitCommitId: '${{ env.vcpkgCommitId }}'
         vcpkgJsonGlob: '**/vcpkg.json'
 
@@ -209,11 +194,11 @@ jobs:
     - name: Archive Artifacts
       run: |
         mv ./release/${{ env.PresetName }} ./release/impacto
-        7z a -tzip -mm=Deflate -mx=9 impacto-${{ matrix.os_name }}-${{ env.VERSION }}${{ github.run_number }}-${{ github.sha }}.zip ./release/impacto
+        7z a -tzip -mm=Deflate -mx=9 impacto-${{ matrix.os_name }}-${{ env.ARTIFACT_VERSION }}-${{ github.sha }}.zip ./release/impacto
     - name: Upload Artifact
       uses: actions/upload-artifact@v7
       with:
-        path: impacto-${{ matrix.os_name }}-${{ env.VERSION }}${{ github.run_number }}-${{ github.sha }}.zip
+        path: impacto-${{ matrix.os_name }}-${{ env.ARTIFACT_VERSION }}-${{ github.sha }}.zip
         archive: false
 
   switch:
@@ -228,7 +213,7 @@ jobs:
     container:
       image: ghcr.io/committeeofzero/impacto-switch:latest
     env:
-      VERSION: ${{ needs.get-version.outputs.VERSION }}
+      ARTIFACT_VERSION: ${{ github.ref_name }}
       PresetName: ci-release-switch
       vcpkgCommitId: '62159a45e18f3a9ac0548628dcaf74fcb60c6ff9'
       VCPKG_FORCE_DOWNLOADED_BINARIES: 1
@@ -248,7 +233,7 @@ jobs:
         uses: lukka/run-vcpkg@v11
         id: runvcpkg
         with:
-          vcpkgDirectory: '${{ runner.workspace }}/build/vcpkg'
+          vcpkgDirectory: '${{ github.workspace }}/../build/vcpkg'
           vcpkgGitCommitId: '${{ env.vcpkgCommitId }}'
           vcpkgJsonGlob: '**/vcpkg.json'
 
@@ -290,9 +275,33 @@ jobs:
       - name: Archive Artifacts
         run: |
           mv ./release/${{ env.PresetName }} ./release/impacto
-          7z a -tzip -mm=Deflate -mx=9 impacto-switch-${{ env.VERSION }}${{ github.run_number }}-${{ github.sha }}.zip ./release/impacto
+          7z a -tzip -mm=Deflate -mx=9 impacto-switch-${{ env.ARTIFACT_VERSION }}-${{ github.sha }}.zip ./release/impacto
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          path: impacto-switch-${{ env.VERSION }}${{ github.run_number }}-${{ github.sha }}.zip
+          path: impacto-switch-${{ env.ARTIFACT_VERSION }}-${{ github.sha }}.zip
           archive: false
+
+  publish_stable_release:
+    name: Publish Stable Release
+    needs: [get-version, job-matrix, switch]
+    if: github.ref_name == needs.get-version.outputs.VERSION
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: impacto-*
+        path: release
+        merge-multiple: true
+        skip-decompress: true
+    - name: Upload Release
+      uses: softprops/action-gh-release@v2
+      with:
+        name: Impacto ${{ github.ref_name }}
+        tag_name: ${{ github.ref_name }}
+        files: release/*.zip
+        prerelease: false
+        fail_on_unmatched_files: true
+        target_commitish: ${{ github.sha }}
