@@ -32,6 +32,19 @@ impacto source code as a whole is released under the liberal [ISC license](LICEN
 
 ## ShinkiEMU fork
 
+The `ShinkiEMU native core` workflow builds this fork's locked adapter on
+Windows, Linux, macOS and Android. It uses the real CMake install tree and the
+exact vcpkg runtime search paths. Windows retains shared fmt 11.2.0 to match
+KiriKiri, as well as its pinned FFmpeg 7.1.2 inputs.
+
+With the target tools installed, run `python -B .shinki/core-ci.py --target
+<triple> --mode standalone --out <directory-outside-checkout>`. CI exercises
+the desktop query ABI without loading a game and checks Android's ELF
+alignment and exports. Dispatch with Git-tracked, reviewed attribution to
+resolve the closure and stage a package without a public upload. Preserve the
+exact port and FFmpeg source, patches, configuration, notices, and a tested
+replacement or relink path before distributing any build.
+
 This fork adds `IMPACTO_SHINKI_EMU` on native repair baseline
 `f12b4b799f1024eaca9a4e48e0371c2f3835576e`, derived from upstream
 `914fae7cbb9583f8aa231569a03aab27d8c042f8`. The baseline isolates DDS
@@ -40,6 +53,11 @@ movie-audio planes and their pointer array. The shared core exports the current
 ShinkiEMU C ABI v3 directly: plugin `impacto`, engine family `mages`.
 Upstream release `0.10.8.930` (`3706ddd89d4ad4aed0e32e127355c4251f22e574`)
 is merged over that history, retaining the native repairs and adapter.
+On Android the adapter uses its own SDL offscreen event queue and a worker-owned
+EGL pbuffer, without SDLActivity or a second window. The standalone core loads
+`Resources` beside its library when `resources_root` is empty. Its ZIP carries
+the matching ABI's runtime dependencies and notices; Android system libraries
+come from the device. The desktop fmt 11.2.0 pin is unchanged.
 `vendor/shinki-emu-abi/include/shinki_emu.h` is an unchanged byte copy of the
 cbindgen-generated header from ShinkiEMU
 `cb8d9dd22d7d0ab129085b324c94d6dc81fa19e3`,
@@ -48,6 +66,15 @@ It is licensed `MIT OR Apache-2.0`; see `THIRDPARTY.md` for attribution and
 license texts. CMake uses this fixed copy by default. An explicit
 `SHINKI_EMU_ABI_INCLUDE_DIR` override supports local integration; no second
 interface or generated-header edits are maintained.
+
+Apple core builds retain the `shinki_emu_impacto` library identity instead of the standalone app's `Impacto` bundle name. Static archives use CMake's platform archive prefix (`libshinki_emu_impacto.a` on Apple); shared adapters keep their prefix-free names. Explicit Xcode/vcpkg deployment targets take precedence over the standalone macOS default. The native adapter already accepts both macOS architectures and all three iOS targets; platform acceptance still requires the ShinkiEMU build, packaging and Manager embedding gates.
+Adapter paths are decoded explicitly as UTF-8 using C++20 `char8_t` views, including Windows paths; the adapter does not use the deprecated `filesystem::u8path` API.
+macOS links the SDK's OpenGL framework explicitly, keeping XQuartz libraries out of relocatable core packages.
+
+The Cargo `static` feature builds a static adapter and codec archive, suppresses the generic dynamic query export, and records `native-static` plus runtime resources in `core-build.json`. Apple static builds use the shared native archive/link-closure helper. iOS resources are read from the Manager bundle's `cores/impacto/Resources`; macOS dylibs resolve their adjacent `Resources` directory.
+
+The Android adapter chainloads the NDK CMake toolchain through vcpkg before compiler discovery, selecting `arm64-v8a` or `x86_64` from the Cargo target, API 28 and `c++_shared`. `ANDROID_NDK_HOME` must point to the provisioned NDK; host C/C++ compilers and desktop OpenGL are not Android build inputs.
+UTF-8 paths from the C ABI are converted directly to Windows' native UTF-16 path storage or retained as UTF-8 on POSIX targets; the adapter does not use C++20's deprecated `u8path` constructor.
 
 The core worker owns the original SC3 VM, native menus, OpenGL renderer,
 OpenAL audio and FFmpeg players. It renders into a hidden hardware GL context,
@@ -79,6 +106,11 @@ Ogg/Vorbis/Opus, WebP, zlib, fmt, GLM, pugixml, utfcpp, concurrentqueue,
 readerwriterqueue, unordered-dense, boost-circular-buffer, toml11, FreeType,
 HarfBuzz and libass. The explicit dependency preparation step also obtains
 pinned LibAtrac9 and magic_enum sources.
+
+The manifest overrides fmt to 11.2.0 to match KiriKiri's Windows ABI.
+Both cores ship `fmt.dll`, and Windows reuses the first loaded module by
+basename. Keep Impacto, OpenAL Soft and KiriKiri on fmt v11 together; upgrading
+only Impacto to v12 prevents KiriKiri from resolving its v11 imports.
 Desktop OpenGL 3.3 and a working native audio device are required. ImGui,
 Vulkan and DirectX9 are excluded from this target.
 
@@ -87,32 +119,24 @@ Visual Studio** and run:
 
 ```bat
 set CARGO_BUILD_JOBS=4
-cargo xtask deps --target x86_64-pc-windows-msvc --core impacto
-cargo xtask build --target x86_64-pc-windows-msvc --core impacto --release
+cargo build --locked --release --target x86_64-pc-windows-msvc -p shinki-emu-core-impacto
 ```
 
 The independent Cargo entry is `shinki/Cargo.toml` (`shinki-emu-impacto`).
-The adapter uses Rust edition 2024 and requires Rust 1.98 or newer.
-Its `build.rs` validates the host/target and prepared dependencies, calls the
-existing CMake `install` target with at most four jobs, and records the real
-DLL in `OUT_DIR/core-build.json` as `native-shared`. Native objects, installed
+The adapter uses Rust edition 2024 and requires Rust 1.99 or newer.
+Its `build.rs` validates the host/target, prepares the pinned vcpkg installation
+and native sources, and calls the CMake `install` target with at most four jobs.
+It records the real DLL in `OUT_DIR/core-build.json` as `native-shared`.
 Resources and dependency DLLs stay under `OUT_DIR/native`; the source checkout
 is never an install destination. The Rust rlib binds the native query table,
 while the distributable DLL exports `shinki_emu_query`.
-
-For a direct Cargo invocation, dependency preparation must supply `VCPKG_ROOT`,
-`SHINKI_EMU_VCPKG_INSTALLED`, `SHINKI_EMU_VCPKG_TRIPLET=x64-windows` and
-`SHINKI_EMU_NATIVE_DOWNLOADS` (containing `libatrac9` and `magic_enum`).
-`build.rs` runs offline: missing inputs fail with a dependency-preparation
-diagnostic. It never installs packages, fetches sources or runs Cargo.
 
 The output is `shinki_emu_impacto.dll`. Keep its native dependency DLLs beside
 it. `cmake --install` creates `Resources/profiles`, `Resources/resources` and
 `Resources/src/shaders` beside the DLL. On Windows an empty `resources_root`
 resolves only to that dynamic core's `Resources` directory. Source-tree
 acceptance passes this checkout explicitly as `resources_root`; no development
-checkout is compiled into the runtime. Static or non-Windows hosts must provide
-an explicit resource root. ISC `LICENSE` and the upstream `THIRDPARTY.md`
+checkout is compiled into the runtime. ISC `LICENSE` and the upstream `THIRDPARTY.md`
 remain part of the distribution.
 
 The build manifest includes the ISC license, third-party notices and prepared
@@ -122,13 +146,43 @@ closure, plus the corresponding source and relinking materials required by
 the LGPL components listed in `THIRDPARTY.md`. Successful compilation alone
 does not clear those distribution requirements.
 
+### Linux runtime layout
+
+The Linux shared core and its runtime DSOs install beside each other. The core
+uses `$ORIGIN`, matching ShinkiEMU's flat package layout. ShinkiEMU's packager
+copies contained SONAME aliases as regular files under the names the loader
+requests. Windows and macOS keep their existing install rules. Linux still
+requires an explicit `resources_root` pointing to the packaged `Resources`.
+
+### Android builds and corresponding source
+
+Build in the matching ShinkiEMU workspace. The adapter selects both the pinned
+vcpkg `ports/libass` recipe and the workspace's `build/vcpkg/mobile-ports` fmt
+11.2.0 overlay only on Android. The fmt patch declares the allocation helpers
+used with the Android NDK; it does not change desktop dependency selection.
+
+Build and verify `aarch64-linux-android` (`arm64-v8a`) and `x86_64-linux-android`
+(`x86_64`) separately with
+`cargo xtask release --component impacto --target <triple>`. Both use the
+pinned NDK, Android API 28 and a CMake-built `libshinki_emu_impacto.so`. Keep
+the ELF and its private runtime dependencies beside `Resources` in the ZIP.
+
+For each ABI, supply the exact product and fork sources, pinned native source
+archives, vcpkg recipes and triplets, both selected overlays, patches, notices
+and build instructions. Rebuild through the same Cargo entry so it selects
+the same overlays. Verify that a recipient can modify an LGPL dependency such
+as statically linked FFmpeg or bundled libmspack, rebuild and relink the core,
+and load the rebuilt library. A core ZIP with license notices alone does not
+supply these materials.
+
 ### Typed configuration and acceptance
 
 * `profile`: enum, currently exactly `cc`.
 * `assets_root`: directory containing Steam CC's MPK files; an empty value uses
   `game_path/USRDIR`, or `game_path` when it already names USRDIR.
 * `resources_root`: directory containing `profiles/cc`, `resources/cc` and
-  `src/shaders/opengl`; empty selects the installed Windows core's `Resources`.
+  `src/shaders/opengl`; empty selects the installed core's `Resources` on
+  Windows, macOS and Android.
 * `save_root`: required isolated writable directory, outside game assets and
   core resources. It supplies native save, configuration and base paths.
 * `use_backup_archives`: boolean, defaults to true. This explicitly requires

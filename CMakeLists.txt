@@ -8,7 +8,7 @@ if (POLICY CMP0174)
   cmake_policy(SET CMP0174 NEW)
 endif()
 
-if(APPLE)
+if(APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
 endif()
 
@@ -19,6 +19,12 @@ string(REGEX REPLACE "\\.$" "" APP_VERSION "${APP_VERSION}")
 project("impacto" VERSION ${APP_VERSION})
 option(IMPACTO_SHINKI_EMU "Build the ShinkiEMU C ABI v3 shared core" OFF)
 option(IMPACTO_SHINKI_EMU_STATIC "Build the ShinkiEMU C ABI v3 static core" OFF)
+if(IMPACTO_SHINKI_EMU_STATIC)
+    if(ANDROID)
+        message(FATAL_ERROR "The Android Impacto core must be built as a shared library")
+    endif()
+    set(LIBATRAC9_BUILD_SHARED OFF CACHE BOOL "Static embedded codec" FORCE)
+endif()
 if(IMPACTO_SHINKI_EMU)
     set(IMPACTO_DISABLE_VULKAN ON)
     set(IMPACTO_DISABLE_DX9 ON)
@@ -811,6 +817,20 @@ target_include_directories(clHCA PUBLIC vendor/clHCA)
 
 add_library(minilua STATIC vendor/minilua/minilua_impl.c)
 target_include_directories(minilua PUBLIC vendor)
+if(IMPACTO_SHINKI_EMU_STATIC)
+    # The Manager also links Luau. Namespace this private Lua implementation
+    # at compile time so neither VM resolves calls or data to the other's ABI.
+    target_compile_definitions(minilua PUBLIC lua_ident=shinki_impacto_lua_ident)
+    file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/minilua/minilua.h"
+         minilua_exports REGEX "^(LUA_API|LUALIB_API|LUAMOD_API).*[()]lua")
+    foreach(declaration IN LISTS minilua_exports)
+        string(REGEX MATCH "[(](lua[A-Za-z0-9_]+)[)]" symbol "${declaration}")
+        if(symbol)
+            target_compile_definitions(minilua PUBLIC
+                "${CMAKE_MATCH_1}=shinki_impacto_${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+endif()
 
 add_library(pcg STATIC vendor/pcg/src/pcg_basic.c)
 target_include_directories(pcg PUBLIC vendor/pcg/include)
@@ -934,6 +954,11 @@ list(APPEND Impacto_Include_Dirs ${CMAKE_CURRENT_SOURCE_DIR}/vendor/include)
 if (NOT DEFINED IMPACTO_DISABLE_OPENGL)
     list(APPEND Impacto_Include_Dirs ${CMAKE_CURRENT_SOURCE_DIR}/vendor/glad/include)
 
+    if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        # Desktop GL must come from the SDK framework, not an installed XQuartz.
+        find_library(Impacto_OpenGL_Framework NAMES OpenGL REQUIRED)
+        list(APPEND Impacto_Libs "${Impacto_OpenGL_Framework}")
+    else()
     if (ANDROID OR NX)
         set(OpenGL_Libs
             OpenGL::GLES3
@@ -955,6 +980,7 @@ if (NOT DEFINED IMPACTO_DISABLE_OPENGL)
     list(APPEND Impacto_Libs
         ${OpenGL_Libs}
     )
+    endif()
 endif ()
 
 
@@ -1304,11 +1330,22 @@ if(IMPACTO_SHINKI_EMU)
     list(REMOVE_ITEM Impacto_Src src/main.cpp)
     if(IMPACTO_SHINKI_EMU_STATIC)
         add_library(impacto STATIC ${Impacto_Src} ${Impacto_Header} src/shinki/core.cpp)
+        target_compile_definitions(impacto PRIVATE SHINKI_EMU_STATIC_CORE=1)
     else()
         add_library(impacto SHARED ${Impacto_Src} ${Impacto_Header} src/shinki/core.cpp)
     endif()
     add_library(shinki-emu-impacto ALIAS impacto)
-    set_target_properties(impacto PROPERTIES OUTPUT_NAME shinki_emu_impacto PREFIX "")
+    set_target_properties(impacto PROPERTIES OUTPUT_NAME shinki_emu_impacto)
+    if(ANDROID)
+        target_link_libraries(impacto PRIVATE EGL)
+        set(exports "${CMAKE_CURRENT_SOURCE_DIR}/src/shinki/android.exports")
+        target_link_options(impacto PRIVATE
+            "LINKER:--version-script=${exports}" "LINKER:--no-undefined"
+            "LINKER:--enable-new-dtags,-rpath,$ORIGIN")
+        set_property(TARGET impacto APPEND PROPERTY LINK_DEPENDS "${exports}")
+    elseif(NOT IMPACTO_SHINKI_EMU_STATIC)
+        set_target_properties(impacto PROPERTIES PREFIX "")
+    endif()
     target_include_directories(impacto PRIVATE "${SHINKI_EMU_ABI_INCLUDE_DIR}")
     install(FILES LICENSE THIRDPARTY.md DESTINATION .)
 elseif(ANDROID)
@@ -1320,7 +1357,7 @@ else()
     add_executable(impacto ${Impacto_Src} ${Impacto_Header})
 endif()
 
-if (APPLE)
+if (APPLE AND NOT IMPACTO_SHINKI_EMU)
     set(MACOSX_BUNDLE_ICON_FILE icon.icns)
     set(APP_ICON_MACOS "${CMAKE_SOURCE_DIR}/resources/common/icons/icon.icns")
     set_source_files_properties(${APP_ICON_MACOS} PROPERTIES
@@ -1434,31 +1471,42 @@ target_precompile_headers(impacto PRIVATE
 # binary install
 
 if (IMPACTO_SHINKI_EMU_STATIC)
-    install(TARGETS impacto atrac9 ARCHIVE DESTINATION lib)
+    install(TARGETS impacto ${Impacto_Lib_Targets} atrac9 ARCHIVE DESTINATION lib)
 elseif (IMPACTO_SHINKI_EMU AND WIN32)
     install(TARGETS impacto RUNTIME DESTINATION .)
     install(FILES $<TARGET_RUNTIME_DLLS:impacto> DESTINATION .)
     if(COMMAND x_vcpkg_install_local_dependencies)
         x_vcpkg_install_local_dependencies(TARGETS impacto DESTINATION .)
     endif()
+elseif (IMPACTO_SHINKI_EMU AND ANDROID)
+    # xtask resolves the target ELF closure by SONAME using the pinned NDK
+    # and vcpkg inputs. CMake's desktop scanner would run host-side tooling.
+    install(TARGETS impacto LIBRARY DESTINATION .)
 elseif (IMPACTO_SHINKI_EMU)
+    set(impacto_runtime_destination ./lib)
     if (LINUX)
-        set_property(TARGET impacto PROPERTY INSTALL_RPATH "$ORIGIN/lib")
+        # Standalone core packages stage runtime libraries beside the core.
+        set(impacto_runtime_destination .)
+        set_property(TARGET impacto PROPERTY INSTALL_RPATH "$ORIGIN")
     elseif (APPLE)
         set_property(TARGET impacto PROPERTY INSTALL_RPATH "@loader_path/lib")
     endif()
     LIST(APPEND post_exclude_regexes "^/lib" "^/usr" "^/bin" "libvulkan\\.so(\\..*)?")
-    install(TARGETS impacto atrac9
+    install(TARGETS impacto
         RUNTIME_DEPENDENCY_SET impacto_runtime_deps
         RUNTIME DESTINATION .
         LIBRARY DESTINATION .
         FRAMEWORK DESTINATION .
     )
+    install(TARGETS atrac9
+        LIBRARY DESTINATION ${impacto_runtime_destination}
+        FRAMEWORK DESTINATION ${impacto_runtime_destination}
+    )
     install(RUNTIME_DEPENDENCY_SET impacto_runtime_deps
         POST_EXCLUDE_REGEXES ${post_exclude_regexes}
-        RUNTIME DESTINATION ./lib
-        LIBRARY DESTINATION ./lib
-        FRAMEWORK DESTINATION ./lib
+        RUNTIME DESTINATION ${impacto_runtime_destination}
+        LIBRARY DESTINATION ${impacto_runtime_destination}
+        FRAMEWORK DESTINATION ${impacto_runtime_destination}
     )
 elseif (ANDROID)
     install(TARGETS impacto LIBRARY DESTINATION ${CMAKE_SOURCE_DIR}/android/app/src/main/jniLibs/${CMAKE_ANDROID_ARCH_ABI})

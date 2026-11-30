@@ -35,6 +35,7 @@
 #include <condition_variable>
 #include <cstring>
 #include <filesystem>
+#include <iterator>
 #include <memory>
 #include <mutex>
 #include <set>
@@ -49,6 +50,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#elif defined(__APPLE__) || defined(__ANDROID__)
+#include <dlfcn.h>
 #endif
 
 namespace {
@@ -205,10 +208,14 @@ void Lua(std::string const& code) {
   if (luaL_dostring(Profile::LuaState, code.c_str()))
     throw std::runtime_error(lua_tostring(Profile::LuaState, -1));
 }
+fs::path Utf8Path(std::string_view value) {
+  return fs::path(std::u8string_view(
+      reinterpret_cast<char8_t const*>(value.data()), value.size()));
+}
 fs::path Absolute(std::string const& value) {
   if (value.empty())
     throw std::invalid_argument("A path configuration is required");
-  return fs::weakly_canonical(fs::absolute(fs::u8path(value)));
+  return fs::weakly_canonical(fs::absolute(Utf8Path(value)));
 }
 bool Within(fs::path const& child, fs::path const& parent) {
   auto relative = child.lexically_relative(parent);
@@ -662,6 +669,21 @@ fs::path DefaultResourceRoot() {
   return fs::weakly_canonical(
       fs::path(std::wstring_view(path.data(), length)).parent_path() /
       "Resources");
+#elif defined(__ANDROID__)
+  Dl_info info{};
+  if (!dladdr(reinterpret_cast<const void*>(&DefaultResourceRoot), &info) ||
+      !info.dli_fname || !fs::path(info.dli_fname).is_absolute())
+    throw std::invalid_argument("Cannot locate the installed Android core");
+  return fs::path(info.dli_fname).parent_path() / "Resources";
+#elif defined(__APPLE__)
+  Dl_info info{};
+  if (!dladdr(reinterpret_cast<const void*>(&DefaultResourceRoot), &info) || !info.dli_fname)
+    throw std::invalid_argument("Cannot locate the Apple core resource bundle");
+  auto root = fs::absolute(fs::path(info.dli_fname)).parent_path();
+#if defined(SHINKI_EMU_STATIC_CORE)
+  root /= "cores/impacto";
+#endif
+  return fs::weakly_canonical(root / "Resources");
 #else
   throw std::invalid_argument("resources_root is required on this platform");
 #endif
@@ -998,7 +1020,7 @@ bool IsClosing() { return Closing; }
 std::string ResolveResource(std::string const& path) {
   if (!NativeSession) return path;
   CheckCancellation();
-  fs::path p = fs::u8path(path);
+  fs::path p = Utf8Path(path);
   if (p.is_absolute()) return path;
   p = p.lexically_normal();
   auto first = p.begin();
@@ -1076,7 +1098,9 @@ shinki_emu_impacto_query(uint32_t version, ShinkiEmuCoreApi const** out) noexcep
   *out = &Api;
   return ShinkiEmuOK;
 }
+#if !defined(SHINKI_EMU_STATIC_CORE)
 SHINKI_EMU_EXPORT ShinkiEmuStatus
 shinki_emu_query(uint32_t version, ShinkiEmuCoreApi const** out) noexcept {
   return shinki_emu_impacto_query(version, out);
 }
+#endif
