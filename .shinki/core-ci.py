@@ -183,13 +183,14 @@ def desktop_test(library, runtime, env):
     return test_env
 
 
-def probe(library, directories):
+def probe(library, directories, marker=None):
     import ctypes
 
     # Win32's secure dependency resolver ignores PATH for ctypes.LoadLibrary.
     dll_dirs = [os.add_dll_directory(directory) for directory in directories] if os.name == "nt" else []
     try:
-        query = ctypes.CDLL(library).shinki_emu_query
+        loaded = ctypes.CDLL(library)
+        query = loaded.shinki_emu_query
         query.argtypes = [ctypes.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_uint32))]
         query.restype = ctypes.c_int32
         api = ctypes.POINTER(ctypes.c_uint32)()
@@ -197,6 +198,10 @@ def probe(library, directories):
             raise RuntimeError(f"ABI v3 query failed: {library}")
         if query(0, ctypes.byref(api)) != 1 or api:
             raise RuntimeError(f"unsupported ABI version was not rejected: {library}")
+        if marker is not None:
+            from windows_relink import probe_replacement
+
+            print(json.dumps(probe_replacement(loaded, Path(directories[0]), marker)))
     finally:
         for directory in dll_dirs:
             directory.close()
@@ -207,11 +212,14 @@ def main():
     parser.add_argument("--target", choices=TARGETS, required=True)
     parser.add_argument("--mode", choices=("standalone", "signed-input"), required=True)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--verify-windows-relink", action="store_true")
     args = parser.parse_args()
     target = args.target
     expected_mode = "signed-input" if "-apple-ios" in target else "standalone"
     if args.mode != expected_mode:
         parser.error(f"{target} requires --mode {expected_mode}")
+    if args.verify_windows_relink and target != "x86_64-pc-windows-msvc":
+        parser.error("--verify-windows-relink requires the Windows MSVC target")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     env, compiler = prepare(target, args.mode, out)
@@ -231,11 +239,20 @@ def main():
         test_android(compiler, target, library)
     else:
         desktop_test(library, runtime, env)
+        if args.verify_windows_relink:
+            from windows_relink import verify
+
+            verify(ROOT, library, out, env, __file__)
     temporary.rename(out / "cargo.jsonl")
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--probe"]:
         probe(sys.argv[2], sys.argv[3:])
+    elif sys.argv[1:2] == ["--probe-windows-relink"]:
+        variant, library, runtime = sys.argv[2:]
+        if variant not in {"baseline", "replacement"}:
+            raise ValueError(f"unknown Windows relink probe variant: {variant}")
+        probe(library, [runtime], marker=variant == "replacement")
     else:
         main()
