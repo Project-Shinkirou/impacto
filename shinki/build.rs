@@ -241,6 +241,7 @@ fn build() -> Result<()> {
     for (path, name) in [
         ("README.md", "README.md"),
         ("licenses/NotoSansCJK-OFL.txt", "NotoSansCJK-OFL.txt"),
+        ("licenses/libmspack/COPYING.LIB", "libmspack/COPYING.LIB"),
     ] {
         manifest.licenses.push(BuildAsset {
             source: source.join(path),

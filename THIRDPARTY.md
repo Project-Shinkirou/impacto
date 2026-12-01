@@ -45,7 +45,7 @@ All third-party code mentioned above is mandatory, included in the build process
 **Sourcing and linkage:**
 
 * Refer to individual toolchain/platform documentation for standard library licenses and default external library sourcing behaviour.
-* Emscripten, NX, Android builds use static linking for all other external libraries, other platforms use dynamic linking.
+* Standalone ShinkiEMU linkage is described below. For the upstream application, Emscripten, NX and Android use static linking for non-system dependencies; desktop linkage follows the selected package configuration.
 * Some external dependencies (due to being header only libraries) are always compiled into the output executable.
 * The example Emscripten build process explicitly uses emscripten-ports packages for [Ogg](https://github.com/emscripten-ports/Ogg), SDL3, [Vorbis](https://github.com/emscripten-ports/Vorbis) and [zlib](https://github.com/emscripten-ports/zlib).
 * Win32/MSVC, Linux, Android, Mac OS X build processes explicitly uses vcpkg packages listed in vcpkg.json, and the original authors' source distributions for other dependencies.
@@ -55,9 +55,38 @@ All third-party code mentioned above is mandatory, included in the build process
 
 * Unless specified otherwise, impacto source and binaries are covered by [the ISC license](LICENSE) but contain and use the dependencies listed above, requiring third-party copyright notices.
 * NX builds statically link OpenAL Soft (assuming this is used as the OpenAL implementation), placing NX binaries under LGPLv2 or later.
-* Android builds statically link FFmpeg, placing those binaries under LGPLv2. To disable FFmpeg, use define -DIMPACTO_DISABLE_FFMPEG.
-* All builds ship with libmspack in the impacto executable, placing it under LGPLv2 or later. If you wish to disable libmspack and get rid of LGPLv2 dependency, please use -DIMPACTO_DISABLE_MSPACK
-  define.
+* Android builds statically link FFmpeg. The standalone ShinkiEMU macOS builds also use static FFmpeg; its Windows and Linux builds use shared FFmpeg. See the packaged vcpkg `ffmpeg/copyright` for the license selected by the build.
+* Builds with LZX support statically incorporate libmspack, even when Impacto itself is a shared library. The vendored files are licensed under the GNU Lesser General Public License, version 2.1. The full license is at `licenses/impacto/libmspack/COPYING.LIB` in the ShinkiEMU package and [in the source tree](licenses/libmspack/COPYING.LIB).
+* The LGPL permits recipients to modify the LGPL libraries for their own use, relink the work, and reverse engineer the work to debug those modifications.
+
+## ShinkiEMU standalone corresponding source and relinking
+
+Use `identity.adapter.commit` in the package's `core.json` to check out the exact [Project-Shinkirou/impacto](https://github.com/Project-Shinkirou/impacto) release source. The upstream Impacto tag alone omits the adapter and its build inputs.
+
+* **libmspack:** `vendor/mspack/` in that checkout is the corresponding source for the LZX subset used by Impacto. `CMakeLists.txt` builds `lzxd.c` and `system.c` into the `mspack` archive and links it into the core. Copyright © 2003–2020 Stuart Caie; see the individual files for their dates. Impacto imported the subset on 2021-12-15, corrected the imported `mspack.h` on the same day, and removed the unused `lzxc.c` compressor stub on 2021-12-18. The remaining files match [libmspack `03f6104`](https://github.com/kyz/libmspack/tree/03f6104445e7e18f7567c4ec56e2e162dfc75bd0/libmspack/mspack). The verbatim `COPYING.LIB` is from [libmspack](https://github.com/kyz/libmspack/blob/cf0a110281655c3f3d0227621039c82b97af5ed1/libmspack/COPYING.LIB).
+* **FFmpeg:** `vcpkg.json` selects `7.1.2#5`. Use the [FFmpeg `n7.1.2` source](https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n7.1.2.tar.gz) with the SHA-512 in `portfile.cmake`, and the complete `bf414f1e4f2a63ff7410444dc4eabb5b392f6d16` port tree from [vcpkg](https://github.com/microsoft/vcpkg). The port tree contains the patches, build script and target configuration logic; a bare FFmpeg archive does not include these changes.
+* **Build inputs:** `shinki/Cargo.lock` pins [ShinkiEMU-CoreKit](https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit) and Rust dependencies. CoreKit's `build/dependencies.toml` pins vcpkg, LibAtrac9 and magic_enum, with source hashes for the two archives. Use the checked-out producer's `vcpkg.json`, `vcpkg-configuration.json`, `portfiles/`, `vcpkg/ports/`, and CoreKit's platform triplets and overlays. In particular, Android uses NDK `30.0.16248370`, API 28, and the CoreKit mobile `fmt` and vcpkg `libass` overlays. Use the build's resolved vcpkg feature and version list to recover transitive sources and patches, including the sources for LGPL dependencies such as OpenAL Soft and FriBidi wherever they are linked.
+
+On the target's runner (`windows-2022`, `ubuntu-24.04`, `macos-15` for arm64, or `macos-15-intel` for x86-64; use Linux x86-64 for Android), set `target` to the package's Cargo target and `work` to a fresh absolute path:
+
+```sh
+CARGO_TARGET_DIR="$work/target" SHINKI_EMU_WORK_ROOT="$work/native" \
+  python -B .shinki/core-ci.py --target "$target" --mode standalone --out "$work/report"
+```
+
+For a libmspack replacement, edit `vendor/mspack/` and rerun in a second fresh output directory. The hook's `cargo.jsonl` locates the `core-build.json` receipt and rebuilt core. Keep the package's runtime libraries available to the rebuilt binary when testing it.
+
+For an FFmpeg replacement, extract the port tree into an overlay, using the complete vcpkg checkout at `$work/native/vcpkg` from the first build:
+
+```sh
+mkdir -p "$overlays/ffmpeg"
+git -C "$work/native/vcpkg" archive bf414f1e4f2a63ff7410444dc4eabb5b392f6d16 |
+  tar -x -C "$overlays/ffmpeg"
+```
+
+Add the desired patch to the portfile's `PATCHES` list. Run the build again with a new `work` directory, `VCPKG_OVERLAY_PORTS` set to the absolute `overlays` directory, and `VCPKG_BINARY_SOURCES=clear`. On Windows and Linux, test ABI-compatible replacement of the shipped FFmpeg DLLs or shared objects under their original loader names. On Android and macOS, relink the core against the replacement static archives. Verify the FFmpeg build configuration and inspect the core's link inputs for each target; an ABI query alone does not show which FFmpeg or libmspack was linked.
+
+For distribution, provide access from the binary's download location to the exact corresponding source, build and relink materials, or use another applicable LGPL source-delivery option. A reference to a changing branch or an unpatched upstream archive is not the corresponding source.
 
 License statements for third-party code in this repository (where given) and external libraries bundled by the build process in at least one supported configuration follow:
 
@@ -895,7 +924,7 @@ See below for license text (zlib).
 
 https://www.ffmpeg.org/
 
-See below for license text (LGPLv2).
+See the packaged vcpkg `ffmpeg/copyright` for the build's applicable license. The LGPL configuration of FFmpeg uses the GNU Lesser General Public License, version 2.1 or later.
 
 ## UTF8-CPP
 
@@ -938,7 +967,7 @@ Copyright 2006 Nemanja Trifunovic
 
 https://www.cabextract.org.uk/libmspack/
 
-See below for license text (LGPLv2).
+The vendored sources specify the GNU Lesser General Public License, version 2.1. The full license is at `licenses/impacto/libmspack/COPYING.LIB` in the ShinkiEMU package and [in the source tree](licenses/libmspack/COPYING.LIB).
 
 ## pugixml
 
