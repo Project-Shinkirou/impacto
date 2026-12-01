@@ -1483,13 +1483,14 @@ elseif (IMPACTO_SHINKI_EMU AND ANDROID)
     # and vcpkg inputs. CMake's desktop scanner would run host-side tooling.
     install(TARGETS impacto LIBRARY DESTINATION .)
 elseif (IMPACTO_SHINKI_EMU)
+    # Standalone core packages stage runtime libraries beside the core.
     set(impacto_runtime_destination ./lib)
     if (LINUX)
-        # Standalone core packages stage runtime libraries beside the core.
         set(impacto_runtime_destination .)
         set_property(TARGET impacto PROPERTY INSTALL_RPATH "$ORIGIN")
     elseif (APPLE)
-        set_property(TARGET impacto PROPERTY INSTALL_RPATH "@loader_path/lib")
+        set(impacto_runtime_destination .)
+        set_property(TARGET impacto PROPERTY INSTALL_RPATH "@loader_path")
     endif()
     LIST(APPEND post_exclude_regexes "^/lib" "^/usr" "^/bin" "libvulkan\\.so(\\..*)?")
     install(TARGETS impacto
