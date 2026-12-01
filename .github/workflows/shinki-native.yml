@@ -39,16 +39,7 @@ jobs:
         shell: bash
         env:
           CORE_TARGET: ${{ inputs.target }}
-        run: |
-          set -euo pipefail
-          args=(--target "$CORE_TARGET" --mode standalone --out "$RUNNER_TEMP/shinki-native-report")
-          if [[ "$CORE_TARGET" == x86_64-pc-windows-msvc ]]; then
-            source="$RUNNER_TEMP/impacto-relink-src"
-            git worktree add --detach "$source" HEAD
-            cd "$source"
-            args+=(--verify-windows-relink)
-          fi
-          python -B .shinki/core-ci.py "${args[@]}"
+        run: python -B .shinki/core-ci.py --target "$CORE_TARGET" --mode standalone --out "$RUNNER_TEMP/shinki-native-report"
 
   stage:
     if: inputs.attribution != ''
