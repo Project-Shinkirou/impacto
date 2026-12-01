@@ -175,6 +175,11 @@ fn build() -> Result<()> {
             ("CMAKE_POSITION_INDEPENDENT_CODE".into(), "ON".into()),
         ]);
     }
+    if host == "x86_64-apple-darwin" && target == "aarch64-apple-darwin" {
+        // vcpkg selects ARM64 for its ports, but the consuming CMake project
+        // needs its own architecture when it is configured on an Intel Mac.
+        definitions.push(("CMAKE_OSX_ARCHITECTURES".into(), "arm64".into()));
+    }
     let native = configure_cmake(&source, &definitions, &["install"])?;
     let stage = native.join("install");
     let library = if cfg!(feature = "static") {

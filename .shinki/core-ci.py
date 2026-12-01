@@ -2,6 +2,7 @@
 """Build the fork's native ShinkiEMU adapter and capture its Cargo receipt."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 RUST = "1.99.1"
@@ -25,6 +27,28 @@ TARGETS = {
 LINUX_PACKAGES = "build-essential cmake ninja-build pkg-config nasm yasm patchelf autoconf autoconf-archive automake libtool libltdl-dev python3-jinja2 libx11-dev libxft-dev libxext-dev libxrandr-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libdrm-dev libasound2-dev libpulse-dev libaudio-dev libfribidi-dev libjack-dev libsndio-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev libvulkan-dev"
 ANDROID_PACKAGES = "build-essential cmake ninja-build pkg-config nasm yasm autoconf autoconf-archive automake libtool-bin python3-jinja2 bison flex libssl-dev"
 APPLE_PACKAGES = "nasm yasm ninja pkgconf autoconf automake autoconf-archive libtool"
+UTIL_LINUX_ARCHIVE = "util-linux-2.41.3.tar.xz"
+UTIL_LINUX_SHA512 = "3d299f0e05a4c982a04dbcbaaeff1222152feedf51c56c5dbdeb75999c68269d652a994f5cdf4c1ee42bb7b28475dd0792192c299fd9bc3b45198c5b153dad00"
+
+
+def seed_linux_libmount(work):
+    # The pinned libmount port uses mirrors.edge.kernel.org. Some hosted
+    # runners cannot reach that mirror; the official origin has the same bytes.
+    cache = Path(work) / "vcpkg-downloads"
+    cache.mkdir(parents=True, exist_ok=True)
+    archive = cache / UTIL_LINUX_ARCHIVE
+    if archive.is_file():
+        with archive.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha512").hexdigest() == UTIL_LINUX_SHA512:
+                return
+    with tempfile.TemporaryDirectory(dir=cache) as directory:
+        download = Path(directory) / UTIL_LINUX_ARCHIVE
+        run(["curl", "--fail", "--location", "--silent", "--show-error", "--max-time", "180", "--output", download,
+             f"https://www.kernel.org/pub/linux/utils/util-linux/v2.41/{UTIL_LINUX_ARCHIVE}"])
+        with download.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha512").hexdigest() != UTIL_LINUX_SHA512:
+                raise RuntimeError(f"wrong SHA-512 for {UTIL_LINUX_ARCHIVE}")
+        download.replace(archive)
 
 
 
@@ -119,8 +143,10 @@ def prepare(target, mode, out):
         raise RuntimeError("the standalone Android recipe uses a Linux x86_64 host")
     if not android and not TARGETS[target] == host:
         raise RuntimeError(f"{target} requires a {TARGETS[target]} host")
-    if not android and mode == "standalone":
-        architecture = {"AMD64": "x86_64", "arm64": "aarch64"}.get(platform.machine(), platform.machine())
+    machine = platform.machine()
+    cross_macos = host == "Darwin" and machine == "x86_64" and target == "aarch64-apple-darwin"
+    if not android and mode == "standalone" and not cross_macos:
+        architecture = {"AMD64": "x86_64", "arm64": "aarch64"}.get(machine, machine)
         if not target.startswith(architecture + "-"):
             raise RuntimeError(f"{target} requires a native {target.split('-')[0]} runner")
     if host == "Windows":
@@ -131,12 +157,14 @@ def prepare(target, mode, out):
     if ci and host == "Linux":
         run(["sudo", "apt-get", "update"])
         run(["sudo", "apt-get", "install", "-y", "--no-install-recommends", *(ANDROID_PACKAGES if android else LINUX_PACKAGES).split()])
+        if not android:
+            seed_linux_libmount(env["SHINKI_EMU_WORK_ROOT"])
     if ci and host == "Darwin":
         run(["brew", "install", *APPLE_PACKAGES.split()])
     # rustup itself must be able to run before the selected toolchain exists.
     run(["rustup", "toolchain", "install", RUST, "--profile", "minimal", "--no-self-update"])
     run(["rustup", "target", "add", "--toolchain", RUST, target], env=env)
-    return env, setup_android(target, env, ci, out) if android else None
+    return env, setup_android(target, env, ci, out) if android else None, cross_macos
 
 
 def cargo_report(path, target, mode):
@@ -194,6 +222,16 @@ def desktop_test(library, runtime, env):
     return test_env
 
 
+def verify_cross_macos(library, env):
+    archs = subprocess.check_output(["xcrun", "lipo", "-archs", library], text=True, env=env)
+    if archs.split() != ["arm64"]:
+        raise RuntimeError(f"expected a thin ARM64 Mach-O image: {library}")
+    exports = subprocess.check_output(["xcrun", "nm", "-gUj", library], text=True, env=env)
+    if "_shinki_emu_query" not in exports.splitlines():
+        raise RuntimeError(f"missing macOS ARM64 ABI query export: {library}")
+    print("Intel cross-build: ARM64 Mach-O and ABI export verified; no ARM64 code executed", flush=True)
+
+
 def probe(library, directories, marker=None):
     import ctypes
 
@@ -237,7 +275,7 @@ def main():
         parser.error("--verify-windows-relink requires the Windows MSVC target")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    env, compiler = prepare(target, args.mode, out)
+    env, compiler, cross_macos = prepare(target, args.mode, out)
     command = ["cargo", "build", "--locked", "--release", "--lib", "--target", target,
                "--manifest-path", "shinki/Cargo.toml", "-p", f"shinki-emu-{PLUGIN}"]
     command.append("--message-format=json")
@@ -252,6 +290,8 @@ def main():
     library, runtime = cargo_report(temporary, target, args.mode)
     if compiler:
         test_android(compiler, target, library)
+    elif cross_macos:
+        verify_cross_macos(library, env)
     else:
         desktop_test(library, runtime, env)
         if args.verify_windows_relink:
