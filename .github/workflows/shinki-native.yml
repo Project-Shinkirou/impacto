@@ -41,21 +41,20 @@ jobs:
           CORE_TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
-          args=()
+          args=(--target "$CORE_TARGET" --mode standalone --out "$RUNNER_TEMP/shinki-native-report")
           if [[ "$CORE_TARGET" == x86_64-pc-windows-msvc ]]; then
             source="$RUNNER_TEMP/impacto-relink-src"
             git worktree add --detach "$source" HEAD
             cd "$source"
             args+=(--verify-windows-relink)
           fi
-          python -B .shinki/core-ci.py --target "$CORE_TARGET" --mode standalone \
-            --out "$RUNNER_TEMP/shinki-native-report" "${args[@]}"
+          python -B .shinki/core-ci.py "${args[@]}"
 
   stage:
     if: inputs.attribution != ''
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@58d00070ebe02030de1cde9e3d91abd696201067
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
     with:
-      corekit-rev: 58d00070ebe02030de1cde9e3d91abd696201067
+      corekit-rev: fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
       runner: ${{ contains(inputs.target, 'windows') && 'windows-2022' || startsWith(inputs.target, 'x86_64-apple') && 'macos-15-intel' || contains(inputs.target, 'apple') && 'macos-15' || 'ubuntu-24.04' }}
       target: ${{ inputs.target }}
       mode: standalone
