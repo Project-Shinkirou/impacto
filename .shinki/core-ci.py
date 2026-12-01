@@ -63,7 +63,7 @@ def windows_environment(env):
     persist("VCToolsRedistDir", redist)
 
 
-def setup_android(target, env, ci):
+def setup_android(target, env, ci, out):
     sdk = env.get("ANDROID_HOME") or env.get("ANDROID_SDK_ROOT")
     ndk = env.get("ANDROID_NDK_HOME") or env.get("ANDROID_NDK_ROOT")
     if ci:
@@ -89,6 +89,17 @@ def setup_android(target, env, ci):
     compiler = ndk / "toolchains/llvm/prebuilt/linux-x86_64/bin"
     env["ANDROID_NDK_HOME"] = str(ndk)
     env[f"CARGO_TARGET_{target.upper().replace('-', '_')}_LINKER"] = str(compiler / f"{target}28-clang")
+    # vcpkg adds the target .pc directories to PKG_CONFIG_PATH for each port.
+    # Disable pkg-config's host default directories as well as inherited paths.
+    pkgconfig = out / "android-pkgconfig-defaults"
+    pkgconfig.mkdir(exist_ok=True)
+    if pkgconfig.is_symlink() or any(pkgconfig.iterdir()):
+        raise RuntimeError(f"expected an empty Android pkg-config defaults directory: {pkgconfig}")
+    env.pop("PKG_CONFIG_PATH", None)
+    env["PKG_CONFIG_LIBDIR"] = str(pkgconfig)
+    keep = env.get("VCPKG_KEEP_ENV_VARS", "").split(";")
+    if "PKG_CONFIG_LIBDIR" not in keep:
+        env["VCPKG_KEEP_ENV_VARS"] = ";".join(filter(None, [*keep, "PKG_CONFIG_LIBDIR"]))
     persist("ANDROID_NDK_HOME", ndk)
     return compiler
 
@@ -125,7 +136,7 @@ def prepare(target, mode, out):
     # rustup itself must be able to run before the selected toolchain exists.
     run(["rustup", "toolchain", "install", RUST, "--profile", "minimal", "--no-self-update"])
     run(["rustup", "target", "add", "--toolchain", RUST, target], env=env)
-    return env, setup_android(target, env, ci) if android else None
+    return env, setup_android(target, env, ci, out) if android else None
 
 
 def cargo_report(path, target, mode):
@@ -208,7 +219,11 @@ def probe(library, directories, marker=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="For local Android builds, set CMAKE to a CMake executable that supports "
+        "cxx_std_26 with NDK r30 Clang (for example, the pinned vcpkg CMake 4.4.3).",
+    )
     parser.add_argument("--target", choices=TARGETS, required=True)
     parser.add_argument("--mode", choices=("standalone", "signed-input"), required=True)
     parser.add_argument("--out", required=True, type=Path)
