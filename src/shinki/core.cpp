@@ -789,7 +789,7 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
                     ShinkiEmuError* e) noexcept {
   if (out) *out = {};
   return Guard(e, [&]() -> ShinkiEmuStatus {
-    if (!r || !out || r->header.size != sizeof(*r) || r->header.version != 3 ||
+    if (!r || !out || r->header.size < sizeof(*r) || r->header.version != 3 ||
         !r->session_epoch || r->host.header.size != sizeof(r->host) ||
         r->host.header.version != 3 || !r->host.cancellation.is_cancelled ||
         r->configuration_count > ShinkiEmuMAX_CONFIG_FIELDS ||
