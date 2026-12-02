@@ -27,10 +27,10 @@ void Configure() {
       TryGetMember<float>("LayFileTexYMultiplier").value_or(1.0f);
 
   ScreenCaptureCount = TryGetMember<size_t>("ScreenCaptureCount").value_or(0);
-  TryGetMember<bool>("UseMoviePriority", UseMoviePriority);
-  TryGetMember<bool>("UseWaveEffects", UseWaveEffects);
+  UseMoviePriority = TryGetMember<bool>("UseMoviePriority").value_or(false);
+  UseWaveEffects = TryGetMember<bool>("UseWaveEffects").value_or(false);
 
-  TryGetMember<int>("PlatformId", PlatformId);
+  PlatformId = TryGetMember<int>("PlatformId").value_or(0);
 
   HasInit = true;
 }
