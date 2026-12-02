@@ -381,9 +381,7 @@ void BaseWindow::ApplyWindowSettings() {
   WindowWidth = config.ResolutionWidth;
   WindowHeight = config.ResolutionHeight;
 #ifdef IMPACTO_SHINKI_EMU
-  SDL_SetWindowSize(SDLWindow, 1920, 1080);
-  WindowWidth = 1920;
-  WindowHeight = 1080;
+  SDL_SetWindowSize(SDLWindow, WindowWidth, WindowHeight);
   RecreateFBOs = true;
   Update();
   return;

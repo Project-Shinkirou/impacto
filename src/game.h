@@ -56,7 +56,7 @@ enum class DrawComponentType : uint8_t {
 };
 
 void Init();
-void InitGameProfile();
+void InitGameProfile(bool profileConfigured = false);
 void Shutdown();
 
 void Update(float dt);

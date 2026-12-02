@@ -1,4 +1,8 @@
 root.GameDefinitions = {
+  ["cc-steam"] = {
+    Name = "CHAOS;CHILD (Steam)",
+    GameProfile = root.BasePaths.RootProfilesDir .. "/cc-steam/game.lua",
+  },
   chlcc = {
     Name = "CHAOS;HEAD Love Chu☆Chu!",
     LauncherOrderId = 0,

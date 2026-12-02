@@ -1,0 +1,4 @@
+#pragma once
+inline constexpr char ShinkiGameDefinitions[] = R"impacto(
+@IMPACTO_GAME_DEFINITIONS@
+)impacto";

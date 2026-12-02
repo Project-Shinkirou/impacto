@@ -318,9 +318,6 @@ void ConfigureGameProfile() {
     }
     RunLuaScript(patchProfilePathItr->second.c_str());
   }
-#ifdef IMPACTO_SHINKI_EMU
-  Shinki::ConfigureProfile();
-#endif
   ImpLog(LogLevel::Info, LogChannel::Profile,
          "Profile for {:s} loaded successfully.\n",
          UserConfig::GetActiveGame());

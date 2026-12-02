@@ -1346,6 +1346,9 @@ if(IMPACTO_SHINKI_EMU)
     elseif(NOT IMPACTO_SHINKI_EMU_STATIC)
         set_target_properties(impacto PROPERTIES PREFIX "")
     endif()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gamedefinitions.lua")
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/gamedefinitions.lua" IMPACTO_GAME_DEFINITIONS)
+    configure_file(src/shinki/game_definitions.h.in include/shinki_game_definitions.h @ONLY)
     target_include_directories(impacto PRIVATE "${SHINKI_EMU_ABI_INCLUDE_DIR}")
     install(FILES LICENSE THIRDPARTY.md DESTINATION .)
 elseif(ANDROID)
@@ -1584,6 +1587,7 @@ endif ()
 # asset install
 
 if (IMPACTO_SHINKI_EMU)
+    install(FILES gamedefinitions.lua DESTINATION Resources)
     install(DIRECTORY profiles resources DESTINATION Resources
         PATTERN ".gitkeep" EXCLUDE)
     install(DIRECTORY src/shaders DESTINATION Resources/src

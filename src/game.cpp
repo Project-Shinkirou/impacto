@@ -119,9 +119,11 @@ void Init() {
 #endif
 }
 
-void InitGameProfile() {
-  Profile::ConfigureGameProfile();
-  Profile::Game::Configure();
+void InitGameProfile(bool profileConfigured) {
+  if (!profileConfigured) {
+    Profile::ConfigureGameProfile();
+    Profile::Game::Configure();
+  }
   Profile::Patch::Configure();
 
   Window->ApplyWindowSettings();

@@ -203,7 +203,7 @@ fn build() -> Result<()> {
     };
     require_file(&library)?;
     let resources = stage.join("Resources");
-    for path in ["profiles/cc/game.lua", "src/shaders", "resources"] {
+    for path in ["gamedefinitions.lua", "profiles", "src/shaders", "resources"] {
         if !resources.join(path).exists() {
             return Err(format!("native Impacto install omitted Resources/{path}").into());
         }

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: ISC
 #include "shinki_emu.h"
+#include "shinki_game_definitions.h"
 #include "../impacto.h"
 #include "../game.h"
+#include "../io/cpkarchive.h"
+#include "../io/physicalfilestream.h"
 #include "../log.h"
 #include "../inputsystem.h"
 #include "../workqueue.h"
@@ -29,6 +32,7 @@
 #include <algorithm>
 #include <array>
 #include <fstream>
+#include <functional>
 #include <utf8cpp/utf8.h>
 #include <atomic>
 #include <chrono>
@@ -50,7 +54,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
-#elif defined(__APPLE__) || defined(__ANDROID__)
+#else
 #include <dlfcn.h>
 #endif
 
@@ -105,14 +109,15 @@ ShinkiEmuStatus Guard(ShinkiEmuError* e, F&& f) noexcept {
 }
 struct Cancelled {};
 struct Settings {
-  fs::path assets, resources, saves, movie_order;
-  bool backups = true;
+  fs::path assets, profiles, resources, saves, movie_order;
+  std::string profile;
+  bool backups = false;
 };
 struct Frame {
   std::atomic<size_t> references{1};
-  std::vector<uint8_t> pixels = std::vector<uint8_t>(1920 * 1080 * 4);
+  std::vector<uint8_t> pixels;
   uint64_t generation = 0, timestamp = 0;
-  uint32_t width = 1920, height = 1080;
+  uint32_t width = 0, height = 0;
 };
 void RetainFrame(Frame* frame) noexcept {
   frame->references.fetch_add(1, std::memory_order_relaxed);
@@ -151,6 +156,7 @@ struct Session {
   std::thread worker;
   std::mutex mutex;
   std::condition_variable ready;
+  ShinkiEmuSurfaceInfo initialSurface{};
   bool initialized = false, done = false;
   uint32_t status = ShinkiEmuSESSION_WAITING;
   ShinkiEmuError failure{};
@@ -232,39 +238,79 @@ bool IsMpk(fs::path const& path) {
                     header.begin()) &&
          (header[8] || header[9] || header[10] || header[11]);
 }
-void ValidateAssets(Settings const& s) {
-  for (auto name :
-       {"script.mpk", "system.mpk", "bg1.mpk", "bg2.mpk", "voice.mpk",
-        "bgm.mpk", "se.mpk", "sysse.mpk", "mask.mpk", "chara.mpk"}) {
-    if (!IsMpk(s.assets / name))
-      throw std::invalid_argument(
-          std::string("Missing or unsupported native MPK v2 archive: ") + name);
+bool IsSc3(std::string_view bytes) {
+  return bytes == std::string_view("SC3\0", 4);
+}
+fs::path GameRoot(fs::path path) {
+  return fs::is_regular_file(path) ? path.parent_path() : path;
+}
+std::string_view DetectFormat(fs::path const& path) {
+  if (!fs::is_regular_file(path)) return {};
+  if (IsMpk(path)) return "mpk";
+  std::array<char, 4> signature{};
+  std::ifstream probe(path, std::ios::binary);
+  if (!probe.read(signature.data(), signature.size())) return {};
+  std::string_view magic(signature.data(), signature.size());
+  if (IsSc3(magic)) return "sc3";
+  if (magic != "CPK ") return {};
+  std::array<unsigned char, 12> cpkHeader{};
+  if (!probe.read(reinterpret_cast<char*>(cpkHeader.data()), cpkHeader.size()))
+    return {};
+  uint64_t headerSize = 0;
+  for (size_t i = 0; i < 8; ++i)
+    headerSize |= static_cast<uint64_t>(cpkHeader[4 + i]) << (i * 8);
+  if (headerSize < 32 || headerSize > 1024 * 1024 ||
+      fs::file_size(path) < 16 + headerSize)
+    return {};
+
+  Io::Stream* rawStream = nullptr;
+  if (Io::PhysicalFileStream::Create(path.generic_string(), &rawStream) != IoError_OK)
+    return {};
+  std::unique_ptr<Io::Stream> stream(rawStream);
+  Io::VfsArchive* rawArchive = nullptr;
+  if (Io::CpkArchive::Create(stream.get(), &rawArchive) != IoError_OK)
+    return {};
+  stream.release();
+  std::unique_ptr<Io::VfsArchive> archive(rawArchive);
+  size_t attempts = 0;
+  for (auto const& item : archive->IdsToFiles) {
+    auto* entry = item.second;
+    auto const& name = entry->FileName;
+    if (!name.ends_with(".scx") && !name.ends_with(".SCX") &&
+        name.find_first_not_of("0123456789") != std::string::npos)
+      continue;
+    if (++attempts > 16) break;
+    Io::Stream* rawScript = nullptr;
+    if (archive->Open(entry, &rawScript) != IoError_OK)
+      continue;
+    std::unique_ptr<Io::Stream> script(rawScript);
+    if (script->Read(signature.data(), signature.size()) == signature.size() &&
+        IsSc3({signature.data(), signature.size()}))
+      return "cpk";
   }
-  if (s.backups && (!IsMpk(s.assets / "script_bak.mpk") ||
-                    !IsMpk(s.assets / "system_bak.mpk")))
-    throw std::invalid_argument(
-        "use_backup_archives requires script_bak.mpk and system_bak.mpk");
-  if (!fs::is_regular_file(s.resources / "profiles/cc/game.lua") ||
-      !fs::is_regular_file(s.resources / "profiles/cc-steam/game.lua") ||
-      !fs::is_directory(s.resources / "resources/cc") ||
+  return {};
+}
+void ValidateAssets(Settings const& s) {
+  if (!fs::is_directory(s.assets))
+    throw std::invalid_argument("Game data directory does not exist");
+  if (!fs::is_directory(s.profiles) ||
       !fs::is_directory(s.resources / "src/shaders/opengl"))
     throw std::invalid_argument(
-        "resources_root must contain profiles/cc, profiles/cc-steam, "
-        "resources/cc and "
-        "src/shaders/opengl");
+        "Missing core profiles or OpenGL shader resources");
   if (Within(s.saves, s.assets) || Within(s.assets, s.saves) ||
       s.saves == s.assets || Within(s.saves, s.resources) ||
       s.saves == s.resources)
     throw std::invalid_argument(
         "save_root must be isolated from assets and core resources");
 }
-ShinkiEmuSurfaceInfo Surface(uint32_t w = 1920, uint32_t h = 1080) {
+ShinkiEmuSurfaceInfo Surface(uint32_t w, uint32_t h) {
   return {ShinkiEmuSURFACE_CPU,
           ShinkiEmuPIXEL_RGBA8,
           ShinkiEmuCOLOR_SRGB,
           ShinkiEmuALPHA_IGNORED,
           ShinkiEmuROWS_BOTTOM_UP,
-          {1920, 1080},
+          {static_cast<uint32_t>(Profile::Game::DesignWidth),
+           static_cast<uint32_t>(Profile::Game::DesignHeight)},
           {w, h},
           static_cast<uint64_t>(w) * 4};
 }
@@ -386,12 +432,15 @@ void ResetNativeObjects() {
   if (failure) std::rethrow_exception(failure);
 }
 void MountMovieOrder(Session& s) {
-  if (s.settings.movie_order.empty()) {
-    Emit(ShinkiEmuLOG_WARN,
-         "No movie_order supplied. Native movie requests fail explicitly; "
-         "directory ordering is not a movie-ID provider.");
-    return;
-  }
+  if (s.settings.movie_order.empty()) return;
+
+  lua_getglobal(Profile::LuaState, "root");
+  lua_getfield(Profile::LuaState, -1, "ShinkiMovieOrderPath");
+  const char* path = lua_tostring(Profile::LuaState, -1);
+  std::string name = path ? path : "";
+  lua_pop(Profile::LuaState, 2);
+  if (name.empty())
+    throw std::invalid_argument("The selected profile does not define a movie_order mount");
   auto size = fs::file_size(s.settings.movie_order);
   if (!size || size > 1024 * 1024)
     throw std::invalid_argument(
@@ -422,7 +471,6 @@ void MountMovieOrder(Session& s) {
   std::memcpy(data.get(), content.data(), content.size());
   // The virtual filename determines the native CLS base directory. No sidecar
   // is created beside the original media.
-  auto name = (s.settings.assets / "movie/1920x1080.cls").generic_string();
   auto result =
       Io::VfsMountMemory("movie", name, data.release(),
                          static_cast<int64_t>(content.size()), true, false);
@@ -433,47 +481,52 @@ void InitializeNative(Session& s) {
   Shinki::CheckCancellation();
   SDL_SetLogOutputFunction(NativeLog, nullptr);
   SDL_SetLogPriority(SDL_LOG_CATEGORY_APPLICATION, SDL_LOG_PRIORITY_INFO);
+  UserConfig::CommonSettings = {};
   UserConfig::CommonSettings.LoggingToFile = false;
   UserConfig::CommonSettings.LoggingToConsole = true;
   UserConfig::CommonSettings.LogLvl = LogLevel::Info;
   UserConfig::CommonSettings.LogFile.clear();
-  UserConfig::CommonSettings.ResolutionWidth = 1920;
-  UserConfig::CommonSettings.ResolutionHeight = 1080;
   UserConfig::AdvancedSettings = {};
   UserConfig::GameSettings.clear();
   UserConfig::PatchProfileOverride.clear();
   UserConfig::UserConfigPath =
       (s.settings.saves / "userconfig.toml").generic_string();
-  UserConfig::SetActiveGame("cc");
+  UserConfig::SetActiveGame(s.settings.profile);
   UserConfig::ActiveGameSettings() = {};
   UserConfig::ActiveGameSettings().UsePatch = false;
-  UserConfig::ActiveGameSettings().ResolutionWidth = 1920;
-  UserConfig::ActiveGameSettings().ResolutionHeight = 1080;
   UserConfig::ActiveGameSettings().Display = DisplayMode::Windowed;
   Profile::Init();
   auto r = s.settings.resources.generic_string(),
        a = s.settings.assets.generic_string(),
        save = s.settings.saves.generic_string();
   Lua("root.BasePaths={RootInstallDir=" + LuaString(r) + ",RootGamedataDir=" +
-      LuaString(a) + ",RootProfilesDir=" + LuaString(r + "/profiles") +
+      LuaString(a) + ",RootProfilesDir=" +
+      LuaString(s.settings.profiles.generic_string()) +
       ",RootPatchesDir=\"\",RootSavesDir=" + LuaString(save) + "}");
+  Lua(s.settings.backups ? "root.UseBackupArchives=true"
+                         : "root.UseBackupArchives=false");
+  Lua(ShinkiGameDefinitions);
   lua_getglobal(Profile::LuaState, "root");
   Profile::BasePaths::Configure();
+  Profile::GameDefinition::Configure();
   lua_pop(Profile::LuaState, 1);
-  Profile::GameDefinitions.clear();
-  Profile::GameDefinitions["cc"] = {
-      .GameProfile = r + "/profiles/cc-steam/game.lua", .Name = "CHAOS;CHILD"};
+  Profile::ConfigureGameProfile();
+  Profile::Game::Configure();
+  if (!(Profile::Game::DesignWidth >= 1 && Profile::Game::DesignWidth <= 8192 &&
+        Profile::Game::DesignHeight >= 1 && Profile::Game::DesignHeight <= 8192))
+    throw std::runtime_error("Invalid profile canvas dimensions");
+  UserConfig::CommonSettings.ResolutionWidth =
+      static_cast<int>(Profile::Game::DesignWidth);
+  UserConfig::CommonSettings.ResolutionHeight =
+      static_cast<int>(Profile::Game::DesignHeight);
   Shinki::CheckCancellation();
   Game::ShouldQuit = false;
   Game::Init();
   Shinki::CheckCancellation();
-  Game::InitGameProfile();
+  Game::InitGameProfile(true);
   MountMovieOrder(s);
   Shinki::CheckCancellation();
-  Emit(ShinkiEmuLOG_WARN,
-       "CC upstream profile has no native save implementation; save/load "
-       "acceptance is unavailable. Backup archives are not a patch "
-       "compatibility guarantee.");
+
 }
 void Run(Session* s) noexcept {
   NativeSession = s;
@@ -481,6 +534,7 @@ void Run(Session* s) noexcept {
     InitializeNative(*s);
     {
       std::lock_guard lock(s->mutex);
+      s->initialSurface = Surface(Window->WindowWidth, Window->WindowHeight);
       s->initialized = true;
       s->status =
           s->suspended ? ShinkiEmuSESSION_PAUSED : ShinkiEmuSESSION_RUNNING;
@@ -532,7 +586,8 @@ void Run(Session* s) noexcept {
   } catch (Cancelled const&) {
   } catch (std::exception const& ex) {
     std::lock_guard lock(s->mutex);
-    Error(&s->failure, ShinkiEmuCORE_ERROR, "impacto.native", ex.what());
+    Error(&s->failure, ShinkiEmuCORE_ERROR, "impacto.native",
+          s->settings.profile + ": " + ex.what());
     s->status = ShinkiEmuSESSION_FAILED;
     Emit(ShinkiEmuLOG_ERROR, ex.what());
   } catch (...) {
@@ -594,15 +649,48 @@ ShinkiEmuStatus Initialize(ShinkiEmuDiagnostics const* d,
     return ShinkiEmuOK;
   });
 }
+struct ProfileOptions {
+  std::vector<std::pair<std::string, std::string>> entries;
+  std::vector<ShinkiEmuBytes> ids, labels;
+
+  ProfileOptions() {
+    std::unique_ptr<lua_State, decltype(&lua_close)> lua(luaL_newstate(), lua_close);
+    if (!lua) throw std::bad_alloc();
+    auto* state = lua.get();
+    if (luaL_dostring(state, "root={BasePaths={RootProfilesDir='',RootPatchesDir=''}}") ||
+        luaL_dostring(state, ShinkiGameDefinitions))
+      throw std::runtime_error(lua_tostring(state, -1));
+    lua_getglobal(state, "root");
+    lua_getfield(state, -1, "GameDefinitions");
+    lua_pushnil(state);
+    while (lua_next(state, -2)) {
+      auto id = std::string(lua_tostring(state, -2));
+      lua_getfield(state, -1, "Name");
+      const char* name = lua_tostring(state, -1);
+      entries.emplace_back(id, name ? name : id);
+      lua_pop(state, 2);
+    }
+    std::sort(entries.begin(), entries.end());
+    ids.push_back(Bytes("unset"));
+    labels.push_back(Bytes("Select a game profile"));
+    for (auto const& [id, label] : entries) {
+      ids.push_back(Bytes(id));
+      labels.push_back(Bytes(label));
+    }
+  }
+};
+ProfileOptions const& Profiles() {
+  static ProfileOptions const options;
+  return options;
+}
 ShinkiEmuStatus Describe(ShinkiEmuDescriptor* out, ShinkiEmuError* e) noexcept {
   return Guard(e, [&]() -> ShinkiEmuStatus {
     if (!out) throw std::invalid_argument("Null descriptor");
-    static ShinkiEmuBytes choices[] = {Bytes("cc")};
-    static ShinkiEmuBytes formats[] = {Bytes("mpk")};
+    static ShinkiEmuBytes formats[] = {Bytes("mpk"), Bytes("sc3"), Bytes("cpk")};
     static auto fields = [] {
       std::array<ShinkiEmuConfigField, 6> f{
-          Field("profile", "Native game profile", ShinkiEmuVALUE_ENUM, "cc"),
-          Field("assets_root", "CC USRDIR (empty: game/USRDIR)",
+          Field("profile", "Native game profile", ShinkiEmuVALUE_ENUM, "unset"),
+          Field("assets_root", "Game data directory (empty: imported directory)",
                 ShinkiEmuVALUE_STRING, "", ShinkiEmuCONFIG_FLAG_DIRECTORY_PATH),
           Field("resources_root", "Resource root (empty: core/Resources)",
                 ShinkiEmuVALUE_STRING, "", ShinkiEmuCONFIG_FLAG_DIRECTORY_PATH),
@@ -612,10 +700,10 @@ ShinkiEmuStatus Describe(ShinkiEmuDescriptor* out, ShinkiEmuError* e) noexcept {
                 ShinkiEmuVALUE_BOOL),
           Field("movie_order", "Verified movie ID order (native CLS)",
                 ShinkiEmuVALUE_STRING, "", ShinkiEmuCONFIG_FLAG_FILE_PATH)};
-      f[0].choices = choices;
-      f[0].choice_labels = choices;
-      f[0].choice_count = 1;
-      f[4].default_value.integer = 1;
+      auto const& profiles = Profiles();
+      f[0].choices = profiles.ids.data();
+      f[0].choice_labels = profiles.labels.data();
+      f[0].choice_count = profiles.ids.size();
       f[4].max_bytes = 0;
       return f;
     }();
@@ -625,7 +713,7 @@ ShinkiEmuStatus Describe(ShinkiEmuDescriptor* out, ShinkiEmuError* e) noexcept {
             Bytes("0.1.0"),
             ShinkiEmuCAP_CPU_SURFACE,
             formats,
-            1,
+            std::size(formats),
             fields.data(),
             fields.size(),
             Bytes("Impacto"),
@@ -639,12 +727,23 @@ ShinkiEmuStatus Probe(ShinkiEmuBytes game, ShinkiEmuProbeResult* out,
   return Guard(e, [&]() -> ShinkiEmuStatus {
     if (!out) throw std::invalid_argument("Null probe result");
     *out = {};
-    fs::path p = Absolute(Text(game));
-    if (fs::is_regular_file(p)) p = p.parent_path();
-    if (fs::is_directory(p / "USRDIR")) p /= "USRDIR";
-    for (auto name : {"script.mpk", "system.mpk", "bg1.mpk", "voice.mpk"})
-      if (!IsMpk(p / name)) return ShinkiEmuNO_MATCH;
-    *out = {Bytes("chaos-child"), Bytes("mpk"), 9900, 0};
+    auto p = GameRoot(Absolute(Text(game)));
+    if (!fs::is_directory(p)) return ShinkiEmuNO_MATCH;
+    std::string_view format;
+    for (auto const& entry : fs::directory_iterator(p)) {
+      format = DetectFormat(entry.path());
+      if (!format.empty()) break;
+      if (!entry.is_directory() || entry.is_symlink()) continue;
+      for (auto const& child : fs::directory_iterator(entry.path())) {
+        format = DetectFormat(child.path());
+        if (!format.empty()) break;
+      }
+      if (!format.empty()) break;
+    }
+    if (format.empty()) return ShinkiEmuNO_MATCH;
+    static thread_local std::string identity;
+    identity = "mages-" + std::to_string(std::hash<fs::path>{}(p));
+    *out = {Bytes(identity), Bytes(format), 8500, 0};
     return ShinkiEmuOK;
   });
 }
@@ -675,17 +774,15 @@ fs::path DefaultResourceRoot() {
       !info.dli_fname || !fs::path(info.dli_fname).is_absolute())
     throw std::invalid_argument("Cannot locate the installed Android core");
   return fs::path(info.dli_fname).parent_path() / "Resources";
-#elif defined(__APPLE__)
+#else
   Dl_info info{};
   if (!dladdr(reinterpret_cast<const void*>(&DefaultResourceRoot), &info) || !info.dli_fname)
-    throw std::invalid_argument("Cannot locate the Apple core resource bundle");
+    throw std::invalid_argument("Cannot locate the core resource directory");
   auto root = fs::absolute(fs::path(info.dli_fname)).parent_path();
 #if defined(SHINKI_EMU_STATIC_CORE)
   root /= "cores/impacto";
 #endif
   return fs::weakly_canonical(root / "Resources");
-#else
-  throw std::invalid_argument("resources_root is required on this platform");
 #endif
 }
 ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
@@ -705,8 +802,7 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
     if (r->window.focused > 1 || r->window.suspended > 1)
       throw std::invalid_argument("Invalid initial host window state");
     s->suspended = r->window.suspended != 0;
-    fs::path game = Absolute(Text(r->game_path));
-    if (fs::is_regular_file(game)) game = game.parent_path();
+    auto game = GameRoot(Absolute(Text(r->game_path)));
     s->settings.assets =
         fs::is_directory(game / "USRDIR") ? game / "USRDIR" : game;
     std::set<std::string> seen;
@@ -721,8 +817,9 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
           throw std::invalid_argument("Expected boolean use_backup_archives");
         s->settings.backups = v.integer != 0;
       } else if (id == "profile") {
-        if (v.kind != ShinkiEmuVALUE_ENUM || Text(v.text) != "cc")
-          throw std::invalid_argument("Only native profile=cc is supported");
+        if (v.kind != ShinkiEmuVALUE_ENUM)
+          throw std::invalid_argument("Expected a game profile ID");
+        s->settings.profile = Text(v.text);
       } else {
         if (v.kind != ShinkiEmuVALUE_STRING)
           throw std::invalid_argument("Expected string path configuration");
@@ -739,11 +836,18 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
           throw std::invalid_argument("Unknown configuration field: " + id);
       }
     }
+    if (s->settings.profile.empty() || s->settings.profile == "unset")
+      return Error(e, ShinkiEmuINVALID_ARGUMENT, "SHINKI_EMU_CORE_CONFIG_REQUIRED",
+                   "Select a game profile in the game's engine options.");
+    if (std::none_of(Profiles().entries.begin(), Profiles().entries.end(),
+                     [&](auto const& entry) { return entry.first == s->settings.profile; }))
+      throw std::invalid_argument("Unknown game profile: " + s->settings.profile);
     if (s->settings.saves.empty())
       throw std::invalid_argument(
           "save_root is required; native saves must be isolated");
-    if (s->settings.resources.empty())
-      s->settings.resources = DefaultResourceRoot();
+    auto package = DefaultResourceRoot();
+    s->settings.profiles = package / "profiles";
+    if (s->settings.resources.empty()) s->settings.resources = package;
     ValidateAssets(s->settings);
     for (auto& frame : s->frames) frame = FrameRef(new Frame());
     fs::create_directories(s->settings.saves);
@@ -774,7 +878,7 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
       }
       return Error(e, ShinkiEmuCANCELLED, "impacto.cancelled", "Open cancelled");
     }
-    *out = {s.get(), 1, 1, Surface()};
+    *out = {s.get(), 1, 1, s->initialSurface};
     s.release();
     return ShinkiEmuOK;
   });
@@ -1031,27 +1135,11 @@ std::string ResolveResource(std::string const& path) {
     return (NativeSession->settings.resources / "src" / p).generic_string();
   return path;
 }
-void ConfigureProfile() {
-  CheckCancellation();
-  auto const& settings = NativeSession->settings;
-  auto a = settings.assets.generic_string();
-  auto archive = [&](std::string_view name) {
-    return LuaString(a + "/" + std::string(name));
-  };
-  std::string script = settings.backups ? "script_bak.mpk" : "script.mpk",
-              system = settings.backups ? "system_bak.mpk" : "system.mpk";
-  Lua("root.Vfs.Mounts={script={" + archive(script) + "},system={" +
-      archive(system) + "},bg={" + archive("bg1.mpk") + "," +
-      archive("bg2.mpk") + "}," + "bgm={" + archive("bgm.mpk") + "},se={" +
-      archive("se.mpk") + "},sysse={" + archive("sysse.mpk") + "},voice={" +
-      archive("voice.mpk") + "}," + "chara={" + archive("chara.mpk") +
-      "},mask={" + archive("mask.mpk") + "}}");
-}
 void CaptureFrame(int width, int height) {
   CheckCancellation();
   auto& s = *NativeSession;
-  if (width != 1920 || height != 1080)
-    throw std::runtime_error("Unexpected hidden CC framebuffer extent");
+  if (width <= 0 || height <= 0)
+    throw std::runtime_error("Invalid native framebuffer extent");
   Frame* target = nullptr;
   {
     std::lock_guard lock(s.mutex);
@@ -1065,6 +1153,7 @@ void CaptureFrame(int width, int height) {
     }
     if (!target) return;
   }
+  target->pixels.resize(static_cast<size_t>(width) * height * 4);
   GLC::BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
   glReadBuffer(GL_BACK);
   glPixelStorei(GL_PACK_ALIGNMENT, 1);

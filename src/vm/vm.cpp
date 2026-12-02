@@ -170,7 +170,7 @@ void Init() {
 
   bool res =
       LoadScript(Profile::Vm::StartScriptBuffer, Profile::Vm::StartScript);
-  if (Profile::Vm::UseMsbStrings) {
+  if (res && Profile::Vm::UseMsbStrings) {
     res = LoadMsb(Profile::Vm::StartScriptBuffer,
                   Profile::Vm::UseSeparateMsbArchive
                       ? Profile::Vm::StartScript
@@ -188,7 +188,9 @@ void Init() {
   }
 #ifdef IMPACTO_SHINKI_EMU
   if (!res) {
-    throw std::runtime_error("Native CC startup script could not be loaded");
+    throw std::runtime_error(fmt::format(
+        "Could not load startup script or message data (script ID {})",
+        Profile::Vm::StartScript));
   }
 #endif
 
