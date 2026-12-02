@@ -1057,6 +1057,7 @@ ShinkiEmuStatus GetFrame(ShinkiEmuSession handle, ShinkiEmuFrameIdentity previou
     std::lock_guard lock(s->mutex);
     if (!s->frame) {
       out->state = ShinkiEmuFRAME_PENDING;
+      out->identity = {s->epoch, 1, 0};
       return ShinkiEmuOK;
     }
     auto const& f = s->frame;
