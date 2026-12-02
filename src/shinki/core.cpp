@@ -431,14 +431,8 @@ void ResetNativeObjects() {
   Input::ClearTouch();
   if (failure) std::rethrow_exception(failure);
 }
-void MountMovieOrder(Session& s) {
+void MountMovieOrder(Session& s, std::string const& name) {
   if (s.settings.movie_order.empty()) return;
-
-  lua_getglobal(Profile::LuaState, "root");
-  lua_getfield(Profile::LuaState, -1, "ShinkiMovieOrderPath");
-  const char* path = lua_tostring(Profile::LuaState, -1);
-  std::string name = path ? path : "";
-  lua_pop(Profile::LuaState, 2);
   if (name.empty())
     throw std::invalid_argument("The selected profile does not define a movie_order mount");
   auto size = fs::file_size(s.settings.movie_order);
@@ -511,6 +505,7 @@ void InitializeNative(Session& s) {
   Profile::GameDefinition::Configure();
   lua_pop(Profile::LuaState, 1);
   Profile::ConfigureGameProfile();
+  auto movieMountPath = Profile::TryGetMember<std::string>("ShinkiMovieOrderPath").value_or("");
   Profile::Game::Configure();
   if (!(Profile::Game::DesignWidth >= 1 && Profile::Game::DesignWidth <= 8192 &&
         Profile::Game::DesignHeight >= 1 && Profile::Game::DesignHeight <= 8192))
@@ -524,7 +519,7 @@ void InitializeNative(Session& s) {
   Game::Init();
   Shinki::CheckCancellation();
   Game::InitGameProfile(true);
-  MountMovieOrder(s);
+  MountMovieOrder(s, movieMountPath);
   Shinki::CheckCancellation();
 
 }
