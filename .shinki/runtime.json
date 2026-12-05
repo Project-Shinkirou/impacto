@@ -1,0 +1,10 @@
+{
+  "display_name": "impacto",
+  "android_context": "optional",
+  "implementations": [
+    {
+      "plugin_id": "impacto",
+      "family_id": "mages"
+    }
+  ]
+}
