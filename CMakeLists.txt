@@ -14,7 +14,6 @@ endif()
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" APP_VERSION)
 string(STRIP "${APP_VERSION}" APP_VERSION)
-string(REGEX REPLACE "\\.$" "" APP_VERSION "${APP_VERSION}")
 
 project("impacto" VERSION ${APP_VERSION})
 option(IMPACTO_SHINKI_EMU "Build the ShinkiEMU C ABI v3 shared core" OFF)
@@ -120,7 +119,6 @@ set(Impacto_Src
     src/profile/hud/loadingdisplay.cpp
     src/profile/hud/datedisplay.cpp
     src/profile/hud/tipsnotification.cpp
-    src/profile/hud/achievementnotification.cpp
 
     src/profile/ui/commonmenu.cpp
     src/profile/ui/systemmenu.cpp
@@ -134,6 +132,7 @@ set(Impacto_Src
     src/profile/ui/extramenus.cpp
     src/profile/ui/trophymenu.cpp
     src/profile/ui/helpmenu.cpp
+    src/profile/overlay/helpmenu.cpp
     src/profile/ui/gamespecific.cpp
     src/profile/ui/buttonprompticons.cpp
 
@@ -286,7 +285,6 @@ set(Impacto_Src
     src/hud/skipicondisplay.cpp
     src/hud/waiticondisplay.cpp
     src/hud/tipsnotification.cpp
-    src/hud/achievementnotification.cpp
 
     src/hud/cc/dialoguebox.cpp
     src/hud/cc/nametagdisplay.cpp
@@ -499,7 +497,6 @@ set(Impacto_Header
     src/profile/hud/loadingdisplay.h
     src/profile/hud/datedisplay.h
     src/profile/hud/tipsnotification.h
-    src/profile/hud/achievementnotification.h
 
     src/profile/ui/commonmenu.h
     src/profile/ui/systemmenu.h
@@ -513,6 +510,7 @@ set(Impacto_Header
     src/profile/ui/extramenus.h
     src/profile/ui/trophymenu.h
     src/profile/ui/helpmenu.h
+    src/profile/overlay/helpmenu.h
     src/profile/ui/gamespecific.h
     src/profile/ui/buttonprompticons.h
 
@@ -655,7 +653,6 @@ set(Impacto_Header
     src/hud/skipicondisplay.h
     src/hud/waiticondisplay.h
     src/hud/tipsnotification.h
-    src/hud/achievementnotification.h
 
     src/hud/cc/dialoguebox.h
     src/hud/cc/nametagdisplay.h
@@ -1155,8 +1152,39 @@ if (NOT DEFINED IMPACTO_DISABLE_IMGUI)
 
     list(APPEND Impacto_Src src/debugmenu.cpp)
     list(APPEND Impacto_Header src/debugmenu.h)
-    list(APPEND Impacto_Src src/overlay.cpp)
-    list(APPEND Impacto_Header src/overlay.h)
+
+    list(APPEND Impacto_Src
+        src/profile/overlay/overlay.cpp
+
+        src/overlay/overlay.cpp
+        src/overlay/updater.cpp
+        src/overlay/utils.cpp
+
+        src/overlay/aboutpage.cpp
+        src/overlay/achievementspage.cpp
+        src/overlay/enhancementspage.cpp
+        src/overlay/helppage.cpp
+        src/overlay/settingspage.cpp
+
+        src/overlay/notification/toastnotification.cpp
+        src/overlay/notification/achievementnotification.cpp
+    )
+    list(APPEND Impacto_Header
+        src/profile/overlay/overlay.h
+
+        src/overlay/overlay.h
+        src/overlay/updater.h
+        src/overlay/utils.h
+
+        src/overlay/aboutpage.h
+        src/overlay/achievementspage.h
+        src/overlay/enhancementspage.h
+        src/overlay/helppage.h
+        src/overlay/settingspage.h
+
+        src/overlay/notification/toastnotification.h
+        src/overlay/notification/achievementnotification.h
+    )
 
     if (NOT DEFINED IMPACTO_DISABLE_OPENGL)
         list(APPEND imgui_src
@@ -1185,6 +1213,8 @@ if (NOT DEFINED IMPACTO_DISABLE_IMGUI)
         PRIVATE ${SDL3_INCLUDE_DIRS}
     )
 
+
+    target_compile_definitions(imgui PUBLIC IMGUI_DEFINE_MATH_OPERATORS)
 
     if (NX)
         target_compile_definitions(imgui PRIVATE IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS=1)
@@ -1324,6 +1354,20 @@ if (NOT DEFINED IMPACTO_DISABLE_DX9)
     )
 endif ()
 
+if (APPLE)
+    list(APPEND Impacto_Src
+        macos/renderer/window.mm
+    )
+    set_source_files_properties(
+        macos/renderer/window
+        PROPERTIES
+        SKIP_PRECOMPILE_HEADERS ON
+        COMPILE_FLAGS "-std=c++20" 
+    )
+    find_library(COCOA_LIBRARY Cocoa REQUIRED)
+    list(APPEND Impacto_Libs ${COCOA_LIBRARY})
+endif ()
+
 configure_file(src/version.h.in ${PROJECT_BINARY_DIR}/include/version.h)
 
 if(IMPACTO_SHINKI_EMU)
@@ -1377,6 +1421,7 @@ if (APPLE AND NOT IMPACTO_SHINKI_EMU)
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}"
         MACOSX_BUNDLE_GUI_IDENTIFIER "com.committeeofzero.impacto"
         MACOSX_BUNDLE_ICON_FILE "icon.icns"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/macos/Impacto.plist.in"
         INSTALL_RPATH "@executable_path/../Frameworks"
         BUILD_WITH_INSTALL_RPATH TRUE
     )
@@ -1403,7 +1448,7 @@ if (IMPACTO_WARNINGS)
         target_compile_options(impacto PRIVATE -Wall -Wextra -Wno-unused-parameter)
     elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
         message(STATUS "Enabling warnings for MSVC")
-        target_compile_options(impacto PRIVATE /W4 /external:anglebrackets /external:W0 /wd4100 /wd4324 /w15038 /w44388 /w44062)
+        target_compile_options(impacto PRIVATE /W4 /external:anglebrackets /external:W0 /wd4100 /wd4324 /w15038 /w44388 /w44062 /wd4702)
     else ()
         message(WARNING "Unknown compiler, not enabling warnings")
     endif ()

@@ -6,12 +6,23 @@
 #include "profile/subtitle.h"
 #include "log.h"
 
+#ifndef IMPACTO_DISABLE_IMGUI
+#include "overlay/notification/toastnotification.h"
+#endif
+
 namespace Impacto {
 
 enum class RendererType : int {
+  None,
+#ifndef IMPACTO_DISABLE_OPENGL
   OpenGL,
+#endif
+#ifndef IMPACTO_DISABLE_VULKAN
   Vulkan,
+#endif
+#ifndef IMPACTO_DISABLE_DX9
   DirectX9,
+#endif
 };
 
 enum class VideoPlayerType : int {
@@ -21,12 +32,16 @@ enum class VideoPlayerType : int {
 
 enum class AudioBackendType : int {
   None,
+#ifndef IMPACTO_DISABLE_OPENAL
   OpenAL,
+#endif
 };
 
 enum class SubtitleAssBackendType : int {
   None,
+#ifndef IMPACTO_DISABLE_LIBASS
   LibAss,
+#endif
 };
 
 enum class SubtitleTextBackendType : int {
@@ -43,11 +58,17 @@ struct GameConfig {
   std::optional<int> ResolutionHeight;
   std::string PatchProfile;
   bool UsePatch;
+  bool UseVSync = true;
   DisplayMode Display = GetDefaultDispMode();
 };
 struct Config {
   int ResolutionWidth = 1280;
   int ResolutionHeight = 720;
+
+#ifndef IMPACTO_DISABLE_IMGUI
+  Overlay::NotificationType EnabledNotifications =
+      Overlay::NotificationType::All;
+#endif
 
 #ifdef IMPACTO_SHINKI_EMU
   std::string LogFile;
@@ -64,6 +85,7 @@ struct Config {
   bool LoggingToFile = GetDefaultLogToFile();
 #endif
   bool SwapConfirmCancelButtons = false;
+  bool PreferBorderless = false;
 };
 struct AdvancedConfig {
   RendererType ActiveRenderer = RendererType::OpenGL;
@@ -72,6 +94,7 @@ struct AdvancedConfig {
   SubtitleAssBackendType SubtitleAssBackend = SubtitleAssBackendType::LibAss;
   SubtitleTextBackendType SubtitleTextBackend = SubtitleTextBackendType::None;
   SubtitleBmpBackendType SubtitleBmpBackend = SubtitleBmpBackendType::None;
+  bool ForceBorderless = false;
 };
 
 struct CHLCCEnhancements {
@@ -93,6 +116,7 @@ struct EnhancementsConfig {
 };
 
 GameConfig& ActiveGameSettings();
+bool GetEffectiveVSync();
 void WriteUserConfig();
 void RestoreSettingsDefaults();
 

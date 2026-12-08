@@ -10,7 +10,10 @@
 #include "renderer/opengl/glc.h"
 
 #ifndef IMPACTO_DISABLE_IMGUI
-#include "overlay.h"
+#include "overlay/overlay.h"
+#include "overlay/notification/toastnotification.h"
+
+#include "profile/overlay/overlay.h"
 #endif
 
 #include "ui/ui.h"
@@ -34,11 +37,11 @@
 #include "hud/saveicondisplay.h"
 #include "hud/loadingdisplay.h"
 #include "hud/tipsnotification.h"
-#include "hud/achievementnotification.h"
 #include "games/cclcc/systemmenu.h"
 #include "effects/wave.h"
 #include "effects/blur.h"
 #include "effects/mosaic.h"
+#include "userconfig.h"
 
 #include "profile/profile.h"
 #include "profile/game.h"
@@ -90,6 +93,13 @@ static bool PollGameEvent(SDL_Event& event) {
 #endif
 }
 
+static bool UsesCCRenderingRules() {
+  return (Profile::GameSpecific::GameSpecificType ==
+          UI::GameSpecificType::CC) ||
+         (Profile::GameSpecific::GameSpecificType ==
+          UI::GameSpecificType::CCLCC);
+}
+
 void Init() {
   GameStateSecondCounter = SystemSecondCounter = 0.0f;
   SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
@@ -103,6 +113,7 @@ void Init() {
   io.IniFilename = NULL;
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+  io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
   if ((+Profile::Game::GameFeatures & +GameFeature::DebugMenu &&
        +Profile::Game::GameFeatures & +GameFeature::DebugMenuMultiViewport) ||
       +Profile::Game::GameFeatures & +GameFeature::Overlay) {
@@ -126,13 +137,26 @@ void InitGameProfile(bool profileConfigured) {
   }
   Profile::Patch::Configure();
 
-  Window->ApplyWindowSettings();
+#ifdef SDL_PLATFORM_MACOS
+  // MacOS maximize button acts as a fullscreen button
+  SDL_SetWindowResizable(Window->SDLWindow, true);
+#else
+  SDL_SetWindowResizable(Window->SDLWindow, false);
+#endif
+
+  Window->ApplyWindowSettings(true);
   Renderer->Init();
   Io::VfsInit();
 
   InitCursors();
   std::fill(std::begin(DrawComponents), std::end(DrawComponents),
             DrawComponentType::None);
+
+#ifndef IMPACTO_DISABLE_IMGUI
+  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+    Profile::Overlay::Configure();
+  }
+#endif
 
   Profile::ConfigSystem::Configure();
 
@@ -207,9 +231,6 @@ void InitGameProfile(bool profileConfigured) {
     Profile::ExtraMenus::Configure();
     DateDisplay::Init();
     TipsNotification::Init();
-    if (+Profile::Game::GameFeatures & +GameFeature::Achievements) {
-      AchievementNotification::Init();
-    }
     // Default controls
     Vm::Interface::UpdatePADcustomType(0);
 
@@ -219,11 +240,15 @@ void InitGameProfile(bool profileConfigured) {
   }
 
   Profile::ClearProfile();
+
+  SessionPlayTimeSeconds = 0;
 }
 
 void Shutdown() {
 #ifdef IMPACTO_SHINKI_EMU
   if (!Shinki::IsClosing()) Shinki::NativeExit(1);
+#else
+  UserConfig::WriteUserConfig();
 #endif
   if (+Profile::Game::GameFeatures & +GameFeature::Audio) {
     Audio::AudioShutdown();
@@ -253,6 +278,7 @@ void LauncherUpdate(float dt) {
 #ifndef IMPACTO_DISABLE_IMGUI
     ImGui_ImplSDL3_ProcessEvent(&e);
 #endif
+    if (Window->HandleWindowEvents(&e)) continue;
   }
 }
 
@@ -278,6 +304,8 @@ void UpdateGameState(float dt) {
     ScrWork[SW_PLAYTIME] = std::min(ScrWork[SW_PLAYTIME] + 1, maxPlayTime);
     ScrWork[SW_TOTALPLAYTIME] =
         std::min(ScrWork[SW_TOTALPLAYTIME] + 1, maxTotalPlayTime);
+    SessionPlayTimeSeconds = std::min(SessionPlayTimeSeconds + 1,
+                                      static_cast<uint32_t>(maxPlayTime));
 
     UpdateSecondCounter -= 1.0f;
   }
@@ -300,8 +328,7 @@ void UpdateGameState(float dt) {
     UI::CCLCC::DelusionTrigger::GetInstance().UpdateDragging(dt);
   }
   Vm::ChkMesSkip(dt);
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::CC ||
-      Profile::Vm::GameInstructionSet == Vm::InstructionSet::LCCSwitch) {
+  if (UsesCCRenderingRules()) {
     UI::GameSpecific::UpdateCCButtonGuide(dt);
   }
 }
@@ -330,7 +357,7 @@ void UpdateSystem(float dt) {
       }
     }
 
-    if (HandleWindowEvents(&e)) continue;
+    if (Window->HandleWindowEvents(&e)) continue;
 #ifndef IMPACTO_DISABLE_IMGUI
     ImGuiIO& io = ImGui::GetIO();
     const bool isImguiEvent = [&e] {
@@ -381,9 +408,6 @@ void UpdateSystem(float dt) {
     SaveIconDisplay::Update(updateInterval);
     LoadingDisplay::Update(updateInterval);
     DateDisplay::Update(updateInterval);
-    if (+Profile::Game::GameFeatures & +GameFeature::Achievements) {
-      AchievementNotification::Update(updateInterval);
-    }
     if (ScrWork[SW_GAMESTATE] & 5 && !GetFlag(SF_GAMEPAUSE)) {
       UI::GameSpecific::Update(updateInterval);
 
@@ -391,10 +415,8 @@ void UpdateSystem(float dt) {
         if (IsBgWaveEffectActive()) {
           Effects::WaveBG.Update(updateInterval);
         }
-        const bool isCC =
-            Profile::Vm::GameInstructionSet == Vm::InstructionSet::CC ||
-            Profile::Vm::GameInstructionSet == Vm::InstructionSet::LCCSwitch;
-        if (GetFlag(SF_BGEFF1DISP) && (!isCC || ScrWork[SW_EFF_WAVE_ALPHA])) {
+        if (GetFlag(SF_BGEFF1DISP) &&
+            (!UsesCCRenderingRules() || ScrWork[SW_EFF_WAVE_ALPHA])) {
           Effects::WaveEFF.Update(updateInterval);
         }
       }
@@ -455,6 +477,16 @@ void Update(float dt) {
     AutoIconDisplay::Update(dt);
     SkipIconDisplay::Update(dt);
   }
+
+#ifndef IMPACTO_DISABLE_IMGUI
+  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+    Overlay::ToastNotificationHandlerInst.Update(dt);
+  }
+#endif
+
+  if (+Profile::Game::GameFeatures & +GameFeature::Input) {
+    Input::CursorStationaryTime += dt;
+  }
 }
 
 static void RenderMain() {
@@ -463,8 +495,7 @@ static void RenderMain() {
   std::array<bool, MaxFramebuffers + 1> cleared{};
 
   for (uint32_t layer = 0; layer <= Profile::Game::LayerCount; layer++) {
-    if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::CC ||
-        Profile::Vm::GameInstructionSet == Vm::InstructionSet::LCCSwitch) {
+    if (UsesCCRenderingRules()) {
       const int renderTarget = ScrWork[SW_RENDERTARGET + layer];
       if (0 <= renderTarget && renderTarget <= MaxFramebuffers) {
         Renderer->SetFramebuffer(renderTarget);
@@ -574,13 +605,11 @@ static void RenderMain() {
     }
 
     if (Profile::Game::UseWaveEffects) {
-      const bool isCC =
-          Profile::Vm::GameInstructionSet == Vm::InstructionSet::CC ||
-          Profile::Vm::GameInstructionSet == Vm::InstructionSet::LCCSwitch;
-      if (GetFlag(SF_BGEFF1DISP) && (!isCC || ScrWork[SW_EFF_WAVE_ALPHA])) {
+      if (GetFlag(SF_BGEFF1DISP) &&
+          (!UsesCCRenderingRules() || ScrWork[SW_EFF_WAVE_ALPHA])) {
         if (ScrWork[SW_EFF_WAVE_PRI] == static_cast<int>(layer)) {
           std::optional<float> alpha = std::nullopt;
-          if (isCC) {
+          if (UsesCCRenderingRules()) {
             alpha = static_cast<uint32_t>(ScrWork[SW_EFF_WAVE_ALPHA]) / 256.0f;
           }
           Renderer->CaptureScreencap(Screencaptures[0].BgSprite);
@@ -679,10 +708,7 @@ void Render() {
           }
 
           // System menu capture
-          if ((Profile::Vm::GameInstructionSet == Vm::InstructionSet::CC ||
-               Profile::Vm::GameInstructionSet ==
-                   Vm::InstructionSet::LCCSwitch) &&
-              GetFlag(SF_SYSTEMMENUCAPTURE)) {
+          if (UsesCCRenderingRules() && GetFlag(SF_SYSTEMMENUCAPTURE)) {
             Renderer->CaptureScreencap(
                 static_cast<UI::CCLCC::SystemMenu*>(UI::SystemMenuPtr)
                     ->ScreenCap);
@@ -697,12 +723,9 @@ void Render() {
           break;
         }
         case DrawComponentType::Main: {
-          if ((Profile::Vm::GameInstructionSet == Vm::InstructionSet::CC ||
-               Profile::Vm::GameInstructionSet ==
-                   Vm::InstructionSet::LCCSwitch) &&
-              !(!GetFlag(SF_SELECTMODE) ||
-                (GetFlag(SF_SYSTEMMENUCAPTURE) &&
-                 ScrWork[SW_RESTARTMASK] != 0x100))) {
+          if (UsesCCRenderingRules() && !(!GetFlag(SF_SELECTMODE) ||
+                                          (GetFlag(SF_SYSTEMMENUCAPTURE) &&
+                                           ScrWork[SW_RESTARTMASK] != 0x100))) {
             break;
           }
           RenderMain();
@@ -722,9 +745,7 @@ void Render() {
           break;
         }
         case DrawComponentType::SystemIcons: {
-          if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::CC ||
-              Profile::Vm::GameInstructionSet ==
-                  Vm::InstructionSet::LCCSwitch) {
+          if (UsesCCRenderingRules()) {
             UI::GameSpecific::RenderCCButtonGuide();
           }
 
@@ -765,9 +786,6 @@ void Render() {
         menu->Render();
       }
     }
-    if (+Profile::Game::GameFeatures & +GameFeature::Achievements) {
-      AchievementNotification::Render();
-    }
   }
 
   if (+Profile::Game::GameFeatures & +GameFeature::CharacterViewer) {
@@ -787,6 +805,7 @@ void Render() {
   }
 #ifndef IMPACTO_DISABLE_IMGUI
   if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+    Overlay::ToastNotificationHandlerInst.Render();
     Overlay::Show();
   }
 #endif

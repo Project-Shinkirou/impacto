@@ -48,20 +48,17 @@ root.Vm = {
     ScrWorkBgEffStructSize = 30,
     ScrWorkBgEffOffsetStructSize = 18,
     ScrWorkMesStructSize = 7,
-
     MaxLinkedBgBuffers = 2
 };
 
 root.PlatformId = 0x100000; -- switch, important for scripts
 
 include(root.BasePaths.RootProfilesDir .. '/common/animation.lua');
-include(root.BasePaths.RootProfilesDir .. '/common/achievementnotification.lua');
+include(root.BasePaths.RootProfilesDir .. '/common/overlay.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/charset.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/scriptinput.lua');
-include(root.BasePaths.RootProfilesDir .. '/common/scriptvars.lua');
+include(root.BasePaths.RootProfilesDir .. '/common/scriptvars-switch.lua');
 
-include(root.BasePaths.RootProfilesDir .. '/cclcc/scriptinput.lua');
-include(root.BasePaths.RootProfilesDir .. '/cclcc/scriptvars.lua');
 include(root.BasePaths.RootProfilesDir .. '/cclcc-switch/scriptvars.lua');
 include(root.BasePaths.RootProfilesDir .. '/cclcc-switch/sprites.lua');
 include(root.BasePaths.RootProfilesDir .. '/cclcc/savedata.lua');

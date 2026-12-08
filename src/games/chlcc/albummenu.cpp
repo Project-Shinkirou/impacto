@@ -96,6 +96,7 @@ void AlbumMenu::Init() {
 void AlbumMenu::Show() {
   if (State != Shown) {
     if (State != Showing) {
+      ShowButtonPrompt = true;
       MenuTransition.StartIn();
       SelectAnimation.StartIn(true);
     };
@@ -140,11 +141,13 @@ void AlbumMenu::Render() {
   if (MenuTransition.Progress < 0.22f) return;
 
   DrawPage();
-  CgViewerGroup->Render();
   // show only when CGViewer is hidden, hiding, showing
   if (!CgViewerWidget->IsShown()) {
     CommonMenu::DrawButtonPrompt(ButtonGuide, ButtonGuidePos);
   }
+  CgViewerGroup->Render();
+
+  if (!ShowButtonPrompt) return;
   if (CgViewerWidget->IsFadingBetweenVariations() &&
       CgViewerWidget->IsOnLastVariation()) {
     float progress = CgViewerWidget->GetVariationFadeProgress();
@@ -152,15 +155,19 @@ void AlbumMenu::Render() {
 
     UI::DrawButtonPrompt(CgViewerButtonGuideVariation, CgViewerButtonGuidePos,
                          glm::vec4(1.0f, 1.0f, 1.0f, alpha));
-    UI::DrawButtonPrompt(CgViewerButtonGuideNoVariation, CgViewerButtonGuidePos,
+    UI::DrawButtonPrompt(CgViewerButtonGuideNoVariation,
+                         CgViewerButtonGuideNoVariationPos,
                          glm::vec4(1.0f, 1.0f, 1.0f, 1.0f - alpha));
   } else {
     float alpha = glm::smoothstep(0.0f, 1.0f, 1.0f - ButtonGuideFade.Progress);
-    const ButtonPrompt& prompt = CgViewerWidget->IsOnLastVariation()
+    const bool isOnLastVariation = CgViewerWidget->IsOnLastVariation();
+    const ButtonPrompt& prompt = isOnLastVariation
                                      ? CgViewerButtonGuideNoVariation
                                      : CgViewerButtonGuideVariation;
-    UI::DrawButtonPrompt(prompt, CgViewerButtonGuidePos,
-                         glm::vec4(1.0f, 1.0f, 1.0f, alpha));
+    const glm::vec2& position = isOnLastVariation
+                                    ? CgViewerButtonGuideNoVariationPos
+                                    : CgViewerButtonGuidePos;
+    UI::DrawButtonPrompt(prompt, position, glm::vec4(1.0f, 1.0f, 1.0f, alpha));
   }
 }
 
@@ -177,6 +184,9 @@ void AlbumMenu::UpdateInput(float dt) {
       } else {
         SetFlag(SF_ALBUMEND, true);
       }
+    }
+    if (PADinputButtonWentDown & PAD1L1) {
+      ShowButtonPrompt = !ShowButtonPrompt;
     }
     const auto updatePage = [&](int nextPage) {
       PrevPage = CurrentPage;
