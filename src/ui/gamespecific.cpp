@@ -15,6 +15,8 @@
 #include "../games/cclcc/delusiontrigger.h"
 #include "../games/cclcc/yesnotrigger.h"
 #include "../games/cclcc/mapsystem.h"
+#include "../games/sghd/phone.h"
+#include "../games/sg0/phone.h"
 
 #include "../background2d.h"
 #include "../inputsystem.h"
@@ -49,6 +51,8 @@ void Init() {
       break;
     case GameSpecificType::Dash:
       break;
+    case GameSpecificType::SGHD:
+    case GameSpecificType::SG0:
     case GameSpecificType::None:
       break;
   }
@@ -65,10 +69,26 @@ void NonGameplayUpdate(float dt) {
     case GameSpecificType::RNE:
     case GameSpecificType::CC:
     case GameSpecificType::CCLCC:
+    case GameSpecificType::SGHD:
+    case GameSpecificType::SG0:
     case GameSpecificType::None:
       break;
   }
   return;
+}
+
+void UpdateInput(float dt) {
+  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SGHD &&
+      (ScrWork[SW_GAMESTATE] & 5) && !GetFlag(SF_GAMEPAUSE))
+    SGHD::Phone::UpdateSceneMouse();
+  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0) SG0::Phone::UpdateInput();
+}
+
+bool SceneInputTaken() {
+  // STEINS;GATE: flag 2610 is up while the player drives the phone
+  // STEINS;GATE 0: flag 2600 while the phone is open
+  return (Profile::GameSpecific::GameSpecificType == GameSpecificType::SGHD && GetFlag(2610)) ||
+         (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0 && SG0::Phone::InputTaken());
 }
 
 void Update(float dt) {
@@ -94,6 +114,12 @@ void Update(float dt) {
       break;
     case GameSpecificType::Dash:
       break;
+    case GameSpecificType::SGHD:
+      SGHD::Phone::Update(dt);
+      break;
+    case GameSpecificType::SG0:
+      SG0::Phone::Update(dt);
+      break;
     case GameSpecificType::None:
       break;
   }
@@ -108,13 +134,23 @@ void RenderEarlyMain() {
     case GameSpecificType::RNE:
     case GameSpecificType::CC:
     case GameSpecificType::CCLCC:
+    case GameSpecificType::SGHD:
     case GameSpecificType::None:
+      break;
+    case GameSpecificType::SG0:
+      SG0::Phone::RenderEarly();
       break;
   }
 }
 
 void RenderMain() {
   switch (Profile::GameSpecific::GameSpecificType) {
+    case GameSpecificType::SGHD:
+      SGHD::Phone::RenderMain();
+      break;
+    case GameSpecificType::SG0:
+      SG0::Phone::RenderMain();
+      break;
     case GameSpecificType::CHLCC: {
       CHLCC::DelusionTrigger::GetInstance().Render();
     } break;
@@ -191,9 +227,28 @@ void RenderLayer(uint32_t layer) {
       break;
     case GameSpecificType::Dash:
       break;
+    case GameSpecificType::SGHD:
+      SGHD::Phone::RenderLayer(layer);
+      break;
+    case GameSpecificType::SG0:
+      SG0::Phone::RenderLayer(layer);
+      break;
     case GameSpecificType::None:
       break;
   }
+}
+
+void RenderAfterText() {
+  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0) SG0::Phone::RenderAfterText();
+}
+
+void RenderSystemMenu(bool afterMenus) {
+  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0)
+    SG0::Phone::RenderSystemMenuLayer(afterMenus);
+}
+
+void RenderSystemMessage() {
+  if (Profile::GameSpecific::GameSpecificType == GameSpecificType::SG0) SG0::Phone::RenderSystemMessage();
 }
 
 void RenderCCButtonGuide() {

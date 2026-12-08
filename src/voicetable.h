@@ -18,7 +18,10 @@ class VoiceTable : public Loadable<VoiceTable, bool, uint32_t> {
 
  public:
   uint8_t GetVoiceData(uint32_t id, size_t index) {
-    return LipSyncData[TableOfContents[id].DataIndex * 4 + index];
+    auto it = TableOfContents.find(id);
+    if (it == TableOfContents.end()) return 0;
+    size_t pos = it->second.DataIndex * 4 + index;
+    return pos < LipSyncData.size() ? LipSyncData[pos] : 0;
   }
 
  protected:

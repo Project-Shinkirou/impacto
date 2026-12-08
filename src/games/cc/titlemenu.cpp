@@ -43,19 +43,45 @@ void TitleMenu::MenuButtonOnClick(Widgets::Button* target) {
   target->Hovered = false;
   ScrWork[SW_TITLECUR1] = target->Id;
   SetFlag(SF_TITLEEND, 1);
+  CloseSubMenu();
+  AllowsScriptInput = true;
+}
+
+void TitleMenu::OpenSubMenu(Widgets::Group* subMenu, Widgets::Button* opener) {
+  CloseSubMenu();
+  CurrentSubMenu = subMenu;
+  SubMenuOpener = opener;
+  MainItems->HasFocus = false;
+  subMenu->Show();
+  if (Widget* first = subMenu->GetFirstFocusableChild()) {
+    CurrentlyFocusedElement = first;
+    first->HasFocus = true;
+  }
+  AllowsScriptInput = false;
+}
+
+void TitleMenu::CloseSubMenu() {
+  if (!CurrentSubMenu) return;
+  if (CurrentSubMenu->VisibilityState != Hidden) CurrentSubMenu->Hide();
+  CurrentSubMenu = nullptr;
+  if (MainItems->VisibilityState != Hidden) {
+    MainItems->HasFocus = true;
+    if (CurrentlyFocusedElement) CurrentlyFocusedElement->HasFocus = false;
+    CurrentlyFocusedElement = SubMenuOpener;
+    if (SubMenuOpener) SubMenuOpener->HasFocus = true;
+  }
+  SubMenuOpener = nullptr;
   AllowsScriptInput = true;
 }
 
 void TitleMenu::ContinueButtonOnClick(Widgets::Button* target) {
   target->Hovered = false;
-  CurrentSubMenu = ContinueItems;
-  AllowsScriptInput = false;
+  OpenSubMenu(ContinueItems, target);
 }
 
 void TitleMenu::ExtraButtonOnClick(Widgets::Button* target) {
   target->Hovered = false;
-  CurrentSubMenu = ExtraItems;
-  AllowsScriptInput = false;
+  OpenSubMenu(ExtraItems, target);
 }
 
 TitleMenu::TitleMenu() {
@@ -100,7 +126,8 @@ TitleMenu::TitleMenu() {
 
   // Config menu button
   Config = new TitleButton(
-      20, MenuEntriesSprites[3], MenuEntriesHSprites[3], ItemHighlightSprite,
+      ConfigId, MenuEntriesSprites[3], MenuEntriesHSprites[3],
+      ItemHighlightSprite,
       glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
                 (ItemYBase + (3 * ItemPadding))));
   Config->OnClickHandler = onClick;
@@ -108,56 +135,60 @@ TitleMenu::TitleMenu() {
 
   // Help menu button
   Help = new TitleButton(
-      40, MenuEntriesSprites[4], MenuEntriesHSprites[4], ItemHighlightSprite,
+      HelpId, MenuEntriesSprites[4], MenuEntriesHSprites[4],
+      ItemHighlightSprite,
       glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
                 (ItemYBase + (4 * ItemPadding))));
   Help->OnClickHandler = onClick;
   MainItems->Add(Help, FDIR_DOWN);
 
   // Load secondary Continue menu button
-  Load = new TitleButton(10, LoadSprite, LoadHighlightSprite, nullSprite,
+  Load = new TitleButton(LoadId, LoadSprite, LoadHighlightSprite, nullSprite,
                          glm::vec2(((SecondaryFirstItemHighlightOffsetX)) +
                                        SecondaryFirstItemHighlightOffsetX,
-                                   (ItemYBase + (2 * ItemPadding))));
+                                   (ItemYBase +
+                                    (ContinueSubRow * ItemPadding))));
   Load->OnClickHandler = onClick;
   Load->IsSubButton = true;
   ContinueItems->Add(Load, FDIR_RIGHT);
 
   // QuickLoad secondary Continue menu button
   QuickLoad =
-      new TitleButton(11, QuickLoadSprite, QuickLoadHighlightSprite, nullSprite,
+      new TitleButton(QuickLoadId, QuickLoadSprite, QuickLoadHighlightSprite,
+                      nullSprite,
                       glm::vec2(((SecondarySecondItemHighlightOffsetX)) +
                                     SecondarySecondItemHighlightOffsetX,
-                                (ItemYBase + (2 * ItemPadding))));
+                                (ItemYBase + (ContinueSubRow * ItemPadding))));
   QuickLoad->OnClickHandler = onClick;
   QuickLoad->IsSubButton = true;
   ContinueItems->Add(QuickLoad, FDIR_RIGHT);
 
   // Tips secondary Extra menu button
-  Tips = new TitleButton(30, TipsSprite, TipsHighlightSprite, nullSprite,
+  Tips = new TitleButton(TipsId, TipsSprite, TipsHighlightSprite, nullSprite,
                          glm::vec2(((SecondaryFirstItemHighlightOffsetX)) +
                                        SecondaryFirstItemHighlightOffsetX,
-                                   (ItemYBase + (3 * ItemPadding))));
+                                   (ItemYBase + (ExtraSubRow * ItemPadding))));
   Tips->OnClickHandler = onClick;
   Tips->IsSubButton = true;
   ExtraItems->Add(Tips, FDIR_RIGHT);
 
   // Library secondary Extra menu button
   Library =
-      new TitleButton(31, LibrarySprite, LibraryHighlightSprite, nullSprite,
+      new TitleButton(LibraryId, LibrarySprite, LibraryHighlightSprite,
+                      nullSprite,
                       glm::vec2(((SecondarySecondItemHighlightOffsetX)) +
                                     SecondarySecondItemHighlightOffsetX,
-                                (ItemYBase + (3 * ItemPadding))));
+                                (ItemYBase + (ExtraSubRow * ItemPadding))));
   Library->OnClickHandler = onClick;
   Library->IsSubButton = true;
   ExtraItems->Add(Library, FDIR_RIGHT);
 
   // EndingList secondary Extra menu button
   EndingList = new TitleButton(
-      32, EndingListSprite, EndingListHighlightSprite, nullSprite,
+      EndingListId, EndingListSprite, EndingListHighlightSprite, nullSprite,
       glm::vec2(((SecondaryThirdItemHighlightOffsetX)) +
                     SecondaryThirdItemHighlightOffsetX,
-                (ItemYBase + (3 * ItemPadding))));
+                (ItemYBase + (ExtraSubRow * ItemPadding))));
   EndingList->OnClickHandler = onClick;
   EndingList->IsSubButton = true;
   ExtraItems->Add(EndingList, FDIR_RIGHT);
@@ -188,6 +219,7 @@ void TitleMenu::Show() {
 void TitleMenu::Hide() {
   if (State != Hidden) {
     State = Hidden;
+    CloseSubMenu();
     MainItems->Hide();
     if (LastFocusedMenu != 0) {
       UI::FocusedMenu = LastFocusedMenu;
@@ -201,19 +233,19 @@ void TitleMenu::Hide() {
 }
 
 void TitleMenu::UpdateInput(float dt) {
+  // A screen opened from the title (options, save, ...) owns the input while it has the menu focus.
+  if (UI::FocusedMenu != nullptr && UI::FocusedMenu != this) return;
   Menu::UpdateInput(dt);
   MainItems->UpdateInput(dt);
   if (CurrentSubMenu) {
     CurrentSubMenu->UpdateInput(dt);
     if ((PADinputButtonWentDown & PAD1B || PADinputMouseWentDown & PAD1B) &&
         CurrentSubMenu->VisibilityState != Hidden) {
-      if (CurrentSubMenu == ContinueItems) {
-        // HideContinueItems();
-      }
-      if (CurrentSubMenu == ExtraItems) {
-        // HideExtraItems();
-      }
-      AllowsScriptInput = true;
+      // Back closes the sub list; the script does not see this press (it
+      // would act on the main list)
+      CloseSubMenu();
+      PADinputButtonWentDown &= ~PAD1B;
+      PADinputMouseWentDown &= ~PAD1B;
     }
   }
 }

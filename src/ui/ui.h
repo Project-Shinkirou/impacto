@@ -33,6 +33,7 @@ enum class SaveMenuType : int {
   MO8,
   CHLCC,
   CCLCC,
+  MO6TWPC,
 };
 enum class SysMesBoxType : int {
   None,
@@ -42,6 +43,7 @@ enum class SysMesBoxType : int {
   MO6TW,
   Darling,
   CC,
+  SGHD,
 };
 enum class TitleMenuType : int {
   None,
@@ -52,6 +54,7 @@ enum class TitleMenuType : int {
   MO8,
   CC,
   CCLCC,
+  SGHD,
 };
 enum class OptionsMenuType : int {
   None,
@@ -59,12 +62,14 @@ enum class OptionsMenuType : int {
   MO8,
   CHLCC,
   CCLCC,
+  SGHD,
 };
 enum class TipsMenuType : int {
   None,
   MO6TW,
   CHLCC,
   CCLCC,
+  SGHD,
 };
 enum class ClearListMenuType : int {
   None,
@@ -102,6 +107,7 @@ enum class TrophyMenuType : int {
 enum class HelpMenuType : int {
   None,
   CCLCC,
+  SGHD,
 };
 enum class GameSpecificType : int {
   None,
@@ -110,6 +116,8 @@ enum class GameSpecificType : int {
   CCLCC,
   RNE,
   Dash,
+  SGHD,
+  SG0,
 };
 int constexpr MaxExtraMenus = 10;
 

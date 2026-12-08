@@ -20,6 +20,8 @@ inline std::optional<std::string> SystemDataPath;
 inline std::optional<std::string> QuickDataPath;
 
 inline std::string SaveFilePath;
+// optional: write the system data when the app goes to the background (SaveSystem::WriteSystemDataNow)
+inline bool WriteSystemDataOnBackground = false;
 inline std::optional<std::string> ThumbnailFilePath;
 inline std::vector<uint32_t> StoryScriptIDs;
 inline std::vector<Impacto::SaveSystem::ScriptMessageDataPair>

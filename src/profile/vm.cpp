@@ -38,6 +38,9 @@ void Configure() {
   }
 
   TryGetMember<int>("ScrWorkBgEffStructSize", ScrWorkBgEffStructSize);
+  TryGetMember<int>("ScrWorkMaskCount", ScrWorkMaskCount);
+  TryGetMember<int>("ScrWorkMaskStructSize", ScrWorkMaskStructSize);
+  TryGetMember<int>("ScrWorkMaskPri2Offset", ScrWorkMaskPri2Offset);
   TryGetMember<int>("ScrWorkBgEffOffsetStructSize",
                     ScrWorkBgEffOffsetStructSize);
 

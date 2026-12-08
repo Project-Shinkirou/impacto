@@ -175,6 +175,7 @@ void Character2D::UnloadSync() {
 
 void Character2D::MainThreadOnLoad(bool result) {
   CharaSpriteSheet.Texture = CharaTexture.Submit();
+  std::vector<uint8_t>().swap(CharaTexture.Buffer);  // the pixels live on the GPU now; only the size is read later
   CharaSpriteSheet.DesignWidth = (float)CharaTexture.Width;
   CharaSpriteSheet.DesignHeight = (float)CharaTexture.Height;
   CharaSprite.Sheet = CharaSpriteSheet;
@@ -311,7 +312,8 @@ void Character2D::UpdateState(const int chaId) {
                            ScrWork[SW_CHA1POSY_OFS + structOfsOffset]) *
              resolutionScale;
 
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8) {
+  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8 ||
+      Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO6TWPC) {
     constexpr std::array<float, 7> BaseScaleValues = {
         1.3f, 1.0f, 0.6f, 0.4f, 0.13f, 0.8f, 0.7f,
     };

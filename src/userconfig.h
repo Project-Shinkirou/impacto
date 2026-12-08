@@ -86,6 +86,8 @@ struct Config {
 #endif
   bool SwapConfirmCancelButtons = false;
   bool PreferBorderless = false;
+  // porting tools: speed, pause, rewind, saved states, jumps (see debugtools.h)
+  bool DebugMode = false;
 };
 struct AdvancedConfig {
   RendererType ActiveRenderer = RendererType::OpenGL;

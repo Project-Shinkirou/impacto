@@ -25,6 +25,8 @@
 #include "../data/achievementsystem.h"
 #include "../ui/ui.h"
 #include "../ui/gamespecific.h"
+#include "../games/sghd/phone.h"
+#include "../games/sg0/phone.h"
 #include "../voicetable.h"
 #include "../text/dialoguepage.h"
 
@@ -705,6 +707,7 @@ VmInstruction(InstSystemMes) {
       break;
     case InstructionSet::Dash:
     case InstructionSet::CC:
+    case InstructionSet::SG0:
     case InstructionSet::LCCSwitch:
       PopUint8(id);
       sysMesId = id;
@@ -722,6 +725,14 @@ VmInstruction(InstSystemMes) {
   };
 
   uint32_t type = mode;
+  // STEINS;GATE (Steam): modes 10..17 are modes 0..7 of a second, global box (the native engine keeps two boxes;
+  // the second one dims the screen and reports its choice in SW_SYSSEL + 1).
+  bool globalBox = false;
+  if (Profile::Vm::GameInstructionSet == InstructionSet::SGHD && type >= 10 && type <= 17) {
+    type -= 10;
+    globalBox = true;
+    sysMesId |= 0x10000;
+  }
   if (useMsb) {
     type -= 0x80;
   }
@@ -736,7 +747,7 @@ VmInstruction(InstSystemMes) {
   switch (type) {
     case 0:  // SystemMesInit0
     case 1:  // SystemMesInit1
-      UI::SysMesBox::Push(sysMesId);
+      UI::SysMesBox::Push(sysMesId)->Global = globalBox;
       break;
     case 2: {  // SystemMesInit2
       PopExpression(sysMesInit2Arg);
@@ -750,9 +761,12 @@ VmInstruction(InstSystemMes) {
       uint32_t message;
 
       if (useMsb) {
-        PopUint8(unk02);
-        if (unk02 == 1) {
-          PopExpression(unk03);
+        // The PC release of MO6TW has no unk02 byte before the buffer id
+        if (Profile::Vm::GameInstructionSet != InstructionSet::MO6TWPC) {
+          PopUint8(unk02);
+          if (unk02 == 1) {
+            PopExpression(unk03);
+          }
         }
         [[maybe_unused]]
         int bufId;
@@ -773,11 +787,11 @@ VmInstruction(InstSystemMes) {
       UI::SysMesBox* box = activeBox();
       if (!box) break;
       if (type == 3) {
-        box->AddMessage({.Buffers = {},
+        box->AddMessage({.Buffers = useMsb ? MsbBuffers : ScriptBuffers,
                          .BufferId = thread->ScriptBufferId,
                          .IpOffset = message});
       } else {
-        box->AddChoice({.Buffers = {},
+        box->AddChoice({.Buffers = useMsb ? MsbBuffers : ScriptBuffers,
                         .BufferId = thread->ScriptBufferId,
                         .IpOffset = message});
       }
@@ -829,6 +843,20 @@ VmInstruction(InstSystemMes) {
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SystemMes(mode: {:d})\n", mode);
       break;
+    // PC MO6TW modes 0x0C-0x0E: meaning unverified (possibly box layout
+    // parameters). Only the operand shape, one expression, is established: it
+    // is the one that keeps the PC scripts decoding.
+    case 12:
+    case 13:
+    case 14:
+      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC) {
+        PopExpression(arg1);
+        ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
+                   "STUB instruction SystemMes(mode: {:d}, arg1: {:d})\n",
+                   mode, arg1);
+        break;
+      }
+      [[fallthrough]];
     default:
       ImpLog(LogLevel::Warning, LogChannel::VMStub,
              "Unknown mode for instruction SystemMes(mode: {:d})\n", mode);
@@ -1011,7 +1039,9 @@ VmInstruction(InstMSinit) {
         Profile::Vm::GameInstructionSet == InstructionSet::CHLCC) {
       memset(&FlagWork, 0, 500);
       memset(&ScrWork, 0, 24000);
-    } else if (Profile::Vm::GameInstructionSet == InstructionSet::CC) {
+    } else if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
+               Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+               Profile::Vm::GameInstructionSet == InstructionSet::SG0) {
       memset(&FlagWork, 0, 1000);
       memset(&ScrWork, 0, 32000);
     } else if (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
@@ -1105,6 +1135,8 @@ VmInstruction(InstMSinit) {
       std::fill(ScrWork.begin() + 2100, ScrWork.begin() + 3300, 0);
       std::fill(ScrWork.begin() + 4347, ScrWork.begin() + 7300, 0);
     }
+    if (Profile::Vm::GameInstructionSet == InstructionSet::SGHD) SGHD::Phone::Reset();
+    if (Profile::Vm::GameInstructionSet == InstructionSet::SG0) SG0::Phone::Reset();
   }
 
   for (int i = 0; i < std::ssize(Backgrounds); i++) {
@@ -1134,6 +1166,15 @@ VmInstruction(InstMSinit) {
   ScrWork[SW_SEVOL + 1] = 100;
   ScrWork[SW_SEVOL + 2] = 100;
   ScrWork[SW_MOVIEALPHA] = 256;
+  if (Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+      Profile::Vm::GameInstructionSet == InstructionSet::SG0) {
+    // STEINS;GATE: no movie on either channel (original init 0x468630); the load recovery in _STARTUP_WIN replays
+    // every channel whose number is not 0xFFFF
+    for (int channel : {0, 20}) {
+      ScrWork[SW_MOVIE_PLAYNO + channel] = 0xFFFF;
+      ScrWork[SW_MOVIE_LOADNO + channel] = 0xFFFF;
+    }
+  }
 
   if (Profile::Vm::GameInstructionSet == InstructionSet::RNE ||
       Profile::Vm::GameInstructionSet == InstructionSet::Dash) {
@@ -1262,6 +1303,15 @@ VmInstruction(InstAutoSave) {
       }
       SaveSystem::SetQSavedOnCurrentLine(true);
       SetFlag(SF_AUTOSAVEENABLE, 0);
+      // The PC scripts never write the save file after a quick save (observed
+      // on device: SYSTEM.DAT is unchanged), so a quick save would be lost if
+      // the process is killed. Persist it right away. If another save file
+      // task is still running the request is queued behind it, not dropped.
+      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC &&
+          quicksaveEntries.has_value()) {
+        SaveSystem::SaveSystemData();
+        SaveSystem::WriteQuickSaveFile();
+      }
     } break;
 
     case 4: {

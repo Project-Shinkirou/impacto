@@ -214,6 +214,7 @@ VmInstruction(InstSysVoicePlay) {
 VmInstruction(InstSysSeload) {
   StartInstruction;
   if (Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
+      Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
       Profile::Vm::GameInstructionSet == InstructionSet::CHN ||
       Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
     PopUint8(arg1);

@@ -42,7 +42,7 @@ void SaveEntryButton::Render() {
 void SaveEntryButton::AddSceneTitleText(Vm::BufferOffsetContext strAdr,
                                         float fontSize, bool outline) {
   Vm::Sc3VmThread dummy;
-  dummy.SetIp(strAdr);
+  dummy.SetStringIp(strAdr);
   if (EntryActive) {
     SceneTitle = TextLayoutPlainLine(
         &dummy, 255, *Profile::Dialogue::DialogueFont, fontSize,
@@ -59,7 +59,7 @@ void SaveEntryButton::AddSceneTitleText(Vm::BufferOffsetContext strAdr,
 void SaveEntryButton::AddPlayTimeHintText(Vm::BufferOffsetContext strAdr,
                                           float fontSize, bool outline) {
   Vm::Sc3VmThread dummy;
-  dummy.SetIp(strAdr);
+  dummy.SetStringIp(strAdr);
   PlayTimeHint = TextLayoutPlainLine(
       &dummy, 255, *Profile::Dialogue::DialogueFont, fontSize,
       Profile::Dialogue::ColorTable[0], 1.0f,
@@ -69,7 +69,7 @@ void SaveEntryButton::AddPlayTimeHintText(Vm::BufferOffsetContext strAdr,
 void SaveEntryButton::AddPlayTimeText(Vm::BufferOffsetContext strAdr,
                                       float fontSize, bool outline) {
   Vm::Sc3VmThread dummy;
-  dummy.SetIp(strAdr);
+  dummy.SetStringIp(strAdr);
   PlayTime = TextLayoutPlainLine(
       &dummy, 255, *Profile::Dialogue::DialogueFont, fontSize,
       Profile::Dialogue::ColorTable[0], 1.0f,
@@ -79,7 +79,7 @@ void SaveEntryButton::AddPlayTimeText(Vm::BufferOffsetContext strAdr,
 void SaveEntryButton::AddSaveDateHintText(Vm::BufferOffsetContext strAdr,
                                           float fontSize, bool outline) {
   Vm::Sc3VmThread dummy;
-  dummy.SetIp(strAdr);
+  dummy.SetStringIp(strAdr);
   SaveDateHint = TextLayoutPlainLine(
       &dummy, 255, *Profile::Dialogue::DialogueFont, fontSize,
       Profile::Dialogue::ColorTable[0], 1.0f,
@@ -89,7 +89,7 @@ void SaveEntryButton::AddSaveDateHintText(Vm::BufferOffsetContext strAdr,
 void SaveEntryButton::AddSaveDateText(Vm::BufferOffsetContext strAdr,
                                       float fontSize, bool outline) {
   Vm::Sc3VmThread dummy;
-  dummy.SetIp(strAdr);
+  dummy.SetStringIp(strAdr);
   SaveDate = TextLayoutPlainLine(
       &dummy, 255, *Profile::Dialogue::DialogueFont, fontSize,
       Profile::Dialogue::ColorTable[0], 1.0f,

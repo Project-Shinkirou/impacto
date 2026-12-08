@@ -555,6 +555,18 @@ struct TryGetImpl<Io::FolderArchiveParameters> {
     Io::FolderArchiveParameters result;
     result.OrderFilePath = TryGetMember<std::string>("Order");
     result.WhitelistPattern = TryGetMember<std::string>("Whitelist");
+    if (TryPushMember("Names")) {
+      if (lua_istable(LuaState, -1)) {
+        std::vector<std::string> names(lua_rawlen(LuaState, -1));
+        for (size_t i = 0; i < names.size(); i++) {
+          lua_rawgeti(LuaState, -1, static_cast<lua_Integer>(i + 1));
+          if (char const* str = lua_tostring(LuaState, -1)) names[i] = str;
+          lua_pop(LuaState, 1);
+        }
+        result.Names = std::move(names);
+      }
+      Pop();
+    }
     return result;
   }
 };

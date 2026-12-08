@@ -11,6 +11,7 @@
 #include "clock.h"
 #include "videoplayer.h"
 #include "ffmpegstream.h"
+#include "bink2player.h"
 #include "../io/stream.h"
 #include "../renderer/yuvframe.h"
 #include "../audio/ffmpegaudioplayer.h"
@@ -94,6 +95,8 @@ class FFmpegPlayer : public VideoPlayer {
   Clock* MasterClock{};
 
   std::unique_ptr<Audio::FFmpegAudioPlayer> AudioPlayer;
+  // Bink 2 movies (no FFmpeg decoder): decoded by libbink2, the calls below are forwarded
+  std::unique_ptr<Bink2Player> Bink2;
 
   bool IsInit = false;
 

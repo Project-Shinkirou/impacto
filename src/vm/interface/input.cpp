@@ -237,6 +237,16 @@ void UpdatePADInput() {
     });
   }
 
+  // The STEINS;GATE (Steam) scripts open the backlog by polling the Backlog pad
+  // button (KeyOnJump) instead of the F2 keyboard key, so scrolling down or
+  // flicking down must raise that button as well.
+  if ((Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+       Profile::Vm::GameInstructionSet == InstructionSet::SG0) &&
+      (Input::MouseWheelDeltaY < 0 || Input::TouchFlickDown) &&
+      PADcustom.size() > 12) {
+    PADinputButtonWentDown |= PADcustom[12];
+  }
+
   for (auto const& [PADcode, mouseButton] : PADToMouse) {
     if (mouseButton == SDL_BUTTON_LEFT) {
       if (Input::TouchTapCount == 1) PADinputMouseWentDown |= PADcode;

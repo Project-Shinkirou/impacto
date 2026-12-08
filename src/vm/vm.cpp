@@ -1,3 +1,4 @@
+#include "../debugtools.h"
 #include "vm.h"
 
 #include "expression.h"
@@ -14,11 +15,14 @@
 #include "opcodetables_mo6tw.h"
 #include "opcodetables_mo7.h"
 #include "opcodetables_mo8.h"
+#include "opcodetables_mo6twpc.h"
 #include "opcodetables_dash.h"
 #include "opcodetables_cc.h"
 #include "opcodetables_sgps3.h"
 #include "opcodetables_chn.h"
 #include "opcodetables_lccswitch.h"
+#include "opcodetables_sghd.h"
+#include "opcodetables_sg0.h"
 #include "../profile/game.h"
 #include "../profile/vm.h"
 #include "../profile/scriptinput.h"
@@ -129,10 +133,30 @@ void Init() {
       OpcodeTableUser1 = OpcodeTableUser1_MO8;
       break;
     }
+    case InstructionSet::MO6TWPC: {
+      OpcodeTableSystem = OpcodeTableSystem_MO6TWPC;
+      OpcodeTableGraph = OpcodeTableGraph_MO6TWPC;
+      OpcodeTableUser1 = OpcodeTableUser1_MO6TWPC;
+      break;
+    }
     case InstructionSet::CHN: {
       OpcodeTableSystem = OpcodeTableSystem_CHN;
       OpcodeTableGraph = OpcodeTableGraph_CHN;
       OpcodeTableUser1 = OpcodeTableUser1_CHN;
+      break;
+    }
+    case InstructionSet::SGHD: {
+      Configure_SGHD();
+      OpcodeTableSystem = OpcodeTableSystem_SGHD;
+      OpcodeTableGraph = OpcodeTableGraph_SGHD;
+      OpcodeTableUser1 = OpcodeTableUser1_SGHD;
+      break;
+    }
+    case InstructionSet::SG0: {
+      Configure_SG0();
+      OpcodeTableSystem = OpcodeTableSystem_SG0;
+      OpcodeTableGraph = OpcodeTableGraph_SG0;
+      OpcodeTableUser1 = OpcodeTableUser1_SG0;
       break;
     }
     case InstructionSet::LCCSwitch: {
@@ -300,6 +324,48 @@ static void SortThreadExecTable() {
     }
     i++;
   }
+}
+
+static int ThreadIndex(const Sc3VmThread* t) { return t ? (int)(t - ThreadPool) : -1; }
+static Sc3VmThread* ThreadAt(int i) { return i < 0 ? nullptr : &ThreadPool[i]; }
+
+void SaveVmState(VmState& out) {
+  out.Pool.resize(MaxThreads);
+  for (int i = 0; i < MaxThreads; i++) {
+    out.Pool[i].Data = ThreadPool[i];
+    out.Pool[i].Previous = ThreadIndex(ThreadPool[i].PreviousContext);
+    out.Pool[i].Next = ThreadIndex(ThreadPool[i].NextContext);
+    out.Pool[i].NextFree = ThreadIndex(ThreadPool[i].NextFreeContext);
+  }
+  for (int g = 0; g < MaxThreadGroups; g++) {
+    out.Heads[g] = ThreadIndex(ThreadGroupHeads[g]);
+    out.Tails[g] = ThreadIndex(ThreadGroupTails[g]);
+    out.Counts[g] = ThreadGroupCount[g];
+    out.States[g] = ThreadGroupState[g];
+  }
+  out.NextFree = ThreadIndex(NextFreeThreadCtx);
+  for (int b = 0; b < MaxLoadedScripts; b++)
+    out.ScriptIds[b] = ScriptBuffers[b].empty() ? -1 : (int)LoadedScriptMetas[b].Id;
+}
+
+void RestoreVmState(const VmState& in) {
+  for (int b = 0; b < MaxLoadedScripts; b++) {
+    const int current = ScriptBuffers[b].empty() ? -1 : (int)LoadedScriptMetas[b].Id;
+    if (in.ScriptIds[b] >= 0 && in.ScriptIds[b] != current) LoadScript(b, (uint32_t)in.ScriptIds[b]);
+  }
+  for (int i = 0; i < MaxThreads && i < (int)in.Pool.size(); i++) {
+    ThreadPool[i] = in.Pool[i].Data;
+    ThreadPool[i].PreviousContext = ThreadAt(in.Pool[i].Previous);
+    ThreadPool[i].NextContext = ThreadAt(in.Pool[i].Next);
+    ThreadPool[i].NextFreeContext = ThreadAt(in.Pool[i].NextFree);
+  }
+  for (int g = 0; g < MaxThreadGroups; g++) {
+    ThreadGroupHeads[g] = ThreadAt(in.Heads[g]);
+    ThreadGroupTails[g] = ThreadAt(in.Tails[g]);
+    ThreadGroupCount[g] = in.Counts[g];
+    ThreadGroupState[g] = in.States[g];
+  }
+  NextFreeThreadCtx = ThreadAt(in.NextFree);
 }
 
 void Update(float dt) {
@@ -518,11 +584,11 @@ void RunThread(Sc3VmThread* thread, float dt) {
              "{:d}\n",
              scriptIp, thread->Id, opcodeGrp1, opcode, thread->ScriptBufferId);
 
-      if (opcodeGrp1 == 0x20) {
+      if (opcodeGrp1 == 0x20 && OpcodeTableTitleOnly) {
         OpcodeTableTitleOnly[opcode](thread, dt);
       } else if (opcodeGrp1 == 0x10) {
         OpcodeTableUser1[opcode](thread, dt);
-      } else if (opcodeGrp1 == 0x02) {
+      } else if (opcodeGrp1 == 0x02 && OpcodeTableGraph3D) {
         OpcodeTableGraph3D[opcode](thread, dt);
       } else if (opcodeGrp1 == 0x01) {
         OpcodeTableGraph[opcode](thread, dt);
@@ -556,6 +622,8 @@ void RunThread(Sc3VmThread* thread, float dt) {
     if (DebugThreadId == thread->Id && (DebuggerBreak || DebuggerAlwaysBlock))
       BlockCurrentScriptThread = 1;
 #endif
+    if (DebugTools::SnapshotPending)
+      DebugTools::TakePendingSnapshot((int)(thread - ThreadPool), scriptIp);
   } while (!BlockCurrentScriptThread);
 }
 

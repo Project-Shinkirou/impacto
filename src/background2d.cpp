@@ -174,6 +174,7 @@ void Background2D::UnloadSync() {
 
 void Background2D::MainThreadOnLoad(bool result) {
   BgSprite.Sheet.Texture = BgTexture.Submit();
+  std::vector<uint8_t>().swap(BgTexture.Buffer);  // the pixels live on the GPU now; only the size is read later
 
   if ((BgTexture.Width == 1) && (BgTexture.Height == 1)) {
     BgSprite.Sheet.DesignWidth = Profile::Game::DesignWidth;
@@ -466,6 +467,8 @@ void Background2D::UpdateState(const int bgId) {
 
   switch (GameInstructionSet) {
     case Vm::InstructionSet::CC:
+    case Vm::InstructionSet::SGHD:
+    case Vm::InstructionSet::SG0:
     case Vm::InstructionSet::LCCSwitch:
       Tint = ScrWorkGetColor(SW_BG1FILTER + structOffset);
       break;
@@ -633,6 +636,8 @@ void Capture2D::UpdateState(const int capId) {
 
   switch (GameInstructionSet) {
     case Vm::InstructionSet::CC:
+    case Vm::InstructionSet::SGHD:
+    case Vm::InstructionSet::SG0:
     case Vm::InstructionSet::LCCSwitch:
       Tint = ScrWorkGetColor(SW_CAP1FILTER + structOffset);
       break;
@@ -733,6 +738,8 @@ void BackgroundEffect2D::UpdateState(const int bgId) {
   // Set tint
   switch (GameInstructionSet) {
     case Vm::InstructionSet::CC:
+    case Vm::InstructionSet::SGHD:
+    case Vm::InstructionSet::SG0:
     case Vm::InstructionSet::LCCSwitch:
       Tint = ScrWorkGetColor(SW_BGEFF1_FILTER + structOffset);
       break;

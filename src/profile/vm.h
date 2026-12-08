@@ -31,6 +31,11 @@ inline int ScrWorkCaptureStructSize = 0;
 inline int ScrWorkCaptureOffsetStructSize = 0;
 inline int ScrWorkCaptureEffectInfoStructSize = 0;
 inline int ScrWorkBgEffStructSize = 0;
+// Screen fills (SW_MASK1...): how many, how far apart in ScrWork, and the
+// distance from SW_MASK1PRI to a second layer field (0: none).
+inline int ScrWorkMaskCount = 2;
+inline int ScrWorkMaskStructSize = 7;
+inline int ScrWorkMaskPri2Offset = 0;
 inline int ScrWorkBgEffOffsetStructSize = 0;
 inline int ScrWorkMesStructSize = 0;
 

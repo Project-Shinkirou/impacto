@@ -1,5 +1,9 @@
 #pragma once
 
+#include <array>
+
+#include <vector>
+
 #include <span>
 #include "thread.h"
 #include "../io/vfs.h"
@@ -22,6 +26,9 @@ enum class InstructionSet : int {
   MO8,
   CHN,
   LCCSwitch,
+  MO6TWPC,
+  SGHD,
+  SG0,
 };
 using InstructionProc = auto (*)(Sc3VmThread* thread, float dt) -> void;
 
@@ -48,6 +55,23 @@ Sc3VmThread* CreateThread(uint32_t groupId);
 void ControlThreadGroup(ThreadGroupControlType controlType, uint32_t groupId);
 void DestroyThread(Sc3VmThread* thread);
 void RunThread(Sc3VmThread* thread, float dt);
+
+// The whole thread state of the VM, for the debug tools (snapshots, rewind): the pool with its links as indices
+// (-1 for none), the thread groups and which script each buffer holds.
+struct VmState {
+  struct Thread {
+    Sc3VmThread Data;  // its link pointers are not used
+    int Previous, Next, NextFree;
+  };
+  std::vector<Thread> Pool;
+  std::array<int, MaxThreadGroups> Heads{}, Tails{};
+  std::array<uint32_t, MaxThreadGroups> Counts{}, States{};
+  int NextFree = -1;
+  std::array<int, MaxLoadedScripts> ScriptIds{};  // -1: the buffer is empty
+};
+void SaveVmState(VmState& out);
+// reloads the scripts whose buffer held another one
+void RestoreVmState(const VmState& in);
 
 inline std::span<uint8_t> ScriptBuffers[MaxLoadedScripts];
 inline std::span<uint8_t> MsbBuffers[MaxLoadedScripts];

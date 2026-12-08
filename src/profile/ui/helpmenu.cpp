@@ -1,6 +1,7 @@
 #include "helpmenu.h"
 #include "../profile_internal.h"
 #include "../games/cclcc/helpmenu.h"
+#include "../games/sghd/helpmenu.h"
 #include "../../ui/ui.h"
 #include "../../log.h"
 
@@ -18,6 +19,8 @@ void Configure() {
 
     if (Type == HelpMenuType::CCLCC) {
       CCLCC::HelpMenu::Configure();
+    } else if (Type == HelpMenuType::SGHD) {
+      SGHD::HelpMenu::Configure();
     }
 
     Pop();

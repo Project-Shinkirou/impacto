@@ -49,6 +49,7 @@ set(Impacto_Src
     src/util.cpp
     src/workqueue.cpp
     src/game.cpp
+    src/debugtools.cpp
     src/mem.cpp
     src/modelviewer.cpp
     src/characterviewer.cpp
@@ -184,6 +185,12 @@ set(Impacto_Src
     src/profile/games/mo6tw/systemmenu.cpp
     src/profile/games/mo6tw/titlemenu.cpp
     src/profile/games/mo6tw/savemenu.cpp
+    src/profile/games/mo6twpc/savemenu.cpp
+    src/profile/games/sghd/optionsmenu.cpp
+    src/profile/games/sghd/helpmenu.cpp
+    src/profile/games/sghd/titlemenu.cpp
+    src/profile/games/sghd/sysmesbox.cpp
+    src/profile/games/sghd/tipsmenu.cpp
     src/profile/games/mo6tw/optionsmenu.cpp
     src/profile/games/mo6tw/tipsmenu.cpp
     src/profile/games/mo6tw/clearlistmenu.cpp
@@ -258,9 +265,11 @@ set(Impacto_Src
     src/games/mo6tw/systemmenu.cpp
     src/games/mo6tw/titlemenu.cpp
     src/games/mo6tw/savemenu.cpp
+    src/games/mo6twpc/savemenu.cpp
     src/games/mo6tw/optionsmenu.cpp
     src/games/mo6tw/tipsmenu.cpp
     src/games/mo6tw/savesystem.cpp
+    src/games/mo6twpc/savesystem.cpp
     src/games/mo6tw/tipssystem.cpp
     src/games/mo6tw/clearlistmenu.cpp
     src/games/mo6tw/moviemenu.cpp
@@ -271,6 +280,33 @@ set(Impacto_Src
     src/games/mo8/titlemenu.cpp
     src/games/mo8/systemmenu.cpp
     src/games/mo8/optionsmenu.cpp
+    src/games/sghd/optionsmenu.cpp
+    src/games/sghd/helpmenu.cpp
+    src/games/sghd/titlemenu.cpp
+    src/games/sghd/sysmesbox.cpp
+    src/games/sghd/tipsmenu.cpp
+    src/games/sghd/tipssystem.cpp
+    src/games/sghd/phone.cpp
+    src/games/sghd/phonerender.cpp
+    src/games/sghd/phoneindicator.cpp
+    src/games/sghd/phonescreens.cpp
+    src/games/sghd/phonescreens2.cpp
+    src/games/sghd/phonescreens3.cpp
+    src/games/sghd/timeleap.cpp
+    src/games/sghd/movielibrary.cpp
+    src/games/sghd/clearlist.cpp
+    src/games/sghd/soundlibrary.cpp
+    src/games/sghd/cglibrary.cpp
+    src/games/sghd/album.cpp
+    src/games/sg0/phone.cpp
+    src/games/sg0/phonecode.cpp
+    src/games/sg0/phoneemu.cpp
+    src/games/sg0/phonerine.cpp
+    src/games/sg0/phoneshim.cpp
+    src/games/sg0/sysmenu.cpp
+    src/games/sg0/savemenu.cpp
+    src/games/sg0/config.cpp
+    src/games/sg0/tips.cpp
     src/games/mo8/savemenu.cpp
 
     src/games/darling/sysmesbox.cpp
@@ -560,6 +596,12 @@ set(Impacto_Header
     src/profile/games/mo6tw/systemmenu.h
     src/profile/games/mo6tw/titlemenu.h
     src/profile/games/mo6tw/savemenu.h
+    src/profile/games/mo6twpc/savemenu.h
+    src/profile/games/sghd/optionsmenu.h
+    src/profile/games/sghd/helpmenu.h
+    src/profile/games/sghd/titlemenu.h
+    src/profile/games/sghd/sysmesbox.h
+    src/profile/games/sghd/tipsmenu.h
     src/profile/games/mo6tw/optionsmenu.h
     src/profile/games/mo6tw/tipsmenu.h
     src/profile/games/mo6tw/clearlistmenu.h
@@ -626,6 +668,8 @@ set(Impacto_Header
     src/games/mo6tw/systemmenu.h
     src/games/mo6tw/titlemenu.h
     src/games/mo6tw/savemenu.h
+    src/games/mo6twpc/savemenu.h
+    src/games/mo6twpc/savesystem.h
     src/games/mo6tw/optionsmenu.h
     src/games/mo6tw/tipsmenu.h
     src/games/mo6tw/savesystem.h
@@ -639,6 +683,18 @@ set(Impacto_Header
     src/games/mo8/titlemenu.h
     src/games/mo8/systemmenu.h
     src/games/mo8/optionsmenu.h
+    src/games/sg0/phone.h
+    src/games/sg0/phoneemu.h
+    src/games/sg0/phoneglobals.h
+    src/games/sghd/optionsmenu.h
+    src/games/sghd/helpmenu.h
+    src/games/sghd/titlemenu.h
+    src/games/sghd/sysmesbox.h
+    src/games/sghd/tipsmenu.h
+    src/games/sghd/tipssystem.h
+    src/games/sghd/phone.h
+    src/games/sghd/phonestate.h
+    src/games/sghd/phonerender.h
     src/games/mo8/savemenu.h
 
     src/games/darling/sysmesbox.h
@@ -775,8 +831,10 @@ set(Impacto_Header
     src/vm/opcodetables_mo6tw.h
     src/vm/opcodetables_mo7.h
     src/vm/opcodetables_mo8.h
+    src/vm/opcodetables_mo6twpc.h
     src/vm/opcodetables_rne.h
     src/vm/opcodetables_sgps3.h
+    src/vm/opcodetables_sghd.h
 
     src/vm/interface/scene3d.h
     src/vm/interface/input.h
@@ -807,6 +865,28 @@ if (WIN32)
         windows/manifest_windows.manifest
         windows/app.rc
     )
+endif ()
+
+add_library(bink2 STATIC
+    vendor/libbink2/src/bink2.c
+    vendor/libbink2/src/bink2_audio.c
+    vendor/libbink2/src/bink2_bits.c
+    vendor/libbink2/src/bink2_dsp.c
+    vendor/libbink2/src/bink2_dsp_neon.c
+    vendor/libbink2/src/bink2_dsp_sse2.c
+    vendor/libbink2/src/bink2_filter.c
+    vendor/libbink2/src/bink2_tables.c
+    vendor/libbink2/src/bink2_thread.c
+    vendor/libbink2/src/bink2_video.c
+    vendor/libbink2/src/bink2_video_new.c
+    vendor/libbink2/src/bink2_video_old.c
+)
+target_include_directories(bink2 PUBLIC vendor/libbink2/src)
+set_target_properties(bink2 PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON)
+if (NOT MSVC)
+    # libbink2 rounds like its reference only without fused multiply-add
+    target_compile_options(bink2 PRIVATE -ffp-contract=off -fno-math-errno -fno-signed-zeros -w)
 endif ()
 
 add_library(clHCA STATIC vendor/clHCA/clHCA.c)
@@ -847,6 +927,7 @@ target_include_directories(squish PUBLIC vendor/squish)
 
 set(Impacto_Lib_Targets
     clHCA
+    bink2
     minilua
     pcg
     squish
@@ -1255,6 +1336,7 @@ if (NOT DEFINED IMPACTO_DISABLE_FFMPEG)
     list(APPEND Impacto_Src
         src/video/ffmpegplayer.cpp
         src/video/ffmpegstream.cpp
+        src/video/bink2player.cpp
         src/subtitle/ffmpegsubtitlehelper.cpp
     )
     list(APPEND Impacto_Header

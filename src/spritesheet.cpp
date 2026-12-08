@@ -8,6 +8,8 @@ namespace Impacto {
 static std::shared_mutex MapMutex;
 
 bool SpriteLoader::LoadSync(int surfId, int archiveId, int fileId) {
+  ArchiveId = archiveId;
+  FileId = fileId;
   auto path = Io::AssetPathKey{.MountId = static_cast<uint32_t>(archiveId),
                                .Id = static_cast<uint32_t>(fileId)};
 

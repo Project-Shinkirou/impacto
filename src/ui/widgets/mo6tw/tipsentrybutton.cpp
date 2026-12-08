@@ -29,8 +29,11 @@ TipsEntryButton::TipsEntryButton(int id, TipsDataRecord* tipRecord,
                         Profile::Dialogue::ColorTable[DefaultColorIndex], 1.0f,
                         glm::vec2(Bounds.X, Bounds.Y), TextAlignment::Left);
   Vm::Sc3VmThread dummy;
-  dummy.IpOffset = tipRecord->StringAdr[0];
-  dummy.ScriptBufferId = TipsSystem::GetTipsScriptBufferCtx().BufferId;
+  auto [tipsBuffers, tipsBufferId] = TipsSystem::GetTipsScriptBufferCtx();
+  dummy.SetStringIp(Vm::BufferOffsetContext{
+      .Buffers = tipsBuffers,
+      .BufferId = tipsBufferId,
+      .IpOffset = tipRecord->StringAdr[0]});
   Text = TextLayoutPlainLine(
       &dummy, 255, *Profile::Dialogue::DialogueFont, TipListEntryFontSize,
       Profile::Dialogue::ColorTable[DefaultColorIndex], 1.0f,

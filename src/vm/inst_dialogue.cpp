@@ -638,6 +638,21 @@ VmInstruction(InstMesMain) {
 
   assert(pageState == Shown);
 
+  // STEINS;GATE (Steam): flag 1611 tells the scripts that the player is being waited for, the only time the phone
+  // may be opened (the original message wait 0x45f5a0 sets it on entry and clears it once the message advances).
+  constexpr uint32_t SghdPhoneAllowedFlag = 1611;
+  const bool sghd = Profile::Vm::GameInstructionSet == InstructionSet::SGHD;
+  if (sghd) {
+    SetFlag(SghdPhoneAllowedFlag, true);
+    // while the player has the phone open (flag 2610) the buttons belong to the phone, the message waits
+    constexpr uint32_t SghdPhoneOpenFlag = 2610;
+    if (GetFlag(SghdPhoneOpenFlag)) {
+      BlockThread;
+      ResetInstruction;
+      return;
+    }
+  }
+
   const bool autoForward = currentPage.AdvanceMethod == AutoForward ||
                            currentPage.AdvanceMethod == AutoForwardSyncVoice;
   if (!autoForward) {
@@ -674,6 +689,7 @@ VmInstruction(InstMesMain) {
     SetFlag(currentPage.Id + SF_CHAANIME, false);
     SetFlag(currentPage.Id + SF_SHOWWAITICON, false);
     SetFlag(SF_SYSMENUDISABLE, true);
+    if (sghd) SetFlag(SghdPhoneAllowedFlag, false);
 
     const bool nvlDontClear = currentPage.AdvanceMethod != PresentClear &&
                               type != 1 && currentPage.GetMode() == DPM_NVL;
@@ -810,7 +826,10 @@ VmInstruction(InstMesRev) {
   PopUint8(type);
   switch (type) {
     case 0:  // DispInit
-      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW)
+      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW ||
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SG0)
         UI::BacklogMenuPtr->Show();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SetMesModeFormat(type: DispInit)\n");
@@ -820,7 +839,10 @@ VmInstruction(InstMesRev) {
                  "STUB instruction SetMesModeFormat(type: Main)\n");
       break;
     case 2:  // AllCls
-      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW)
+      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW ||
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SG0)
         UI::BacklogMenuPtr->Hide();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SetMesModeFormat(type: AllCls)\n");
@@ -951,7 +973,10 @@ VmInstruction(InstSel) {
       if (Profile::Vm::GameInstructionSet == InstructionSet::Dash ||
           Profile::Vm::GameInstructionSet == InstructionSet::CC ||
           Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch ||
-          Profile::Vm::GameInstructionSet == InstructionSet::MO8) {
+          Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SG0 ||
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC) {
         PopUint16(savepointid);
         // SF_MESSAVEPOINT_SSP + dialog page's field 5 in decompile?
         // if (GetFlag(SF_MESSAVEPOINT_SSP + thread->DialoguePageId) == 0) {
@@ -972,21 +997,21 @@ VmInstruction(InstSel) {
     case 1: {
       PopUint16(selStrNum);
       auto offset = ScriptGetStrAddress(thread->ScriptBufferId, selStrNum);
-      UI::SelectionMenuPtr->AddChoice({.Buffers = {},
+      UI::SelectionMenuPtr->AddChoice({.Buffers = ScriptBuffers,
                                        .BufferId = thread->ScriptBufferId,
                                        .IpOffset = offset});
       break;
     }
     case 0x81: {
       PopMsbString(line);
-      UI::SelectionMenuPtr->AddChoice({.Buffers = {},
+      UI::SelectionMenuPtr->AddChoice({.Buffers = MsbBuffers,
                                        .BufferId = thread->ScriptBufferId,
                                        .IpOffset = line});
     } break;
     case 2: {
       PopUint16(selStrNum);
       auto offset = ScriptGetStrAddress(thread->ScriptBufferId, selStrNum);
-      UI::SelectionMenuPtr->AddChoice({.Buffers = {},
+      UI::SelectionMenuPtr->AddChoice({.Buffers = ScriptBuffers,
                                        .BufferId = thread->ScriptBufferId,
                                        .IpOffset = offset});
       PopExpression(arg2);
@@ -995,7 +1020,7 @@ VmInstruction(InstSel) {
     case 0x82: {
       PopMsbString(line);
       PopExpression(arg2);
-      UI::SelectionMenuPtr->AddChoice({.Buffers = {},
+      UI::SelectionMenuPtr->AddChoice({.Buffers = MsbBuffers,
                                        .BufferId = thread->ScriptBufferId,
                                        .IpOffset = line});
     } break;
@@ -1135,6 +1160,9 @@ VmInstruction(InstNameID) {
       if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
           Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch ||
           Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SG0 ||
           Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
         PopLocalLabel(namePlateDataBlock);
         Sc3Stream namePlateData(
@@ -1169,9 +1197,11 @@ VmInstruction(InstTips) {
       uint32_t tipsDataAdr =
           ScriptGetLabelAddress(thread->ScriptBufferId, tipsLabelNum);
       if (Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
+          Profile::Vm::GameInstructionSet == InstructionSet::MO6TWPC ||
+          Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
           Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
         PopLocalLabel(tipsDataAdr1);
-        (void)tipsDataAdr1;
+        TipsSystem::AuxDataAdr = tipsDataAdr1;
       }
       uint32_t tipsDataSize =
           ScriptGetLabelSize(thread->ScriptBufferId, tipsLabelNum);

@@ -249,9 +249,9 @@ void TipsMenu::SwitchToTipId(int id) {
       RendererOutlineMode::Full, DefaultColorIndex);
 
   Vm::Sc3VmThread dummy;
-  dummy.IpOffset = tipRecord->StringAdr[2];
-  dummy.ScriptBufferId = tipsScriptBufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.SetStringIp(Vm::BufferOffsetContext{.Buffers = buffers,
+                                            .BufferId = tipsScriptBufferId,
+                                            .IpOffset = tipRecord->StringAdr[2]});
   float categoryWidth = TextGetPlainLineWidth(
       &dummy, *Profile::Dialogue::DialogueFont, CategoryFontSize);
   Category->Bounds.X = CategoryEndX - categoryWidth;
@@ -307,8 +307,11 @@ void TipsMenu::AdvanceTipPage(TipAdvanceMode mode) {
 
   TextPage.Clear();
   Vm::Sc3VmThread dummy;
-  dummy.ScriptBufferId = TipsSystem::GetTipsScriptBufferCtx().BufferId;
-  dummy.IpOffset = currentRecord->StringAdr[2 + CurrentTipPage];
+  auto [tipsBuffers, tipsBufferId] = TipsSystem::GetTipsScriptBufferCtx();
+  dummy.SetStringIp(Vm::BufferOffsetContext{
+      .Buffers = tipsBuffers,
+      .BufferId = tipsBufferId,
+      .IpOffset = currentRecord->StringAdr[2 + CurrentTipPage]});
   TextPage.AddString(&dummy);
   CurrentPage->SetText(fmt::to_string(CurrentTipPage),
                        CurrentPageBounds.GetPos(), PageSeparatorFontSize,

@@ -1,3 +1,8 @@
+#include "debugtools.h"
+#include "games/sghd/movielibrary.h"
+#include "games/sghd/clearlist.h"
+#include "games/sghd/soundlibrary.h"
+#include "games/sghd/cglibrary.h"
 #include "game.h"
 
 #include "text/dialoguepage.h"
@@ -312,9 +317,13 @@ void UpdateGameState(float dt) {
 
   if ((ScrWork[SW_GAMESTATE] & 5) == 1 && !GetFlag(SF_SYSTEMMENUDISABLE) &&
       !GetFlag(SF_GAMEPAUSE) && !GetFlag(SF_SYSMENUDISABLE) &&
+      !UI::GameSpecific::SceneInputTaken() &&
       Vm::Interface::GetControlState(Vm::Interface::ControlType::Hide)) {
-    // Some more stuff here?
-    if ((GetFlag(SF_MESWINDOW0OPENFL) &&
+    // Hidden UI can always be shown again: the text does not type while
+    // hidden, so a line hidden before it finished would never reach the
+    // states below and the scene would wait for it forever.
+    if (GetFlag(SF_UIHIDDEN) ||
+        (GetFlag(SF_MESWINDOW0OPENFL) &&
          DialoguePages[0].TextIsFullyOpaque()) ||
         (GetFlag(SF_SHOWWAITICON) || GetFlag(SF_SHOWWAITICON + 1) ||
          GetFlag(SF_SHOWWAITICON + 2))) {
@@ -349,6 +358,7 @@ void UpdateSystem(float dt) {
   }
 
   while (PollGameEvent(e)) {
+    if (DebugTools::HandleEvent(e)) continue;
     if (e.type == SDL_EVENT_QUIT) {
       if (Profile::Patch::HasScriptedExitLogic) {
         Input::KeyboardButtonWentDown[SDL_SCANCODE_ESCAPE] = true;
@@ -388,10 +398,19 @@ void UpdateSystem(float dt) {
 
     WorkQueue::HandleEvent(&e);
   }
-  if (+Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine) {
-    Vm::Interface::UpdatePADInput();
-    Vm::Interface::UpdatePADHoldInput(updateInterval);
-    Vm::Interface::UpdateKBHoldInput(updateInterval);
+  // debug mode: paused (no tick), single steps, or several logic ticks per frame
+  const int ticks = +Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine
+                        ? DebugTools::TicksThisFrame()
+                        : 0;
+  for (int tick = 0; tick < ticks; tick++) {
+    if (tick == 0) {
+      Vm::Interface::UpdatePADInput();
+      Vm::Interface::UpdatePADHoldInput(updateInterval);
+      Vm::Interface::UpdateKBHoldInput(updateInterval);
+      UI::GameSpecific::UpdateInput(updateInterval);
+    } else {
+      DebugTools::BeforeExtraTick();
+    }
     UpdateGameState(updateInterval);
 
     for (DrawComponentType value :
@@ -405,6 +424,7 @@ void UpdateSystem(float dt) {
     }
 
     UI::GameSpecific::NonGameplayUpdate(updateInterval);
+    SaveSystem::Update();
     SaveIconDisplay::Update(updateInterval);
     LoadingDisplay::Update(updateInterval);
     DateDisplay::Update(updateInterval);
@@ -426,7 +446,9 @@ void UpdateSystem(float dt) {
       }
     }
 
+    DebugTools::BeforeVmUpdate();
     Vm::Update(updateInterval);
+    DebugTools::AfterTick();
   }
   UpdateSecondCounter -= updateInterval;
 }
@@ -472,7 +494,7 @@ void Update(float dt) {
   }
 
   if (+Profile::Game::GameFeatures & +GameFeature::Renderer2D) {
-    for (DialoguePage& page : DialoguePages) page.Update(dt);
+    for (DialoguePage& page : DialoguePages) page.Update(DebugTools::ScaleFrameTime(dt));
     KeyWaitIcon->Update(dt);
     AutoIconDisplay::Update(dt);
     SkipIconDisplay::Update(dt);
@@ -543,9 +565,12 @@ static void RenderMain() {
       }
     }
 
-    for (int i = 0; i < 2; ++i) {
-      constexpr static int maskOffset = 7;
-      if (ScrWork[SW_MASK1PRI + maskOffset * i] == static_cast<int>(layer)) {
+    for (int i = 0; i < Profile::Vm::ScrWorkMaskCount; ++i) {
+      const int maskOffset = Profile::Vm::ScrWorkMaskStructSize;
+      const int pri2 = Profile::Vm::ScrWorkMaskPri2Offset;
+      if (ScrWork[SW_MASK1PRI + maskOffset * i] == static_cast<int>(layer) ||
+          (pri2 != 0 && ScrWork[SW_MASK1PRI + maskOffset * i + pri2] ==
+                            static_cast<int>(layer))) {
         const int maskAlpha = ScrWork[SW_MASK1ALPHA_OFS + i] +
                               ScrWork[SW_MASK1ALPHA + maskOffset * i];
 
@@ -661,8 +686,17 @@ static void RenderMain() {
   // actually have 4000 layers
   if ((+Profile::Game::GameFeatures & +GameFeature::Video) &&
       (!Profile::Game::UseMoviePriority ||
-       (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8 &&
+       ((Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8 ||
+         Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO6TWPC) &&
         (ScrWork[SW_MOVIEPRI] == 3000 || ScrWork[SW_MOVIEPRI] == 4000)))) {
+    Video::VideoRender(ScrWork[SW_MOVIEALPHA] / 256.0f);
+  }
+  // STEINS;GATE: priority 10000 puts the movie over everything, the HUD and the text included (original 0x44f840)
+  if ((+Profile::Game::GameFeatures & +GameFeature::Video) && Profile::Game::UseMoviePriority &&
+      (Profile::Vm::GameInstructionSet == Vm::InstructionSet::SGHD ||
+       Profile::Vm::GameInstructionSet == Vm::InstructionSet::SG0) &&
+      ScrWork[SW_MOVIEPRI] == 10000 &&
+      ScrWork[SW_MOVIEALPHA] > 0) {
     Video::VideoRender(ScrWork[SW_MOVIEALPHA] / 256.0f);
   }
 
@@ -684,8 +718,9 @@ void Render() {
   Renderer->BeginFrame2D();
 
 #ifndef IMPACTO_DISABLE_IMGUI
-  if (+Profile::Game::GameFeatures & +GameFeature::DebugMenu) {
+  if (+Profile::Game::GameFeatures & +GameFeature::DebugMenu || DebugTools::Enabled()) {
     DebugMenu::Show();
+    DebugTools::ShowStatus();
   }
 #endif
 
@@ -716,6 +751,8 @@ void Render() {
           }
 
           KeyWaitIcon->Render({0.0f, 0.0f}, glm::vec4(1.0f));
+          // games whose screens sit above the message window (the S;G0 phone)
+          UI::GameSpecific::RenderAfterText();
 
           if (!GetFlag(SF_UIHIDDEN) && !GetFlag(SF_MOVIEPLAY)) {
             TipsNotification::Render();
@@ -757,6 +794,7 @@ void Render() {
           break;
         }
         case DrawComponentType::SystemMenu: {
+          UI::GameSpecific::RenderSystemMenu(false);
           break;
         }
         case DrawComponentType::PlayData: {
@@ -766,6 +804,7 @@ void Render() {
           for (auto const& [id, box] : UI::SysMesBox::MsgBoxes) {
             box->Render();
           }
+          UI::GameSpecific::RenderSystemMessage();
           break;
         }
         case DrawComponentType::SaveIcon: {
@@ -785,7 +824,19 @@ void Render() {
       for (auto const& menu : UI::Menus[DrawComponents[i]]) {
         menu->Render();
       }
+      // the game's own system menu layer, over the menus of the layer (the
+      // STEINS;GATE 0 save screen over its title menu)
+      if (DrawComponents[i] == DrawComponentType::SystemMenu)
+        UI::GameSpecific::RenderSystemMenu(true);
     }
+  }
+  // STEINS;GATE: the libraries of EXTRA are drawn by the menu pass of the
+  // original (0x43cca0), over the title menu
+  if (Profile::GameSpecific::GameSpecificType == UI::GameSpecificType::SGHD) {
+    SGHD::MovieLibrary::Render();
+    SGHD::ClearList::Render();
+    SGHD::SoundLibrary::Render();
+    SGHD::CgLibrary::Render();
   }
 
   if (+Profile::Game::GameFeatures & +GameFeature::CharacterViewer) {

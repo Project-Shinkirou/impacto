@@ -86,6 +86,15 @@ void Configure() {
   ItemHighlightPointerY = EnsureGetMember<float>("ItemHighlightPointerY");
   MenuX = EnsureGetMember<float>("MenuX");
   MenuY = EnsureGetMember<float>("MenuY");
+  TryGetMember<int>("ConfigId", ConfigId);
+  TryGetMember<int>("ContinueSubRow", ContinueSubRow);
+  TryGetMember<int>("ExtraSubRow", ExtraSubRow);
+  TryGetMember<int>("HelpId", HelpId);
+  TryGetMember<int>("LoadId", LoadId);
+  TryGetMember<int>("QuickLoadId", QuickLoadId);
+  TryGetMember<int>("TipsId", TipsId);
+  TryGetMember<int>("LibraryId", LibraryId);
+  TryGetMember<int>("EndingListId", EndingListId);
 
   UI::CC::TitleMenu* menu = new UI::CC::TitleMenu();
   menu->PressToStartAnimation.DurationIn =

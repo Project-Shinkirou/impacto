@@ -103,7 +103,10 @@ void FFmpegPlayer::Init() {
   IsInit = true;
 }
 
-void FFmpegPlayer::ReinitAudio() { AudioPlayer->Reinit(); }
+void FFmpegPlayer::ReinitAudio() {
+  if (Bink2) return Bink2->ReinitAudio();
+  AudioPlayer->Reinit();
+}
 
 AVBufferRef* FFmpegPlayer::HwDecoderInit(const AVCodec* codec) {
 #if defined(_WIN32)
@@ -187,7 +190,11 @@ std::optional<av::Codec> findDecoderCodec(av::Stream const& avStream) {
 
   if constexpr (MediaType == AVMEDIA_TYPE_VIDEO) {
     const AVCodecDescriptor* desc = avcodec_descriptor_get(codecId);
-    if (!desc) return std::nullopt;
+    if (!desc) {
+      ImpLog(LogLevel::Error, LogChannel::Video, "No codec descriptor for codec id {}\n",
+             static_cast<int>(codecId));
+      return std::nullopt;
+    }
 #ifdef __ANDROID__
     const std::string decoderName = fmt::format("{}_mediacodec", desc->name);
 #else
@@ -213,7 +220,8 @@ void FFmpegPlayer::OpenCodec(std::optional<FFmpegStream<MediaType>>& streamOpt,
   }
   std::optional<av::Codec> codec = findDecoderCodec<MediaType>(avStream);
   if (!codec) {
-    throw std::runtime_error("No native FFmpeg decoder for codec " + std::to_string(avStream.codecParameters().codecId()));
+    avStream.reset();
+    return;  // no decoder: the stream is left out instead of dereferencing nothing
   }
 
   DecodingContext_t<MediaType> decoderContext{avStream, *codec};
@@ -306,6 +314,19 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
            "out.\n");
     return;
   }
+  if (Bink2Player::Detect(stream)) {
+    // FFmpeg reads the container but has no Bink 2 video decoder
+    Bink2 = std::make_unique<Bink2Player>();
+    if (Bink2->Play(stream, looping)) {
+      IsPlaying = true;
+      // as the FFmpeg path: STEINS;GATE 0 polls the frame counter against the total (e.g. _STARTUP_WIN label 47)
+      ScrWork[SW_MOVIEFRAME] = 0;
+      ScrWork[SW_MOVIETOTALFRAME] = (int)Bink2->FrameCount();
+    } else {
+      Bink2.reset();
+    }
+    return;
+  }
   StreamPtr.reset(stream);
   AbortRequest = false;
   SeekRequest = false;
@@ -345,8 +366,13 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
   av::Stream audioStream;
   int audioStreamId = AVERROR_STREAM_NOT_FOUND;
   std::vector<std::pair<av::Stream, int>> embeddedSubStreams;
+  ImpLog(LogLevel::Info, LogChannel::Video, "Container {:s}, {:d} streams\n",
+         FormatContext.raw()->iformat ? FormatContext.raw()->iformat->name : "?", FormatContext.streamsCount());
   for (size_t i = 0; i < FormatContext.streamsCount(); ++i) {
     auto st = FormatContext.stream(i);
+    ImpLog(LogLevel::Info, LogChannel::Video, "  stream {:d}: type {:d} codec {:d} tag {:08x} {:d}x{:d}\n", i,
+           static_cast<int>(st.raw()->codecpar->codec_type), static_cast<int>(st.raw()->codecpar->codec_id),
+           st.raw()->codecpar->codec_tag, st.raw()->codecpar->width, st.raw()->codecpar->height);
     if (st.isVideo()) {
       videoStreamId = (int)i;
       videoStream = st;
@@ -364,12 +390,19 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
     OpenCodec<AVMEDIA_TYPE_VIDEO>(VideoStream, std::move(videoStream),
                                   videoStreamId);
     ScrWork[SW_MOVIEFRAME] = 0;
-    ScrWork[SW_MOVIETOTALFRAME] = VideoStream->Duration;
+    if (VideoStream) ScrWork[SW_MOVIETOTALFRAME] = VideoStream->Duration;
+  }
+  if (!VideoStream) {
+    // e.g. Bink 2, which FFmpeg cannot decode: behave as if the movie were missing, the scripts go on
+    ImpLog(LogLevel::Error, LogChannel::Video, "No decodable video stream, movie skipped\n");
+    FormatContext.close();
+    StreamPtr.reset();
+    return;
   }
   if (audioStream.isAudio() && audioStream.isValid()) {
     OpenCodec<AVMEDIA_TYPE_AUDIO>(AudioStream, std::move(audioStream),
                                   audioStreamId);
-    AudioPlayer->InitConvertContext(AudioStream->CodecContext.raw());
+    if (AudioStream) AudioPlayer->InitConvertContext(AudioStream->CodecContext.raw());
   }
 #ifdef IMPACTO_SHINKI_EMU
   if (!VideoStream) throw std::runtime_error("Native movie has no decodable video stream");
@@ -680,6 +713,13 @@ template void FFmpegPlayer::Decode<AVMEDIA_TYPE_SUBTITLE>(
     FFmpegStream<AVMEDIA_TYPE_SUBTITLE>& stream);
 
 void FFmpegPlayer::Stop() {
+  if (Bink2) {
+    Bink2->Stop();
+    Bink2.reset();
+    IsPlaying = false;
+    SetFlag(SF_MOVIEPLAY, false);
+    return;
+  }
   {
     IsPlaying = false;
     PlaybackStarted = false;
@@ -736,6 +776,15 @@ void FFmpegPlayer::Seek(int64_t pos) {
 }
 
 void FFmpegPlayer::Update(float dt) {
+  if (Bink2) {
+    Bink2->Update(dt);
+    if (Bink2->ShownFrame() >= 0) {
+      SetFlag(SF_MOVIE_DRAWWAIT, false);
+      ScrWork[SW_MOVIEFRAME] = (int)Bink2->ShownFrame();
+    }
+    if (!Bink2->Playing()) Stop();
+    return;
+  }
   if (IsPlaying) {
     using namespace std::literals::chrono_literals;
     if (AudioStream) AudioPlayer->Process();
@@ -886,6 +935,7 @@ void FFmpegPlayer::UpdateSubtitles() {
 }
 
 void FFmpegPlayer::Render(float videoAlpha) {
+  if (Bink2) return Bink2->Render(videoAlpha);
   if (!IsPlaying || !PlaybackStarted) return;
 
   const RectF dest = {0.0f, 0.0f, Profile::Game::DesignWidth,

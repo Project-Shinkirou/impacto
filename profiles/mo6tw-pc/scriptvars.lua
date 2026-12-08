@@ -1,0 +1,28 @@
+-- ScrWork/SysFlag overrides on top of common/scriptvars.lua; same as mo8/scriptvars.lua
+-- (verified: SW_SELNO 4318 is the JumpTable operand after Select in PC scripts).
+local sv = root.ScriptVars;
+
+sv.SW_BG1POSX_OFS = 2400;
+sv.SW_BG1POSY_OFS = 2401;
+sv.SW_BG1SX_OFS = 2402;
+sv.SW_BG1SY_OFS = 2403;
+sv.SW_BG1SIZE_OFS = 2404;
+sv.SW_BG1LX_OFS = 2405;
+sv.SW_BG1LY_OFS = 2406;
+sv.SW_BG1ROTZ_OFS = 2407;
+sv.SW_BG1ALPHA_OFS = 2408;
+sv.SW_MASK1COLOR = 4400;
+sv.SW_MASK1ALPHA = 4401;
+sv.SW_MASK1PRI = 4402;
+sv.SW_MASK1POSX = 4403;
+sv.SW_MASK1POSY = 4404;
+sv.SW_MASK1SIZEX = 4405;
+sv.SW_MASK1SIZEY = 4406;
+sv.SW_MESMODE0 = 4363;
+-- The common (CC) layout has SW_MESWIN0TYPE at 4422, which on PC is the priority field of
+-- the third mask (SW_MASK1PRI 4402 + 2 * 10, mask stride 10). Both fields are moved 60 down
+-- (SW_MESMODE0: 4423 -> 4363). The scripts never write the window type, so it stays 0
+-- (default window).
+sv.SW_MESWIN0TYPE = 4362;
+
+sv.SF_MOVIEPLAY = 1851;

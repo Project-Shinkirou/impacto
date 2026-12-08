@@ -16,6 +16,8 @@ class BacklogMenuInterface : public Menu {
 
   virtual void MenuButtonOnClick(Widgets::BacklogEntry* target) = 0;
   virtual void Clear() = 0;
+  // no message yet (the STEINS;GATE 0 system menu greys BACK LOG out then)
+  virtual bool IsEmpty() const { return false; }
 
   float PageY = 0.0f;
 };
@@ -39,6 +41,7 @@ class BacklogMenu : public BacklogMenuInterface {
 
   virtual void MenuButtonOnClick(Widgets::BacklogEntry* target) override;
   void Clear() override;
+  bool IsEmpty() const override { return Entries.empty(); }
 
  protected:
   virtual void UpdateVisibility() {};

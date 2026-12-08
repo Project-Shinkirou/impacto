@@ -21,6 +21,8 @@ void Configure() {
 
   LayFileBigEndian = TryGetMember<bool>("LayFileBigEndian").value_or(false);
   CharaIsMvl = TryGetMember<bool>("CharaIsMvl").value_or(false);
+  VoiceTableLittleEndian =
+      TryGetMember<bool>("VoiceTableLittleEndian").value_or(false);
   LayFileTexXMultiplier =
       TryGetMember<float>("LayFileTexXMultiplier").value_or(1.0f);
   LayFileTexYMultiplier =
@@ -29,6 +31,7 @@ void Configure() {
   ScreenCaptureCount = TryGetMember<size_t>("ScreenCaptureCount").value_or(0);
   UseMoviePriority = TryGetMember<bool>("UseMoviePriority").value_or(false);
   UseWaveEffects = TryGetMember<bool>("UseWaveEffects").value_or(false);
+  FramebufferAlpha = TryGetMember<bool>("FramebufferAlpha").value_or(false);
 
   PlatformId = TryGetMember<int>("PlatformId").value_or(0);
 

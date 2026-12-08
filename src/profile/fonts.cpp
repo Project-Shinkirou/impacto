@@ -2,6 +2,7 @@
 #include "profile_internal.h"
 #include "../log.h"
 #include "../renderer/renderer.h"
+#include "sprites.h"
 
 namespace Impacto {
 namespace Profile {
@@ -89,10 +90,17 @@ void LoadFonts() {
         }
 
         if (fontType == SingleSheet) {
+          std::vector<float> widths =
+              EnsureGetAdvanceWidths(name, *bitmapEmWidth);
+          if (auto it = CentredInkCells.find(sheet.Texture);
+              it != CentredInkCells.end()) {
+            for (int cell : it->second)
+              if (cell >= 0 && cell < (int)widths.size())
+                widths[cell] = *bitmapEmWidth;
+          }
           Fonts[name] = new SingleSheetFont(
               *bitmapEmWidth, *bitmapEmHeight, foregroundOpacityCurve,
-              outlineOpacityCurve, sheet, gridSize, cellSize,
-              EnsureGetAdvanceWidths(name, *bitmapEmWidth));
+              outlineOpacityCurve, sheet, gridSize, cellSize, std::move(widths));
         } else {
           assert(fontType == EdgeDetectedSingleSheet);
 

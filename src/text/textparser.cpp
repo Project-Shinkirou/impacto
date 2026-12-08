@@ -466,7 +466,20 @@ void TextParser::FinishName() {
     case FixedPos:
       pos = ModeInfo.NamePos + glm::vec2(ModeInfo.MaxNameWidth, 0.0f);
 
-      if (OldNametagPositioning) {
+      if (Profile::Dialogue::NameInsideNametag && ModeInfo.UseNameLengthL) {
+        // PC release of Memories Off 6 (NameInsideNametag): MaxNameWidth is the
+        // full screen width here and the name sits inside the (auto-sized)
+        // three piece nametag, so place it right after the left cap instead of
+        // centering it on NamePos + MaxNameWidth.
+        pos = Profile::Dialogue::NametagPosition +
+              glm::vec2(Profile::Dialogue::NametagLeftSprite.ScaledWidth(),
+                        (Profile::Dialogue::NametagMiddleSprite.ScaledHeight() -
+                         ModeInfo.NameGlyphSize.y) /
+                            2.0f);
+      } else if (Profile::Dialogue::FixedNameCenterOnHalfWidth &&
+                 ModeInfo.NameAlignment == Center) {
+        pos.x = ModeInfo.NamePos.x + (ModeInfo.MaxNameWidth - nameWidth) / 2.0f;
+      } else if (OldNametagPositioning) {
         switch (ModeInfo.NameAlignment) {
           case Left:
             break;

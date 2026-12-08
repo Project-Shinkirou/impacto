@@ -32,8 +32,7 @@ void SelectionMenu::InitSelectionMenu(bool isPlain) {
 
 void SelectionMenu::AddChoice(Vm::BufferOffsetContext ctx) {
   Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
+  dummy.SetStringIp(ctx);
   Choices[ChoiceCount] = TextLayoutPlainLine(
       &dummy, 255, *Profile::Dialogue::DialogueFont,
       Profile::Dialogue::DefaultFontSize, Profile::Dialogue::ColorTable[0],

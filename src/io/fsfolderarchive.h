@@ -12,6 +12,8 @@ struct TextMetaEntry;
 struct FolderArchiveParameters {
   std::optional<std::string> OrderFilePath;
   std::optional<std::string> WhitelistPattern;
+  // file ids by name (case-insensitive): Names[i] gets id i; other files are left out, missing ones leave a gap
+  std::optional<std::vector<std::string>> Names;
 };
 
 class FSFolderArchive : public VfsArchive {

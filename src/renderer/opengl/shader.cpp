@@ -30,8 +30,8 @@ static char const ShaderHeaderVert[] =
     "#define VERTEX_SHADER\n#ifdef GL_ES\nprecision highp float;\n#endif\n\n";
 static GLint const ShaderHeaderVertLength = sizeof(ShaderHeaderVert) - 1;
 static char const ShaderHeaderFrag[] =
-    "#define FRAGMENT_SHADER\n#ifdef GL_ES\nprecision mediump "
-    "float;\n#endif\n\n";
+    "#define FRAGMENT_SHADER\n#ifdef GL_ES\n#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
+    "precision highp float;\n#else\nprecision mediump float;\n#endif\n#endif\n\n";
 static GLint const ShaderHeaderFragLength = sizeof(ShaderHeaderFrag) - 1;
 
 int ShaderCompiler::PrintParameter(char* dest, int destSz, char const* name,
