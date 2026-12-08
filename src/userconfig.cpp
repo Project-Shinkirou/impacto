@@ -109,19 +109,21 @@ TOML11_DEFINE_CONVERSION_NON_INTRUSIVE(
   Display
 )
 
+#define IMPACTO_COMMON_CONFIG_FIELDS \
+  ResolutionWidth, ResolutionHeight, LogFile, LogLvl, LogChannels, \
+  LoggingToConsole, LoggingToFile, SwapConfirmCancelButtons, DebugMode
+
+#ifndef IMPACTO_DISABLE_IMGUI
 TOML11_DEFINE_CONVERSION_NON_INTRUSIVE(
-  Impacto::UserConfig::Config,
-  ResolutionWidth,
-  ResolutionHeight,
-  EnabledNotifications,
-  LogFile,
-  LogLvl,
-  LogChannels,
-  LoggingToConsole,
-  LoggingToFile,
-  SwapConfirmCancelButtons,
-  DebugMode
+  Impacto::UserConfig::Config, IMPACTO_COMMON_CONFIG_FIELDS, EnabledNotifications
 )
+#else
+TOML11_DEFINE_CONVERSION_NON_INTRUSIVE(
+  Impacto::UserConfig::Config, IMPACTO_COMMON_CONFIG_FIELDS
+)
+#endif
+
+#undef IMPACTO_COMMON_CONFIG_FIELDS
 
 TOML11_DEFINE_CONVERSION_NON_INTRUSIVE(
   Impacto::UserConfig::AdvancedConfig,
