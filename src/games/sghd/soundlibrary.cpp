@@ -274,7 +274,7 @@ void Render() {
   for (int i = 0; i < Rows; i++) {
     const int e = Scroll + i;
     const float y = (0xae + 0x1c * i) * k;
-    char num[8];
+    char num[16];
     std::snprintf(num, sizeof(num), "%02d", e + 1);
     draw(TextLayoutPlainString(num, *Profile::Dialogue::DialogueFont, 20 * k, DialogueColorPair{0xffffff, 0}, 1.0f,
                                {0x10d * k, y}, TextAlignment::Left));

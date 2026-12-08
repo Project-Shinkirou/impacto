@@ -4052,7 +4052,7 @@ LAB_0045405a:
             DAT_005c8ccc = DAT_016d7894 + 0xf;
           }
           else {
-switchD_00453fed_default:
+switchD_00453fed_default: ;
           }
           FUN_00454e00(Cv(DAT_005c8ccc));
         }
