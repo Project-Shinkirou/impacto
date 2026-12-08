@@ -867,6 +867,13 @@ if (WIN32)
     )
 endif ()
 
+# Keep the generated SG0 phone code intact. It uses integer-to-pointer
+# conversions for emulated addresses and has Clang diagnostic pragmas.
+set_property(SOURCE src/games/sg0/phonecode.cpp APPEND PROPERTY COMPILE_OPTIONS
+    "$<$<CXX_COMPILER_ID:MSVC>:/wd4068;/wd4312>"
+    "$<$<CXX_COMPILER_ID:GNU>:-Wno-unknown-pragmas;-Wno-int-to-pointer-cast>"
+)
+
 add_library(bink2 STATIC
     vendor/libbink2/src/bink2.c
     vendor/libbink2/src/bink2_audio.c
