@@ -404,9 +404,6 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
                                   audioStreamId);
     if (AudioStream) AudioPlayer->InitConvertContext(AudioStream->CodecContext.raw());
   }
-#ifdef IMPACTO_SHINKI_EMU
-  if (!VideoStream) throw std::runtime_error("Native movie has no decodable video stream");
-#endif
   VideoClock = Clock();
   MasterClock = &VideoClock;
   using namespace std::literals::chrono_literals;

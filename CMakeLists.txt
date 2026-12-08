@@ -884,9 +884,15 @@ add_library(bink2 STATIC
 target_include_directories(bink2 PUBLIC vendor/libbink2/src)
 set_target_properties(bink2 PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON)
-if (NOT MSVC)
-    # libbink2 rounds like its reference only without fused multiply-add
-    target_compile_options(bink2 PRIVATE -ffp-contract=off -fno-math-errno -fno-signed-zeros -w)
+# libbink2 rounds like its reference only without fused multiply-add.
+if (MSVC)
+    target_compile_options(bink2 PRIVATE /fp:strict)
+elseif (CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(bink2 PRIVATE -ffp-contract=off -fno-math-errno -fno-signed-zeros)
+endif ()
+if (NOT WIN32 AND NOT EMSCRIPTEN)
+    find_package(Threads REQUIRED)
+    target_link_libraries(bink2 PRIVATE Threads::Threads)
 endif ()
 
 add_library(clHCA STATIC vendor/clHCA/clHCA.c)
@@ -1436,15 +1442,15 @@ if (NOT DEFINED IMPACTO_DISABLE_DX9)
     )
 endif ()
 
-if (APPLE)
+if (APPLE AND NOT IMPACTO_SHINKI_EMU)
     list(APPEND Impacto_Src
         macos/renderer/window.mm
     )
     set_source_files_properties(
-        macos/renderer/window
+        macos/renderer/window.mm
         PROPERTIES
         SKIP_PRECOMPILE_HEADERS ON
-        COMPILE_FLAGS "-std=c++20" 
+        COMPILE_FLAGS "-std=c++20"
     )
     find_library(COCOA_LIBRARY Cocoa REQUIRED)
     list(APPEND Impacto_Libs ${COCOA_LIBRARY})
@@ -1477,6 +1483,11 @@ if(IMPACTO_SHINKI_EMU)
     configure_file(src/shinki/game_definitions.h.in include/shinki_game_definitions.h @ONLY)
     target_include_directories(impacto PRIVATE "${SHINKI_EMU_ABI_INCLUDE_DIR}")
     install(FILES LICENSE THIRDPARTY.md DESTINATION .)
+    install(FILES
+        licenses/Tyranor-Next-MAGES-GPL-2.0.txt
+        licenses/Tyranor-Next-MAGES-ATTRIBUTION.md
+        DESTINATION licenses/impacto)
+    install(FILES vendor/libbink2/LICENSE DESTINATION licenses/impacto/libbink2)
 elseif(ANDROID)
     add_library(impacto SHARED ${Impacto_Src} ${Impacto_Header})
     target_link_options(impacto PRIVATE "LINKER:--build-id=sha1")

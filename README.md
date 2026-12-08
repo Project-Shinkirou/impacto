@@ -28,7 +28,7 @@ If you're interested, [come join our Discord](https://discord.gg/rq4GGCh) to dis
 
 ## Legal stuff
 
-impacto source code as a whole is released under the liberal [ISC license](LICENSE). Some parts are based on or copied from third-party code under various licenses. Binary distributions or parts thereof may fall under more restrictive licensing terms. See [THIRDPARTY.md](THIRDPARTY.md) for details and attribution.
+Upstream Impacto retains its [ISC license](LICENSE). The combined ShinkiEMU standalone core is distributed under GPL-2.0-only. See [THIRDPARTY.md](THIRDPARTY.md) for component licenses and corresponding source.
 
 ## ShinkiEMU fork
 
@@ -51,8 +51,9 @@ This fork adds `IMPACTO_SHINKI_EMU` on native repair baseline
 decoder state for concurrent image loads and fixes ownership of unallocated
 movie-audio planes and their pointer array. The shared core exports the current
 ShinkiEMU C ABI v3 directly: plugin `impacto`, engine family `mages`.
-Upstream release `0.10.8.930` (`3706ddd89d4ad4aed0e32e127355c4251f22e574`)
-is merged over that history, retaining the native repairs and adapter.
+The producer merges upstream Impacto `master` at
+`a4288b61cea6ecdd2ecd83d5124c9a25659167fc` and all 84 Tyranor-Next-MAGES
+patches. The native repairs and adapter are included. [Patch attribution](licenses/Tyranor-Next-MAGES-ATTRIBUTION.md)
 On Android the adapter uses its own SDL offscreen event queue and a worker-owned
 EGL pbuffer, without SDLActivity or a second window. The standalone core loads
 `Resources` beside its library when `resources_root` is empty. Its ZIP carries
@@ -89,7 +90,15 @@ lease only changes the frame's intrusive reference count. Host suspension is
 independent of explicit pause: either freezes VM updates and native audio/movie
 clocks and playback, while focus loss alone retains the native focus policy.
 
-The adapter selects `profiles/cc-steam/game.lua`, which includes the original
+The ABI v3 `profile` field also lists `sg-pc`, `sg0-pc`, `mo6tw-pc`,
+`mo6tw-pc-zhs` and `mo6tw-pc-zht`. With the field unset, the adapter
+detects Steam installations from `Game.exe` and the matching archives in
+`USRDIR/` or `data/`. `USRDIR/mpk_bg.lst` identifies STEINS;GATE 0.
+An imported `mes00.cpk`, `mes01.cpk` or `mes02.cpk` selects the
+corresponding Memories Off 6 language. Folder imports default to Japanese
+(`mes00.cpk`). An explicit profile choice takes precedence over detection.
+
+The `cc-steam` profile selects `profiles/cc-steam/game.lua`, which includes the original
 CC profile and describes the Steam font's two native DDS strips. Native
 spritesheet `AppendPath` decodes both strips directly into one RGBA allocation;
 no font pixels are extracted into the core package or copied into the source.
@@ -139,8 +148,9 @@ acceptance passes this checkout explicitly as `resources_root`; no development
 checkout is compiled into the runtime. ISC `LICENSE` and the upstream `THIRDPARTY.md`
 remain part of the distribution.
 
-The build manifest includes the ISC license, third-party notices and prepared
-vcpkg per-port copyright files. Binary publication additionally requires a
+The build manifest includes the ISC notice, the Tyranor GPL-2.0 license and
+attribution, the libbink2 LGPL notice, and the other third-party and vcpkg
+per-port notices. Binary publication additionally requires a
 review of bundled profile/resource permissions and the complete native DLL
 closure, plus the corresponding source and relinking materials required by
 the LGPL components listed in `THIRDPARTY.md`. Successful compilation alone

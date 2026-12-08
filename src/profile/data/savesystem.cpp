@@ -140,7 +140,8 @@ void Configure() {
   }
 
   SaveFilePath = EnsureGetMember<std::string>("SaveFilePath");
-  TryGetMember<bool>("WriteSystemDataOnBackground", WriteSystemDataOnBackground);
+  WriteSystemDataOnBackground =
+      TryGetMember<bool>("WriteSystemDataOnBackground").value_or(false);
 
   TryGetMember<std::vector<uint32_t>>("StoryScriptIDs", StoryScriptIDs);
 

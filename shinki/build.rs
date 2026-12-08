@@ -253,6 +253,19 @@ fn build() -> Result<()> {
             dest: format!("licenses/impacto/{name}"),
         });
     }
+    for name in [
+        "Tyranor-Next-MAGES-GPL-2.0.txt",
+        "Tyranor-Next-MAGES-ATTRIBUTION.md",
+        "libbink2/LICENSE",
+    ] {
+        let dest = format!("licenses/impacto/{name}");
+        let installed_notice = stage.join(&dest);
+        require_file(&installed_notice)?;
+        manifest.licenses.push(BuildAsset {
+            source: installed_notice,
+            dest,
+        });
+    }
     for (directory, name) in [(&atrac_source, "LibAtrac9"), (&magic, "magic_enum")] {
         manifest.licenses.push(BuildAsset {
             source: directory.join("LICENSE"),

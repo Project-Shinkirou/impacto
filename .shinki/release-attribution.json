@@ -1,10 +1,10 @@
 {
   "adapter_branch": "shinki",
-  "release_sequence": 9,
+  "release_sequence": 10,
   "upstream_identity": {
     "repo": "https://github.com/CommitteeOfZero/impacto",
-    "ref_kind": "tag",
-    "ref_name": "0.10.8.930",
-    "commit": "3706ddd89d4ad4aed0e32e127355c4251f22e574"
+    "ref_kind": "branch",
+    "ref_name": "master",
+    "commit": "a4288b61cea6ecdd2ecd83d5124c9a25659167fc"
   }
 }

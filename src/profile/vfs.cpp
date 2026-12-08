@@ -2,6 +2,9 @@
 #include "profile_internal.h"
 #include "../io/vfs.h"
 #include "../io/fsfolderarchive.h"
+#ifdef IMPACTO_SHINKI_EMU
+#include "../shinki/runtime.h"
+#endif
 
 namespace Impacto {
 namespace Profile {
@@ -26,6 +29,9 @@ void Configure() {
           std::optional<Io::FolderArchiveParameters> parameters =
               EnsureGetArrayElement<Io::FolderArchiveParameters>();
 
+#ifdef IMPACTO_SHINKI_EMU
+          *path = Shinki::ResolveResource(*path);
+#endif
           Io::VfsMount(name, *path, parameters);
         } else {
           std::string file(EnsureGetArrayElement<std::string>());

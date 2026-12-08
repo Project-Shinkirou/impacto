@@ -1,7 +1,7 @@
 -- STEINS;GATE 0 (Steam, 2018): Game.exe next to USRDIR/*.mpk. Archive file ids are the order of the MPK table of
 -- contents (script.mpk: 0 _phone, 1 _rndrine, ..., 6 _Startup_win, 7 _system, 8 _tips, ...), which is also the order
 -- of the name tables in Game.exe (0x48b930).
-local dataDir = root.BasePaths.RootGamedataDir .. "/sg0-pc/USRDIR";
+local dataDir = root.ShinkiPcDataDir or root.BasePaths.RootGamedataDir .. "/sg0-pc/USRDIR";
 
 root.Vfs = {
     Mounts = {

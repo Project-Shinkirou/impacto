@@ -501,7 +501,7 @@ bool BaseWindow::HandleWindowEvents(SDL_Event const* evt) {
     if (!UserConfig::GetActiveGame().empty()) {
       UserConfig::ActiveGameSettings().Display = CurrentMode;
     }
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(IMPACTO_SHINKI_EMU)
     MacOS::HideSystemUI(CurrentMode == DisplayMode::Borderless);
 #endif
     Update();

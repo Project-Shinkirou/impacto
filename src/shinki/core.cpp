@@ -3,6 +3,8 @@
 #include "shinki_game_definitions.h"
 #include "../impacto.h"
 #include "../game.h"
+#include "../data/savesystem.h"
+#include "../profile/data/savesystem.h"
 #include "../io/cpkarchive.h"
 #include "../io/physicalfilestream.h"
 #include "../log.h"
@@ -44,6 +46,7 @@
 #include <mutex>
 #include <set>
 #include <stdexcept>
+#include <system_error>
 #include <thread>
 #include <vector>
 
@@ -109,7 +112,7 @@ ShinkiEmuStatus Guard(ShinkiEmuError* e, F&& f) noexcept {
 }
 struct Cancelled {};
 struct Settings {
-  fs::path assets, profiles, resources, saves, movie_order;
+  fs::path assets, profiles, resources, saves, movie_order, pc_data;
   std::string profile;
   bool backups = false;
 };
@@ -244,6 +247,83 @@ bool IsSc3(std::string_view bytes) {
 fs::path GameRoot(fs::path path) {
   return fs::is_regular_file(path) ? path.parent_path() : path;
 }
+// Prefer exact filenames and reject ambiguous case-folded matches.
+fs::path FindPcPath(fs::path path, fs::path const& relative) {
+  auto fold = [](fs::path const& name) {
+    auto bytes = name.generic_u8string();
+    for (auto& byte : bytes)
+      if (byte >= u8'A' && byte <= u8'Z') byte += u8'a' - u8'A';
+    return bytes;
+  };
+  for (auto const& component : relative) {
+    auto exact = path / component;
+    if (fs::exists(exact)) {
+      path = std::move(exact);
+      continue;
+    }
+    if (!fs::is_directory(path)) return {};
+    auto name = fold(component);
+    fs::path match;
+    for (auto const& entry : fs::directory_iterator(path)) {
+      if (fold(entry.path().filename()) != name) continue;
+      if (!match.empty()) return {};
+      match = entry.path();
+    }
+    if (match.empty()) return {};
+    path = std::move(match);
+  }
+  return path;
+}
+
+struct PcProfile {
+  std::string_view id;
+  std::string_view format;
+};
+
+constexpr std::pair<std::string_view, const char*> Mo6PcTextArchives[] = {
+    {"mo6tw-pc", "mes00.cpk"},
+    {"mo6tw-pc-zhs", "mes02.cpk"},
+    {"mo6tw-pc-zht", "mes01.cpk"},
+};
+
+PcProfile DetectPcProfile(fs::path const& root, fs::path const& selected = {}) {
+  auto has = [&](fs::path const& path) {
+    auto match = FindPcPath(root, path);
+    return !match.empty() && fs::is_regular_file(match);
+  };
+  if (!has("Game.exe")) return {};
+  if (has("USRDIR/script.mpk") && has("USRDIR/system.mpk"))
+    return {has("USRDIR/mpk_bg.lst") ? "sg0-pc" : "sg-pc", "mpk"};
+  if (has("data/script.cpk") && has("data/mes00.cpk")) {
+    if (!selected.empty()) {
+      for (auto [id, filename] : Mo6PcTextArchives) {
+        auto archive = FindPcPath(root, fs::path("data") / filename);
+        std::error_code error;
+        if (!archive.empty() && fs::is_regular_file(archive) &&
+            fs::equivalent(archive, selected, error))
+          return {id, "cpk"};
+      }
+    }
+    return {"mo6tw-pc", "cpk"};
+  }
+  return {};
+}
+
+fs::path ImportedGameRoot(fs::path const& path) {
+  auto root = GameRoot(path);
+  if (root != path) {
+    auto parent = root.parent_path();
+    for (auto folder : {"USRDIR", "data"}) {
+      auto subdirectory = FindPcPath(parent, folder);
+      std::error_code error;
+      if (!subdirectory.empty() && fs::equivalent(subdirectory, root, error) &&
+          !DetectPcProfile(parent, path).id.empty())
+        return parent;
+    }
+  }
+  return root;
+}
+
 std::string_view DetectFormat(fs::path const& path) {
   if (!fs::is_regular_file(path)) return {};
   if (IsMpk(path)) return "mpk";
@@ -326,6 +406,7 @@ void ResetNativeObjects() {
   // Complete pending synchronous native loads while their GL context and
   // destination objects still exist. A failing stage never skips later cleanup.
   clean([] { WorkQueue::StopWorkQueue(); });
+  clean([] { SaveSystem::ResetSession(); });
   clean([] { Video::VideoShutdown(); });
   clean([] { Audio::AudioShutdown(); });
   DialoguePages.clear();
@@ -384,6 +465,7 @@ void ResetNativeObjects() {
   for (auto& [_, font] : Profile::Fonts) delete font;
   Profile::Fonts.clear();
   Profile::SpriteSheets.clear();
+  Profile::CentredInkCells.clear();
   Profile::Sprites.clear();
   Profile::Animations.clear();
   Profile::FixedSpriteAnimations.clear();
@@ -497,6 +579,8 @@ void InitializeNative(Session& s) {
       LuaString(a) + ",RootProfilesDir=" +
       LuaString(s.settings.profiles.generic_string()) +
       ",RootPatchesDir=\"\",RootSavesDir=" + LuaString(save) + "}");
+  if (!s.settings.pc_data.empty())
+    Lua("root.ShinkiPcDataDir=" + LuaString(s.settings.pc_data.generic_string()));
   Lua(s.settings.backups ? "root.UseBackupArchives=true"
                          : "root.UseBackupArchives=false");
   Lua(ShinkiGameDefinitions);
@@ -538,9 +622,15 @@ void Run(Session* s) noexcept {
     auto last = std::chrono::steady_clock::now();
     std::vector<SDL_Event> events;
     bool wasPaused = false;
+    bool wasSuspended = false;
     while (!s->cancelled && !Game::ShouldQuit) {
       Shinki::CheckCancellation();
-      bool paused = s->paused.load() || s->suspended.load();
+      bool suspended = s->suspended.load();
+      if (suspended && !wasSuspended &&
+          Profile::SaveSystem::WriteSystemDataOnBackground)
+        SaveSystem::WriteSystemDataNow();
+      wasSuspended = suspended;
+      bool paused = s->paused.load() || suspended;
       if (paused != wasPaused) {
         for (auto group : {Audio::ACG_BGM, Audio::ACG_SE, Audio::ACG_Voice,
                            Audio::ACG_Movie}) {
@@ -722,10 +812,11 @@ ShinkiEmuStatus Probe(ShinkiEmuBytes game, ShinkiEmuProbeResult* out,
   return Guard(e, [&]() -> ShinkiEmuStatus {
     if (!out) throw std::invalid_argument("Null probe result");
     *out = {};
-    auto p = GameRoot(Absolute(Text(game)));
+    auto p = ImportedGameRoot(Absolute(Text(game)));
     if (!fs::is_directory(p)) return ShinkiEmuNO_MATCH;
-    std::string_view format;
+    auto format = DetectPcProfile(p).format;
     for (auto const& entry : fs::directory_iterator(p)) {
+      if (!format.empty()) break;
       format = DetectFormat(entry.path());
       if (!format.empty()) break;
       if (!entry.is_directory() || entry.is_symlink()) continue;
@@ -797,9 +888,9 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
     if (r->window.focused > 1 || r->window.suspended > 1)
       throw std::invalid_argument("Invalid initial host window state");
     s->suspended = r->window.suspended != 0;
-    auto game = GameRoot(Absolute(Text(r->game_path)));
-    s->settings.assets =
-        fs::is_directory(game / "USRDIR") ? game / "USRDIR" : game;
+    auto imported = Absolute(Text(r->game_path));
+    auto game = ImportedGameRoot(imported);
+    fs::path assetsOverride;
     std::set<std::string> seen;
     for (size_t i = 0; i < r->configuration_count; ++i) {
       auto const& entry = r->configuration[i];
@@ -820,7 +911,7 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
           throw std::invalid_argument("Expected string path configuration");
         auto text = Text(v.text);
         if (id == "assets_root") {
-          if (!text.empty()) s->settings.assets = Absolute(text);
+          if (!text.empty()) assetsOverride = Absolute(text);
         } else if (id == "resources_root") {
           if (!text.empty()) s->settings.resources = Absolute(text);
         } else if (id == "save_root")
@@ -831,12 +922,35 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
           throw std::invalid_argument("Unknown configuration field: " + id);
       }
     }
+    auto const& dataRoot = assetsOverride.empty() ? game : assetsOverride;
     if (s->settings.profile.empty() || s->settings.profile == "unset")
+      s->settings.profile = DetectPcProfile(dataRoot, imported).id;
+    if (s->settings.profile.empty())
       return Error(e, ShinkiEmuINVALID_ARGUMENT, "SHINKI_EMU_CORE_CONFIG_REQUIRED",
                    "Select a game profile in the game's engine options.");
     if (std::none_of(Profiles().entries.begin(), Profiles().entries.end(),
                      [&](auto const& entry) { return entry.first == s->settings.profile; }))
       throw std::invalid_argument("Unknown game profile: " + s->settings.profile);
+    auto const& profile = s->settings.profile;
+    auto variant = std::ranges::find(Mo6PcTextArchives, profile,
+        &std::pair<std::string_view, const char*>::first);
+    bool isMo6Pc = variant != std::end(Mo6PcTextArchives);
+    if (profile == "sg-pc" || profile == "sg0-pc" || isMo6Pc) {
+      const char* folder = isMo6Pc ? "data" : "USRDIR";
+      s->settings.pc_data = FindPcPath(dataRoot, folder);
+      if (s->settings.pc_data.empty() || !fs::is_directory(s->settings.pc_data))
+        throw std::invalid_argument(std::string("Missing PC data directory: ") + folder);
+      if (isMo6Pc) {
+        auto text = FindPcPath(s->settings.pc_data, variant->second);
+        if (text.empty() || !fs::is_regular_file(text))
+          throw std::invalid_argument(std::string("Missing PC text archive: ") + variant->second);
+      }
+      s->settings.assets = dataRoot;
+    } else {
+      s->settings.assets = assetsOverride.empty() && fs::is_directory(game / "USRDIR")
+                               ? game / "USRDIR"
+                               : dataRoot;
+    }
     if (s->settings.saves.empty())
       throw std::invalid_argument(
           "save_root is required; native saves must be isolated");
@@ -1121,7 +1235,15 @@ std::string ResolveResource(std::string const& path) {
   if (!NativeSession) return path;
   CheckCancellation();
   fs::path p = Utf8Path(path);
-  if (p.is_absolute()) return path;
+  if (p.is_absolute()) {
+    auto const& data = NativeSession->settings.pc_data;
+    p = p.lexically_normal();
+    if (!data.empty() && Within(p, data) && p != data) {
+      auto match = FindPcPath(data, p.lexically_relative(data));
+      if (!match.empty()) return match.generic_string();
+    }
+    return path;
+  }
   p = p.lexically_normal();
   auto first = p.begin();
   if (first == p.end()) return path;

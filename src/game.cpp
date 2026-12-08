@@ -142,11 +142,13 @@ void InitGameProfile(bool profileConfigured) {
   }
   Profile::Patch::Configure();
 
+#ifndef IMPACTO_SHINKI_EMU
 #ifdef SDL_PLATFORM_MACOS
   // MacOS maximize button acts as a fullscreen button
   SDL_SetWindowResizable(Window->SDLWindow, true);
 #else
   SDL_SetWindowResizable(Window->SDLWindow, false);
+#endif
 #endif
 
   Window->ApplyWindowSettings(true);

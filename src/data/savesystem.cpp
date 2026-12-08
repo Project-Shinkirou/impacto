@@ -22,15 +22,19 @@ namespace SaveSystem {
 using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
 
+#ifndef IMPACTO_SHINKI_EMU
 static bool SDLCALL OnAppEvent(void*, SDL_Event* event) {
   if (event->type == SDL_EVENT_WILL_ENTER_BACKGROUND) WriteSystemDataNow();
   return true;
 }
+#endif
 
 void Init() {
   Impacto::Profile::SaveSystem::Configure();
+#ifndef IMPACTO_SHINKI_EMU
   // SDL calls event watches of the application lifecycle on the main thread (the game is between frames)
   if (WriteSystemDataOnBackground) SDL_AddEventWatch(OnAppEvent, nullptr);
+#endif
 }
 
 // Let's not report errors until we finalize the implementation. The PC release
@@ -144,6 +148,16 @@ static std::variant<SaveFileLoader, SaveFileChecker, SaveFileWriter,
 // task keeps waiting for it.
 using StartTask = void (*)();
 static std::deque<StartTask> QueuedTasks;
+
+#ifdef IMPACTO_SHINKI_EMU
+void ResetSession() {
+  QueuedTasks.clear();
+  Loader.emplace<SaveFileLoader>();
+  delete Implementation;
+  Implementation = nullptr;
+  WriteSystemDataOnBackground = false;
+}
+#endif
 
 static LoadStatus RunningLoadStatus() {
   return std::visit([](auto& loader) -> LoadStatus { return loader.Status; },

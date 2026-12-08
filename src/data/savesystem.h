@@ -100,6 +100,8 @@ struct SaveRecencyComparator {
 
 class SaveSystemBase {
  public:
+  virtual ~SaveSystemBase() = default;
+
   virtual SaveError CheckSaveFile() const = 0;
   virtual SaveError MountSaveFile(std::vector<QueuedTexture>& textures) = 0;
 
@@ -194,6 +196,9 @@ void Init();
 // SaveData.WriteSystemDataOnBackground: the system data is written to the save file when the app goes to the
 // background (a mobile app is often killed there without the game being quit)
 void WriteSystemDataNow();
+#ifdef IMPACTO_SHINKI_EMU
+void ResetSession();
+#endif
 
 LoadStatus GetLoadStatus();
 // Starts the next queued save file task once the running one has finished.

@@ -3,7 +3,7 @@ name = "shinki-emu-impacto"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
-license = "ISC"
+license = "GPL-2.0-only"
 publish = false
 build = "build.rs"
 

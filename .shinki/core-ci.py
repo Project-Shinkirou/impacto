@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 RUST = "1.99.1"
 NDK = "30.0.16248370"
 PLUGIN = "impacto"
+TYRANOR_LICENSES = {
+    "licenses/impacto/Tyranor-Next-MAGES-GPL-2.0.txt",
+    "licenses/impacto/Tyranor-Next-MAGES-ATTRIBUTION.md",
+    "licenses/impacto/libbink2/LICENSE",
+}
+TYRANOR_PROFILES = ("sg-pc", "sg0-pc", "mo6tw-pc", "mo6tw-pc-zhs", "mo6tw-pc-zht")
 TARGETS = {
     "x86_64-pc-windows-msvc": "Windows",
     "x86_64-unknown-linux-gnu": "Linux",
@@ -191,6 +197,15 @@ def cargo_report(path, target, mode):
     artifact_kind = "native-static" if mode == "signed-input" else "native-shared"
     if report["target"] != target or report["artifact_kind"] != artifact_kind:
         raise RuntimeError(f"wrong core-build.json target or artifact kind: {report}")
+    licenses = {asset["dest"]: Path(asset["source"]) for asset in report["licenses"]}
+    for notice in sorted(TYRANOR_LICENSES):
+        if notice not in licenses or not licenses[notice].is_file():
+            raise RuntimeError(f"core-build.json is missing {notice}")
+    resources, = (Path(asset["source"]) for asset in report["resources"]
+                  if asset["dest"] == "Resources")
+    for profile in TYRANOR_PROFILES:
+        if not (resources / "profiles" / profile / "game.lua").is_file():
+            raise RuntimeError(f"native install is missing profile {profile}")
     library = Path(report["native_library"])
     if not library.is_absolute() or not library.is_file():
         raise RuntimeError(f"core-build.json native library is missing: {library}")

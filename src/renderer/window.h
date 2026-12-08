@@ -87,13 +87,12 @@ class BaseWindow {
   int lastMsaa = 0;
   float lastRenderScale = 1.0f;
   float lastDpiScale = 1.0f;
-  DisplayMode CurrentMode;
+  DisplayMode CurrentMode = DisplayMode::Windowed;
 
  private:
   SDL_Rect GetDisplayBounds(
       std::optional<SDL_WindowFlags> flags = std::nullopt);
   void ClampAspectRatio(int boundW, int boundH);
-  void SetWindowedSizing();
   void RequestFauxBorderless();
 };
 

@@ -1,5 +1,5 @@
 -- Game root (symlink dir name == profile id) contains data/*.cpk with lowercase names.
-local dataDir = root.BasePaths.RootGamedataDir .. "/" .. root.Mo6Pc.Dir .. "/data";
+local dataDir = root.ShinkiPcDataDir or root.BasePaths.RootGamedataDir .. "/" .. root.Mo6Pc.Dir .. "/data";
 
 root.Vfs = {
     Mounts = {

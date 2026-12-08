@@ -54,16 +54,17 @@ All third-party code mentioned above is mandatory, included in the build process
 
 **Binary licensing:**
 
-* Unless specified otherwise, impacto source and binaries are covered by [the ISC license](LICENSE) but contain and use the dependencies listed above, requiring third-party copyright notices.
+* The combined ShinkiEMU standalone core is distributed under GPL-2.0-only. The upstream Impacto code retains its ISC notice. [Impacto ISC license](LICENSE) · [GPL-2.0 text](licenses/Tyranor-Next-MAGES-GPL-2.0.txt) · [Tyranor-Next-MAGES attribution](licenses/Tyranor-Next-MAGES-ATTRIBUTION.md)
 * NX builds statically link OpenAL Soft (assuming this is used as the OpenAL implementation), placing NX binaries under LGPLv2 or later.
 * Android builds statically link FFmpeg. The standalone ShinkiEMU macOS builds also use static FFmpeg; its Windows and Linux builds use shared FFmpeg. See the packaged vcpkg `ffmpeg/copyright` for the license selected by the build.
-* Builds with LZX support statically incorporate libmspack, even when Impacto itself is a shared library. The vendored files are licensed under the GNU Lesser General Public License, version 2.1. The full license is at `licenses/impacto/libmspack/COPYING.LIB` in the ShinkiEMU package and [in the source tree](licenses/libmspack/COPYING.LIB).
+* Builds with LZX support statically incorporate libmspack, even when Impacto itself is a shared library. The vendored files are licensed under LGPL-2.1-or-later. The full license is at `licenses/impacto/libmspack/COPYING.LIB` in the ShinkiEMU package and [in the source tree](licenses/libmspack/COPYING.LIB).
 * The LGPL permits recipients to modify the LGPL libraries for their own use, relink the work, and reverse engineer the work to debug those modifications.
 
 ## ShinkiEMU standalone corresponding source and relinking
 
-Use `identity.adapter.commit` in the package's `core.json` to check out the exact [Project-Shinkirou/impacto](https://github.com/Project-Shinkirou/impacto) release source. The upstream Impacto tag alone omits the adapter and its build inputs.
+Use `identity.adapter.commit` in the package's `core.json` to check out the exact [Project-Shinkirou/impacto](https://github.com/Project-Shinkirou/impacto) release source. This revision includes the adapter, all 84 Tyranor-Next-MAGES patches and the producer build scripts.
 
+* **libbink2:** The exact decoder source is in `vendor/libbink2/`, including the KB2 audio change from patch 0082. CMake links the `bink2` static archive into the core. The package includes its LGPL-2.1-or-later license at `licenses/impacto/libbink2/LICENSE`. [Source notice](vendor/libbink2/README.impacto)
 * **libmspack:** `vendor/mspack/` in that checkout is the corresponding source for the LZX subset used by Impacto. `CMakeLists.txt` builds `lzxd.c` and `system.c` into the `mspack` archive and links it into the core. Copyright © 2003–2020 Stuart Caie; see the individual files for their dates. Impacto imported the subset on 2021-12-15, corrected the imported `mspack.h` on the same day, and removed the unused `lzxc.c` compressor stub on 2021-12-18. The remaining files match [libmspack `03f6104`](https://github.com/kyz/libmspack/tree/03f6104445e7e18f7567c4ec56e2e162dfc75bd0/libmspack/mspack). The verbatim `COPYING.LIB` is from [libmspack](https://github.com/kyz/libmspack/blob/cf0a110281655c3f3d0227621039c82b97af5ed1/libmspack/COPYING.LIB).
 * **FFmpeg:** `vcpkg.json` selects `7.1.2#5`. Use the [FFmpeg `n7.1.2` source](https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n7.1.2.tar.gz) with the SHA-512 in `portfile.cmake`, and the complete `bf414f1e4f2a63ff7410444dc4eabb5b392f6d16` port tree from [vcpkg](https://github.com/microsoft/vcpkg). The port tree contains the patches, build script and target configuration logic; a bare FFmpeg archive does not include these changes.
 * **Build inputs:** `shinki/Cargo.lock` pins [ShinkiEMU-CoreKit](https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit) and Rust dependencies. CoreKit's `build/dependencies.toml` pins vcpkg, LibAtrac9 and magic_enum, with source hashes for the two archives. Use the checked-out producer's `vcpkg.json`, `vcpkg-configuration.json`, `portfiles/`, `vcpkg/ports/`, and CoreKit's platform triplets and overlays. In particular, Android uses NDK `30.0.16248370`, API 28, and the CoreKit mobile `fmt` and vcpkg `libass` overlays. Use the build's resolved vcpkg feature and version list to recover transitive sources and patches, including the sources for LGPL dependencies such as OpenAL Soft and FriBidi wherever they are linked.
@@ -75,7 +76,7 @@ CARGO_TARGET_DIR="$work/target" SHINKI_EMU_WORK_ROOT="$work/native" \
   python -B .shinki/core-ci.py --target "$target" --mode standalone --out "$work/report"
 ```
 
-For a libmspack replacement, edit `vendor/mspack/` and rerun in a second fresh output directory. The hook's `cargo.jsonl` locates the `core-build.json` receipt and rebuilt core. Keep the package's runtime libraries available to the rebuilt binary when testing it.
+For a libmspack or libbink2 replacement, edit `vendor/mspack/` or `vendor/libbink2/` and rerun in a second fresh output directory. The hook's `cargo.jsonl` locates the `core-build.json` receipt and rebuilt core. Keep the package's runtime libraries available to the rebuilt binary when testing it.
 
 For an FFmpeg replacement, extract the port tree into an overlay, using the complete vcpkg checkout at `$work/native/vcpkg` from the first build:
 
