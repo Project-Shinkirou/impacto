@@ -155,7 +155,7 @@ struct Session {
   Settings settings;
   ShinkiEmuHostServices host{};
   uint64_t epoch = 0;
-  std::atomic<bool> cancelled{false}, paused{false}, suspended{false};
+  std::atomic<bool> cancelled{false}, suspended{false};
   std::thread worker;
   std::mutex mutex;
   std::condition_variable ready;
@@ -615,13 +615,11 @@ void Run(Session* s) noexcept {
       std::lock_guard lock(s->mutex);
       s->initialSurface = Surface(Window->WindowWidth, Window->WindowHeight);
       s->initialized = true;
-      s->status =
-          s->suspended ? ShinkiEmuSESSION_PAUSED : ShinkiEmuSESSION_RUNNING;
+      s->status = ShinkiEmuSESSION_RUNNING;
     }
     s->ready.notify_all();
     auto last = std::chrono::steady_clock::now();
     std::vector<SDL_Event> events;
-    bool wasPaused = false;
     bool wasSuspended = false;
     while (!s->cancelled && !Game::ShouldQuit) {
       Shinki::CheckCancellation();
@@ -630,23 +628,9 @@ void Run(Session* s) noexcept {
           Profile::SaveSystem::WriteSystemDataOnBackground)
         SaveSystem::WriteSystemDataNow();
       wasSuspended = suspended;
-      bool paused = s->paused.load() || suspended;
-      if (paused != wasPaused) {
-        for (auto group : {Audio::ACG_BGM, Audio::ACG_SE, Audio::ACG_Voice,
-                           Audio::ACG_Movie}) {
-          if (paused)
-            Audio::PauseChannelGroup(group);
-          else
-            Audio::ResumeChannelGroup(group);
-        }
-        for (auto* player : Video::Players)
-          if (player) player->SetPaused(paused);
-        wasPaused = paused;
-      }
       {
         std::lock_guard lock(s->mutex);
         events.swap(s->events);
-        s->status = paused ? ShinkiEmuSESSION_PAUSED : ShinkiEmuSESSION_RUNNING;
       }
       for (auto& event : events) {
         if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
@@ -662,10 +646,8 @@ void Run(Session* s) noexcept {
       float dt =
           std::min(std::chrono::duration<float>(now - last).count(), 0.1f);
       last = now;
-      if (!paused) {
-        Game::Update(dt);
-        Game::Render();
-      }
+      Game::Update(dt);
+      Game::Render();
       std::this_thread::sleep_until(now + std::chrono::microseconds(16667));
     }
   } catch (Cancelled const&) {
@@ -1125,7 +1107,7 @@ ShinkiEmuStatus InputEvents(ShinkiEmuSession handle, ShinkiEmuInputEvent const* 
     return ShinkiEmuOK;
   });
 }
-ShinkiEmuStatus Control(ShinkiEmuSession handle, uint32_t command,
+ShinkiEmuStatus Control(ShinkiEmuSession handle, uint32_t,
                        ShinkiEmuError* e) noexcept {
   return Guard(e, [&]() -> ShinkiEmuStatus {
     if (!handle) throw std::invalid_argument("Null session");
@@ -1134,14 +1116,8 @@ ShinkiEmuStatus Control(ShinkiEmuSession handle, uint32_t command,
     if (s->done)
       return Error(e, ShinkiEmuINVALID_STATE, "impacto.finished",
                    "Native session has stopped");
-    if (command == ShinkiEmuCONTROL_PAUSE)
-      s->paused = true;
-    else if (command == ShinkiEmuCONTROL_RESUME)
-      s->paused = false;
-    else
       return Error(e, ShinkiEmuUNSUPPORTED, "impacto.control",
                    "Unsupported native control");
-    return ShinkiEmuOK;
   });
 }
 ShinkiEmuStatus State(ShinkiEmuSession handle, ShinkiEmuSessionState* out,
