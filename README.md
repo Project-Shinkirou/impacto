@@ -52,7 +52,7 @@ decoder state for concurrent image loads and fixes ownership of unallocated
 movie-audio planes and their pointer array. The shared core exports the current
 ShinkiEMU C ABI v3 directly: plugin `impacto`, engine family `mages`.
 The producer merges upstream Impacto `master` at
-`a4288b61cea6ecdd2ecd83d5124c9a25659167fc` and all 84 Tyranor-Next-MAGES
+`4e2f8b4d948c1fd86a59d4bca591601a2a1f3cac` and all 84 Tyranor-Next-MAGES
 patches. The native repairs and adapter are included. [Patch attribution](licenses/Tyranor-Next-MAGES-ATTRIBUTION.md)
 On Android the adapter uses its own SDL offscreen event queue and a worker-owned
 EGL pbuffer, without SDLActivity or a second window. The standalone core loads
