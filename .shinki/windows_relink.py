@@ -135,7 +135,7 @@ def verify(source, library, out, env, hook):
         "ffmpeg": baseline,
     }
     (scratch / "proof.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
-    print(f"Verified Windows ABI v3 with replacement libmspack ({len(before)} direct link inputs)")
+    print(f"Verified Windows ABI v4 with replacement libmspack ({len(before)} direct link inputs)")
     print(f"libmspack SHA-256: {before[str(native / 'mspack.lib')]} -> {evidence['replacement_mspack_sha256']}")
     print("Unchanged FFmpeg import libraries:", json.dumps({
         path: digest for path, digest in before.items()

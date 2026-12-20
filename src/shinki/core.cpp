@@ -705,9 +705,9 @@ ShinkiEmuConfigField Field(std::string_view id, std::string_view label,
 ShinkiEmuStatus Initialize(ShinkiEmuDiagnostics const* d,
                           ShinkiEmuError* e) noexcept {
   return Guard(e, [&]() -> ShinkiEmuStatus {
-    if (!d || d->header.size != sizeof(*d) || d->header.version != 3 ||
+    if (!d || d->header.size != sizeof(*d) || d->header.version != ShinkiEmuABI_VERSION ||
         !d->emit)
-      throw std::invalid_argument("Expected C ABI v3 diagnostic sink");
+      throw std::invalid_argument("Expected C ABI v4 diagnostic sink");
     std::lock_guard lock(GlobalMutex);
     if (Active)
       return Error(e, ShinkiEmuINVALID_STATE, "impacto.active",
@@ -774,7 +774,7 @@ ShinkiEmuStatus Describe(ShinkiEmuDescriptor* out, ShinkiEmuError* e) noexcept {
       f[4].max_bytes = 0;
       return f;
     }();
-    *out = {{sizeof(*out), 3},
+    *out = {{sizeof(*out), ShinkiEmuABI_VERSION},
             Bytes("mages"),
             Bytes("impacto"),
             Bytes("0.1.0"),
@@ -857,13 +857,13 @@ ShinkiEmuStatus Open(ShinkiEmuOpenRequest const* r, ShinkiEmuOpenResult* out,
                     ShinkiEmuError* e) noexcept {
   if (out) *out = {};
   return Guard(e, [&]() -> ShinkiEmuStatus {
-    if (!r || !out || r->header.size < sizeof(*r) || r->header.version != 3 ||
+    if (!r || !out || r->header.size < sizeof(*r) || r->header.version != ShinkiEmuABI_VERSION ||
         !r->session_epoch || r->host.header.size != sizeof(r->host) ||
-        r->host.header.version != 3 || !r->host.cancellation.is_cancelled ||
+        r->host.header.version != ShinkiEmuABI_VERSION || !r->host.cancellation.is_cancelled ||
         r->configuration_count > ShinkiEmuMAX_CONFIG_FIELDS ||
         (r->configuration_count && !r->configuration) ||
         r->render_extent.width || r->render_extent.height || r->module_owner)
-      throw std::invalid_argument("Invalid ABI v3 open request");
+      throw std::invalid_argument("Invalid ABI v4 open request");
     auto s = std::make_unique<Session>();
     s->epoch = r->session_epoch;
     s->host = r->host;
@@ -1107,19 +1107,6 @@ ShinkiEmuStatus InputEvents(ShinkiEmuSession handle, ShinkiEmuInputEvent const* 
     return ShinkiEmuOK;
   });
 }
-ShinkiEmuStatus Control(ShinkiEmuSession handle, uint32_t,
-                       ShinkiEmuError* e) noexcept {
-  return Guard(e, [&]() -> ShinkiEmuStatus {
-    if (!handle) throw std::invalid_argument("Null session");
-    auto* s = static_cast<Session*>(handle);
-    std::lock_guard lock(s->mutex);
-    if (s->done)
-      return Error(e, ShinkiEmuINVALID_STATE, "impacto.finished",
-                   "Native session has stopped");
-      return Error(e, ShinkiEmuUNSUPPORTED, "impacto.control",
-                   "Unsupported native control");
-  });
-}
 ShinkiEmuStatus State(ShinkiEmuSession handle, ShinkiEmuSessionState* out,
                      ShinkiEmuError* e) noexcept {
   return Guard(e, [&]() -> ShinkiEmuStatus {
@@ -1176,22 +1163,31 @@ ShinkiEmuStatus Close(ShinkiEmuSession handle, ShinkiEmuError* e) noexcept {
     return ShinkiEmuOK;
   });
 }
-ShinkiEmuStatus Extension(ShinkiEmuBytes, uint32_t, void const** out) noexcept {
-  if (out) *out = nullptr;
+ShinkiEmuStatus Extension(ShinkiEmuBytes name, uint32_t version, void const** out) noexcept {
+  if (!out) return ShinkiEmuINVALID_ARGUMENT;
+  *out = nullptr;
+  if (!name.data) return ShinkiEmuINVALID_ARGUMENT;
+  if (version != 1) return ShinkiEmuUNSUPPORTED;
+  const std::string_view id(reinterpret_cast<const char *>(name.data), name.len);
+  if (id == "shinki.emu.cpu_frame") {
+    static const ShinkiEmuCpuFrameV1 table{{sizeof(table), 1}, GetFrame};
+    *out = &table;
+    return ShinkiEmuOK;
+  }
+  if (id == "shinki.emu.probe") {
+    static const ShinkiEmuProbeV1 table{{sizeof(table), 1}, Probe};
+    *out = &table;
+    return ShinkiEmuOK;
+  }
+  if (id == "shinki.emu.diagnostics") {
+    static const ShinkiEmuDiagnosticsSinkV1 table{{sizeof(table), 1}, Initialize};
+    *out = &table;
+    return ShinkiEmuOK;
+  }
   return ShinkiEmuUNSUPPORTED;
 }
-ShinkiEmuCoreApi const Api = {{sizeof(ShinkiEmuCoreApi), 3},
-                             Initialize,
-                             Describe,
-                             Probe,
-                             Open,
-                             InputEvents,
-                             Control,
-                             State,
-                             GetFrame,
-                             Cancel,
-                             Close,
-                             Extension};
+ShinkiEmuCoreApi const Api = {{sizeof(ShinkiEmuCoreApi), ShinkiEmuABI_VERSION}, ShinkiEmuCORE_LAYOUT,
+    Describe, Open, InputEvents, State, Cancel, Close, Extension};
 }  // namespace
 namespace Impacto::Shinki {
 void CheckCancellation() {
