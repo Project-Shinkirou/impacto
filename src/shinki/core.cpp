@@ -778,7 +778,7 @@ ShinkiEmuStatus Describe(ShinkiEmuDescriptor* out, ShinkiEmuError* e) noexcept {
             Bytes("mages"),
             Bytes("impacto"),
             Bytes("0.1.0"),
-            ShinkiEmuCAP_CPU_SURFACE,
+            shinki_cpu_behavior,
             formats,
             std::size(formats),
             fields.data(),
@@ -1187,7 +1187,7 @@ ShinkiEmuStatus Extension(ShinkiEmuBytes name, uint32_t version, void const** ou
   return ShinkiEmuUNSUPPORTED;
 }
 ShinkiEmuCoreApi const Api = {{sizeof(ShinkiEmuCoreApi), ShinkiEmuABI_VERSION}, ShinkiEmuCORE_LAYOUT,
-    Describe, Open, InputEvents, State, Cancel, Close, Extension};
+    Describe, Open, InputEvents, State, Cancel, Close, shinki_extensions_v1<Extension>};
 }  // namespace
 namespace Impacto::Shinki {
 void CheckCancellation() {

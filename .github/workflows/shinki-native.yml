@@ -43,9 +43,9 @@ jobs:
 
   stage:
     if: inputs.attribution != ''
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@86b061971e5cd4e6a249e9d159ab939128d3d086
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922
     with:
-      corekit-rev: 86b061971e5cd4e6a249e9d159ab939128d3d086
+      corekit-rev: e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922
       runner: ${{ contains(inputs.target, 'windows') && 'windows-2022' || endsWith(inputs.target, '-apple-darwin') && 'macos-15-intel' || 'ubuntu-24.04' }}
       target: ${{ inputs.target }}
       mode: standalone
