@@ -231,19 +231,20 @@ void UpdatePADInput() {
   }
 
   // Sync scroll & touch flick down with backlog keyboard key.
-  if (Input::MouseWheelDeltaY != 0 || Input::TouchFlickDown) {
+  const bool backlogRequested =
+      Input::MouseWheelDeltaY != 0 || Input::TouchFlickDown;
+  if (backlogRequested) {
     ForEachKbCustom(52, [](Input::KeyboardScanCode scancode) {
       Input::KeyboardButtonWentDown[scancode] = true;
     });
   }
 
   // The STEINS;GATE (Steam) scripts open the backlog by polling the Backlog pad
-  // button (KeyOnJump) instead of the F2 keyboard key, so scrolling down or
-  // flicking down must raise that button as well.
+  // button (KeyOnJump) instead of the F2 keyboard key, so either wheel direction
+  // or flicking down must raise that button as well.
   if ((Profile::Vm::GameInstructionSet == InstructionSet::SGHD ||
        Profile::Vm::GameInstructionSet == InstructionSet::SG0) &&
-      (Input::MouseWheelDeltaY < 0 || Input::TouchFlickDown) &&
-      PADcustom.size() > 12) {
+      backlogRequested && PADcustom.size() > 12) {
     PADinputButtonWentDown |= PADcustom[12];
   }
 
