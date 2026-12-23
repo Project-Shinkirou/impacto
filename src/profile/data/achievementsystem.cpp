@@ -100,6 +100,10 @@ void Configure() {
     }
 
     Pop();
+  } else {
+    // Profiles without achievement data still receive VM achievement callbacks.
+    Type = AchievementDataType::None;
+    Implementation = std::make_unique<NullAchievementSystem>();
   }
 }
 }  // namespace AchievementSystem
