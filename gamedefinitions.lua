@@ -17,6 +17,7 @@ root.GameDefinitions = {
     Hidden = true,
     Name = "CHAOS;HEAD Love Chu☆Chu! (Switch)",
     GameProfile = root.BasePaths.RootProfilesDir .. "/chlcc-switch/game.lua",
+    IconGameKey = "chlcc",
   },
   cclcc = {
     Name = "CHAOS;CHILD Love Chu☆Chu!! (PS4)",
@@ -34,6 +35,7 @@ root.GameDefinitions = {
     LauncherOrderId = 4,
     LauncherTheme = 0xFF7698,
     GameProfile = root.BasePaths.RootProfilesDir .. "/cclcc-switch/game.lua",
+    IconGameKey = "cclcc",
     Patch = {
       English = root.BasePaths.RootPatchesDir .. "/english/profiles/cclcc-switch/patch.lua",
     }

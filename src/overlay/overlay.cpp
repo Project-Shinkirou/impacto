@@ -28,6 +28,7 @@
 #include "../profile/game.h"
 #include "../profile/gamedefinitions.h"
 #include "../profile/basepaths.h"
+#include "../profile/data/achievementsystem.h"
 #include "../userconfig.h"
 #include "../io/physicalfilestream.h"
 #include "../io/filemeta.h"
@@ -260,7 +261,8 @@ void SetupIcons() {
   };
 
   for (auto&& [gameKey, gameDef] : Profile::GameDefinitions) {
-    auto iconPath = (path("resources") / gameKey / "icondata" / "icon.png");
+    auto iconKey = gameDef.IconGameKey.value_or(gameKey);
+    auto iconPath = (path("resources") / iconKey / "icondata" / "icon.png");
     if (auto txt = storeIcon(iconPath)) {
       iconTextureMap.try_emplace(gameKey, *txt);
     }
@@ -391,7 +393,8 @@ static void ShowCloseButtons() {
 
 static bool AchievementsTabSelectable() {
   return !UserConfig::GetActiveGame().empty() &&
-         AchievementSystem::Implementation != nullptr;
+         Profile::AchievementSystem::Type !=
+             AchievementSystem::AchievementDataType::None;
 }
 
 static bool HasGameInit() { return Profile::Game::HasInit; }
