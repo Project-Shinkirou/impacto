@@ -82,7 +82,7 @@ struct Config {
   bool LoggingToFile = false;
 #else
   bool LoggingToConsole = GetDefaultLogToConsole();
-  bool LoggingToFile = GetDefaultLogToFile();
+  bool LoggingToFile = true;
 #endif
   bool SwapConfirmCancelButtons = false;
   bool PreferBorderless = false;
