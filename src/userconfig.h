@@ -117,8 +117,18 @@ struct EnhancementsConfig {
   CCLCCEnhancements CCLCC;
 };
 
+struct LogOverrides {
+  std::optional<std::string> LogFile;
+  std::optional<LogLevel> LogLvl;
+  std::optional<LogChannel> LogChannels;
+};
+
 GameConfig& ActiveGameSettings();
 bool GetEffectiveVSync();
+std::string const& GetEffectiveLogFile();
+LogLevel GetEffectiveLogLevel();
+LogChannel GetEffectiveLogChannels();
+bool GetEffectiveLoggingToFile();
 void WriteUserConfig();
 void RestoreSettingsDefaults();
 
@@ -134,7 +144,7 @@ inline EnhancementsConfig EnhancementsSettings;
 inline std::string PatchProfileOverride;
 inline std::string UserConfigPath;
 
-inline bool OverrideLogChannels;
+inline LogOverrides LogConfigOverrides;
 
 void Configure();
 }  // namespace UserConfig
