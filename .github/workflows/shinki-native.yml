@@ -1,55 +1,99 @@
-name: ShinkiEMU native core
-
-on:
-  workflow_dispatch:
-    inputs:
-      attribution:
-        description: Git-tracked reviewed attribution JSON for a staging run; leave empty for build and test only
-        type: string
-        default: ''
-      target:
-        description: Target to build and test or stage
-        type: choice
-        default: x86_64-pc-windows-msvc
-        options:
-          - x86_64-pc-windows-msvc
-          - x86_64-unknown-linux-gnu
-          - aarch64-apple-darwin
-          - x86_64-apple-darwin
-          - aarch64-linux-android
-          - x86_64-linux-android
-
+name: Impacto Windows release recovery
 permissions:
   contents: read
-
 jobs:
-  build:
-    if: inputs.attribution == ''
-    runs-on: ${{ contains(inputs.target, 'windows') && 'windows-2022' || endsWith(inputs.target, '-apple-darwin') && 'macos-15-intel' || 'ubuntu-24.04' }}
-    timeout-minutes: 180
+  core:
+    runs-on: windows-2022
+    timeout-minutes: 240
+    env:
+      COREKIT_REV: e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922
+      CORE_REPO: https://github.com/Project-Shinkirou/impacto
+      CORE_COMMIT: af36f283cb04f17fb5cfe7606c23d551f1d00639
+      CORE_PLUGIN: impacto
+      CORE_TARGET: x86_64-pc-windows-msvc
+      CORE_MODE: standalone
+      CORE_PRODUCER: shinki-emu-impacto
+      CORE_LIBRARY_PACKAGE: ''
+      CORE_ATTRIBUTION: .shinki/release-attribution.json
+      CORE_VERSION: ''
+      CORE_ABOUT_CONFIG: ''
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-          submodules: recursive
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b # v5.6.0
-        with:
-          python-version: '3.11'
-      - name: Build and test the native adapter
-        shell: bash
-        env:
-          CORE_TARGET: ${{ inputs.target }}
-        run: python -B .shinki/core-ci.py --target "$CORE_TARGET" --mode standalone --out "$RUNNER_TEMP/shinki-native-report"
-
-  stage:
-    if: inputs.attribution != ''
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922
-    with:
-      corekit-rev: e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922
-      runner: ${{ contains(inputs.target, 'windows') && 'windows-2022' || endsWith(inputs.target, '-apple-darwin') && 'macos-15-intel' || 'ubuntu-24.04' }}
-      target: ${{ inputs.target }}
-      mode: standalone
-      plugin-id: impacto
-      producer: shinki-emu-impacto
-      attribution: ${{ inputs.attribution }}
-      upload: false
+    - name: Verify explicit build inputs
+      shell: bash
+      run: "set -euo pipefail\n[[ \"$CORE_COMMIT\" =~ ^[0-9a-f]{40}$ ]]\n[[ \"$COREKIT_REV\"\
+        \ =~ ^[0-9a-f]{40}$ ]]\n[[ \"$CORE_MODE\" == standalone || \"$CORE_MODE\"\
+        \ == signed-input ]]\nif [[ -n \"$CORE_VERSION\" ]]; then\n  [[ -z \"$CORE_ATTRIBUTION\"\
+        \ ]]\nelse\n  [[ -n \"$CORE_ATTRIBUTION\" ]]\nfi\n"
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        ref: af36f283cb04f17fb5cfe7606c23d551f1d00639
+        path: producer
+        persist-credentials: false
+        submodules: recursive
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        repository: Project-Shinkirou/ShinkiEMU-CoreKit
+        ref: e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922
+        path: corekit
+        persist-credentials: false
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+      with:
+        python-version: '3.11'
+    - name: Deduplicate only byte-identical MSVCP140 imports on Windows
+      shell: python
+      run: "from pathlib import Path\np = Path('corekit/tools/core-ci/core-closure/src/native.rs')\n\
+        source = p.read_text()\nbefore = 'if let Some(previous) = runtime.get(&key)\\\
+        n                && previous.source == source && previous.dest == dest'\n\
+        after = '''if let Some(previous) = runtime.get(&key)\n                && target\
+        \ == \"x86_64-pc-windows-msvc\"\n                && key == \"msvcp140.dll\"\
+        \n                && previous.dest.eq_ignore_ascii_case(&dest)\n         \
+        \   {\n                let next = Asset::new(source.clone(), dest.clone())?;\n\
+        \                ensure!(previous.sha256 == next.sha256, \"conflicting MSVCP140\
+        \ redistributable bytes\");\n                eprintln!(\"Identical CRT: {}\
+        \ and {} ({})\", previous.dest, dest, next.sha256);\n                continue;\n\
+        \            }\n            ''' + before\nassert source.count(before) == 1\n\
+        p.write_text(source.replace(before, after))\n"
+    - name: Prepare, test and build the target's core
+      working-directory: producer
+      shell: bash
+      run: "set -euo pipefail\nif [[ -n \"$CORE_VERSION\" ]]; then\n  export SHINKI_EMU_PRODUCT_VERSION=\"\
+        $CORE_VERSION\"\n  export SHINKI_EMU_PRODUCT_SOURCE_COMMIT=\"$CORE_COMMIT\"\
+        \nfi\npython .shinki/core-ci.py --target \"$CORE_TARGET\" --mode \"$CORE_MODE\"\
+        \ --out \"$GITHUB_WORKSPACE/core-build-input\"\n"
+    - name: Resolve native and license closure from the build
+      working-directory: producer
+      shell: bash
+      run: "set -euo pipefail\ncargo install cargo-about --version 0.9.3 --locked\
+        \ --features cli --bin cargo-about\nargs=(--source . --corekit ../corekit\
+        \ --producer \"$CORE_PRODUCER\"\n      --plugin-id \"$CORE_PLUGIN\" --target\
+        \ \"$CORE_TARGET\" --mode \"$CORE_MODE\"\n      --cargo-messages ../core-build-input/cargo.jsonl\
+        \ --output ../core-build-input/closure.json)\nif [[ -n \"$CORE_LIBRARY_PACKAGE\"\
+        \ ]]; then\n  args+=(--library-package \"$CORE_LIBRARY_PACKAGE\")\nfi\nif\
+        \ [[ -n \"$CORE_ABOUT_CONFIG\" ]]; then\n  args+=(--about-config \"$CORE_ABOUT_CONFIG\"\
+        )\nfi\ncargo run --manifest-path ../corekit/Cargo.toml --locked -p shinki-emu-core-closure\
+        \ \\\n  --target host-tuple --target-dir \"$RUNNER_TEMP/shinki-core-closure\"\
+        \ -- \"${args[@]}\"\n"
+    - name: Stage the exact reported library and target closure
+      shell: bash
+      run: "set -euo pipefail\nargs=()\nif [[ -n \"$CORE_VERSION\" ]]; then\n  args+=(--version\
+        \ \"$CORE_VERSION\")\nelse\n  args+=(--attribution \"producer/$CORE_ATTRIBUTION\"\
+        )\nfi\nif [[ -n \"$CORE_LIBRARY_PACKAGE\" ]]; then\n  args+=(--library-package\
+        \ \"$CORE_LIBRARY_PACKAGE\")\nfi\npython corekit/tools/core-ci/stage_core.py\
+        \ \\\n  --source producer --repo \"$CORE_REPO\" --commit \"$CORE_COMMIT\"\
+        \ \\\n  --plugin-id \"$CORE_PLUGIN\" --producer \"$CORE_PRODUCER\" \\\n  --target\
+        \ \"$CORE_TARGET\" --mode \"$CORE_MODE\" \\\n  --cargo-messages core-build-input/cargo.jsonl\
+        \ --closure core-build-input/closure.json \\\n  --output core-artifact \"\
+        ${args[@]}\"\n"
+    - name: Verify staged artifact bytes and file roster
+      shell: bash
+      run: "python -B corekit/tools/core-ci/verify_core_asset.py core-artifact \\\n\
+        \  --target \"$CORE_TARGET\" --plugin-id \"$CORE_PLUGIN\" --mode \"$CORE_MODE\"\
+        \n"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: standalone-impacto-x86_64-pc-windows-msvc
+        path: core-artifact/
+        if-no-files-found: error
+        compression-level: 0
+'on':
+  workflow_dispatch: {}
