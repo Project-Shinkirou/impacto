@@ -1,3 +1,5 @@
+#pragma once
+
 #include "../spritesheet.h"
 
 namespace Impacto {
@@ -8,9 +10,9 @@ class BlurEffect {
   void Render(int iterations);
   void Init();
   void Reset();
+  void Shutdown() { Reset(); }
 
   BlurEffect();
-  ~BlurEffect();
 
  private:
   Sprite BlurSprite;

@@ -18,6 +18,7 @@
 #include "userconfig.h"
 #include "io/physicalfilestream.h"
 #include "io/filemeta.h"
+#include "tester/tester.h"
 
 #ifndef IMPACTO_DISABLE_IMGUI
 #include "overlay/updater.h"
@@ -35,10 +36,80 @@ static float TickDeltaTime() {
   return std::min(dt, 1.0f);
 }
 
+std::optional<float> GetNextFrameDt(std::optional<uint16_t> maxFPS, float dt) {
+  static int previousMaxFPS = -1;
+  static float elapsed = 0.0f;
+  static float renderTimeAccumulator = 0.0f;
+
+  if (const int currentMaxFPS = static_cast<int>(maxFPS.value_or(0));
+      currentMaxFPS != previousMaxFPS) {
+    previousMaxFPS = currentMaxFPS;
+    elapsed = 0.0f;
+    renderTimeAccumulator = 0.0f;
+  }
+
+  if (!maxFPS) {
+    elapsed = 0.0f;
+    return dt;
+  }
+
+  elapsed += dt;
+  renderTimeAccumulator += dt;
+
+  const float interval = 1.0f / static_cast<float>(*maxFPS);
+  if (renderTimeAccumulator < interval) return std::nullopt;
+
+  renderTimeAccumulator = std::fmod(renderTimeAccumulator, interval);
+  const auto frameDt = elapsed;
+  elapsed = 0;
+  return frameDt;
+}
+
+void PaceLoop(std::optional<int> maxFPS, uint64_t frameStart) {
+  static uint64_t frameDeadline = 0;
+  static uint64_t previousRate = 0;
+
+  if (!maxFPS) {
+    frameDeadline = 0;
+    previousRate = 0;
+    return;
+  }
+
+  // System should be updated at 60 Hz, it's the minimal target FPS for sleep
+  const uint64_t rate = std::max<uint64_t>(60, *maxFPS);
+  const uint64_t frequency = SDL_GetPerformanceFrequency();
+  const uint64_t framePeriod = frequency / rate;
+
+  if (rate != previousRate) {
+    frameDeadline = frameStart;
+    previousRate = rate;
+  }
+  frameDeadline += framePeriod;
+
+  const uint64_t now = SDL_GetPerformanceCounter();
+  if (frameDeadline > now) {
+    SDL_DelayPrecise((frameDeadline - now) * SDL_NS_PER_SECOND / frequency);
+  } else if (now - frameDeadline >= framePeriod) {
+    // late by at least a frame
+    frameDeadline = now;
+  }
+}
+
 void GameLoop() {
-  float dt = TickDeltaTime();
-  Game::Update(dt);
-  Game::Render();
+  const uint64_t frameStart = SDL_GetPerformanceCounter();
+  const float dt = Tester::FixedDt.value_or(TickDeltaTime());
+
+  Game::UpdateSystem(dt);
+
+  const std::optional<uint16_t> maxFPS = UserConfig::GetEffectiveMaxFPS();
+
+  if (const auto frameDt = GetNextFrameDt(maxFPS, dt)) {
+    Game::Update(*frameDt);
+    Game::Render();
+    Tester::Update(*frameDt);
+  }
+
+  PaceLoop(maxFPS, frameStart);
 }
 
 void LauncherLoop() {
@@ -158,6 +229,11 @@ static void HandleArguments(std::vector<std::string_view> args) {
         make_handler(
             [&](std::string_view input) { UserConfig::UserConfigPath = input; },
             "-uc", "--userconfigpath"),
+        make_handler(
+            [&](std::string_view input) {
+              Tester::TestScript = std::string(input);
+            },
+            "-ts", "--testscript"),
     };
 
     std::apply(
@@ -283,6 +359,10 @@ int main(int argc, char* argv[]) {
 
     if (!Game::ShouldQuit) {
       Game::InitGameProfile();
+
+      if (!Tester::TestScript.empty()) {
+        Tester::Init();
+      }
 
 #ifndef IMPACTO_DISABLE_IMGUI
       // The toast notifications need the overlay profile (font, background),

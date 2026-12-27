@@ -56,8 +56,9 @@ void SysMesBox::Update(float dt) {
 
   FadeAnimation.Update(dt);
   if (State != Hidden) {
-    if (FadeAnimation.IsIn()) State = Shown;
-    if (FadeAnimation.IsOut()) {
+    if (FadeAnimation.IsIn())
+      State = Shown;
+    else if (FadeAnimation.IsOut()) {
       State = Hidden;
 
       if (LastFocusedMenu) {

@@ -39,8 +39,11 @@ SET(APP_VERSION_SHORT)
 include(FetchContent)
 find_package(PkgConfig)
 
-set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ".")
-include(InstallRequiredSystemLibraries)
+# CoreKit resolves and packages the embedded core's CRT dependencies.
+if(NOT IMPACTO_SHINKI_EMU)
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ".")
+    include(InstallRequiredSystemLibraries)
+endif()
 
 if (EMSCRIPTEN)
     list(APPEND CMAKE_MODULE_PATH ${EMSCRIPTEN_ROOT_PATH}/cmake/Modules)
@@ -458,6 +461,8 @@ set(Impacto_Src
     src/video/clock.cpp
 
     src/subtitle/subtitlesystem.cpp
+
+    src/tester/tester.cpp
 )
 
 set(Impacto_Header
@@ -865,6 +870,8 @@ set(Impacto_Header
 
     src/subtitle/subtitlesystem.h
     src/subtitle/subtitlerenderer.h
+
+    src/tester/tester.h
 )
 
 if (WIN32)
@@ -1473,7 +1480,7 @@ endif ()
 configure_file(src/version.h.in ${PROJECT_BINARY_DIR}/include/version.h)
 
 if(IMPACTO_SHINKI_EMU)
-    list(REMOVE_ITEM Impacto_Src src/main.cpp)
+    list(REMOVE_ITEM Impacto_Src src/main.cpp src/tester/tester.cpp)
     if(IMPACTO_SHINKI_EMU_STATIC)
         add_library(impacto STATIC ${Impacto_Src} ${Impacto_Header} src/shinki/core.cpp)
         target_compile_definitions(impacto PRIVATE SHINKI_EMU_STATIC_CORE=1)

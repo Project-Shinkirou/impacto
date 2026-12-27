@@ -34,8 +34,6 @@ void BlurEffect::Reset() {
   BlurSprite.Sheet.Texture = 0;
 }
 
-BlurEffect::~BlurEffect() { Reset(); }
-
 void BlurEffect::Render(int iterations) {
   if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::CHLCC) {
     iterations = std::min(iterations / 2, 8);

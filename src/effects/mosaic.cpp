@@ -18,8 +18,6 @@ void MosaicEffect::Reset() {
   CaptureSprite.Sheet.Texture = 0;
 }
 
-MosaicEffect::~MosaicEffect() { Reset(); }
-
 void MosaicEffect::Init() {
   if (CaptureSprite.Sheet.Texture != 0) return;
 

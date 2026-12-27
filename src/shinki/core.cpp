@@ -286,14 +286,42 @@ constexpr std::pair<std::string_view, const char*> Mo6PcTextArchives[] = {
     {"mo6tw-pc-zht", "mes01.cpk"},
 };
 
+// Some SG0 installations omit mpk_bg.lst. Check only the fixed MPK v2
+// directory prefix documented in profiles/sg0-pc/vfs.lua, never script data.
+bool HasSg0ScriptTable(fs::path const& script) {
+  constexpr size_t header = 0x40, stride = 0x100, nameOffset = 0x20;
+  std::array<unsigned char, header + 9 * stride> table{};
+  std::ifstream stream(script, std::ios::binary);
+  if (!stream.read(reinterpret_cast<char*>(table.data()), table.size()))
+    return false;
+  constexpr unsigned char signature[] = {'M', 'P', 'K', 0, 0, 0, 2, 0};
+  if (!std::equal(std::begin(signature), std::end(signature), table.begin()) ||
+      (table[8] < 9 && !table[9] && !table[10] && !table[11]))
+    return false;
+  auto matches = [&](size_t index, std::string_view stem) {
+    const auto* name = table.data() + header + index * stride + nameOffset;
+    for (size_t i = 0; i < stem.size(); ++i) {
+      auto c = name[i];
+      if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+      if (c != stem[i]) return false;
+    }
+    return !name[stem.size()] || name[stem.size()] == '.';
+  };
+  return matches(0, "_phone") && matches(1, "_rndrine") &&
+         matches(6, "_startup_win") && matches(7, "_system") && matches(8, "_tips");
+}
+
 PcProfile DetectPcProfile(fs::path const& root, fs::path const& selected = {}) {
   auto has = [&](fs::path const& path) {
     auto match = FindPcPath(root, path);
     return !match.empty() && fs::is_regular_file(match);
   };
   if (!has("Game.exe")) return {};
-  if (has("USRDIR/script.mpk") && has("USRDIR/system.mpk"))
-    return {has("USRDIR/mpk_bg.lst") ? "sg0-pc" : "sg-pc", "mpk"};
+  auto script = FindPcPath(root, "USRDIR/script.mpk");
+  if (!script.empty() && fs::is_regular_file(script) && has("USRDIR/system.mpk")) {
+    const bool sg0 = has("USRDIR/mpk_bg.lst") || HasSg0ScriptTable(script);
+    return {sg0 ? "sg0-pc" : "sg-pc", "mpk"};
+  }
   if (has("data/script.cpk") && has("data/mes00.cpk")) {
     if (!selected.empty()) {
       for (auto [id, filename] : Mo6PcTextArchives) {
@@ -646,6 +674,7 @@ void Run(Session* s) noexcept {
       float dt =
           std::min(std::chrono::duration<float>(now - last).count(), 0.1f);
       last = now;
+      Game::UpdateSystem(dt);
       Game::Update(dt);
       Game::Render();
       std::this_thread::sleep_until(now + std::chrono::microseconds(16667));

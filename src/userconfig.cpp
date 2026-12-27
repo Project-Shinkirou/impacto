@@ -103,6 +103,7 @@ TOML11_DEFINE_CONVERSION_NON_INTRUSIVE(
   Impacto::UserConfig::GameConfig,
   ResolutionWidth,
   ResolutionHeight,
+  MaxFPS,
   UseVSync,
   PatchProfile,
   UsePatch,
@@ -322,6 +323,13 @@ bool GetEffectiveVSync() {
     return ActiveGameSettings().UseVSync;
   }
   return true;
+}
+
+std::optional<uint16_t> GetEffectiveMaxFPS() {
+  if (!ActiveGame.empty()) {
+    return ActiveGameSettings().MaxFPS;
+  }
+  return std::nullopt;
 }
 
 std::string const& GetEffectiveLogFile() {

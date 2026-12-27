@@ -30,7 +30,7 @@ TARGETS = {
     "aarch64-linux-android": "Linux",
     "x86_64-linux-android": "Linux",
 }
-LINUX_PACKAGES = "build-essential cmake ninja-build pkg-config nasm yasm patchelf autoconf autoconf-archive automake libtool libltdl-dev python3-jinja2 libx11-dev libxft-dev libxext-dev libxrandr-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libdrm-dev libasound2-dev libpulse-dev libaudio-dev libfribidi-dev libjack-dev libsndio-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev libvulkan-dev"
+LINUX_PACKAGES = "build-essential cmake ninja-build pkg-config nasm yasm patchelf autoconf autoconf-archive automake libtool libltdl-dev python3-jinja2 libx11-dev libxft-dev libxext-dev libxrandr-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libdrm-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libaudio-dev libfribidi-dev libjack-dev libsndio-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev libvulkan-dev"
 ANDROID_PACKAGES = "build-essential cmake ninja-build pkg-config nasm yasm autoconf autoconf-archive automake libtool-bin python3-jinja2 bison flex libssl-dev"
 APPLE_PACKAGES = "nasm yasm ninja pkgconf autoconf automake autoconf-archive libtool"
 UTIL_LINUX_ARCHIVE = "util-linux-2.41.3.tar.xz"

@@ -1,5 +1,7 @@
 #pragma once
+#include <atomic>
 #include <chrono>
+#include <mutex>
 #include <condition_variable>
 #include <memory>
 #include <thread>
@@ -55,7 +57,7 @@ class FFmpegPlayer : public VideoPlayer {
   void ProcessAudio();
 
   std::atomic<bool> AbortRequest;
-  bool SeekRequest;
+  std::atomic<bool> SeekRequest{false};
   std::thread ReadThread;
   std::optional<FFmpegStream<AVMEDIA_TYPE_VIDEO>> VideoStream;
   std::optional<FFmpegStream<AVMEDIA_TYPE_AUDIO>> AudioStream;
@@ -81,6 +83,7 @@ class FFmpegPlayer : public VideoPlayer {
 
   static int constexpr FILESTREAMBUFFERSZ = 64 * 8192;
   std::condition_variable ReadCond;
+  std::mutex ReadMutex;
 
   uint64_t Time;
   int64_t SeekPosition;
